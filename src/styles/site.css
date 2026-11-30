@@ -397,8 +397,119 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 }
 .notfound-links a:hover, .notfound-links a:focus-visible { border-color: var(--navy); color: var(--text); }
 
+/* ── Course: The First-Year Business Records Guide ───────────────────── */
+/* State is shown by the Function toggling the hidden attribute (no script);
+   .btn and friends set display, so hidden must win. */
+[hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.course-lead { font-size: clamp(19px, 2.2vw, 22px); line-height: 1.45; color: var(--muted); max-width: 720px; }
+.course-facts { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; padding: 0; margin: 0; font-size: 16px; }
+.course-hero-cta { align-self: flex-start; }
+.course-back a { color: var(--muted); }
+.course-back a:hover, .course-back a:focus-visible { color: var(--white); }
+.course-intro { max-width: 760px; }
+.course-modules { margin-top: 28px; }
+.course-modules .card { flex-basis: 240px; }
+.course-modules .card h3 { font-size: 20px; }
+/* Narrow text, left-aligned with the page header (the wrap stays full width). */
+.course-narrow > * { max-width: 720px; }
+.course-signup { max-width: 560px; }
+.course-signup h2 { margin-bottom: 20px; }
+
+.course-form { display: flex; flex-direction: column; gap: 14px; }
+.field-label { font-weight: 700; }
+.field {
+  font: inherit; width: 100%; padding: 12px 14px;
+  border: 1px solid var(--body); border-radius: 10px; color: var(--text); background: var(--white);
+}
+.check { display: flex; gap: 10px; align-items: flex-start; }
+.check input { width: 20px; height: 20px; margin: 3px 0 0; flex: none; accent-color: var(--navy); }
+.course-form .btn { align-self: flex-start; }
+/* Course forms use <button class="btn">: no browser border (outline buttons keep theirs). */
+button.btn { cursor: pointer; font-family: inherit; line-height: inherit; }
+button.btn:not(.btn-outline) { border: 0; }
+.course-form-note { font-size: 15px; color: var(--body); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.course-msg { padding: 12px 16px; border-radius: 10px; background: var(--info-bg); color: var(--info); }
+.course-msg-warn { background: var(--highlight); color: var(--link-hover); }
+.course-msg-ok { background: var(--success-bg); color: var(--success); }
+.course-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+
+.course-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--muted); }
+.course-progress progress {
+  width: min(320px, 100%); height: 12px; appearance: none; border: 0;
+  border-radius: 999px; background: var(--line-navy); overflow: hidden;
+}
+.course-progress progress::-webkit-progress-bar { background: var(--line-navy); border-radius: 999px; }
+.course-progress progress::-webkit-progress-value { background: var(--amber); border-radius: 999px; }
+.course-progress progress::-moz-progress-bar { background: var(--amber); border-radius: 999px; }
+.course-continue .btn { margin-top: 4px; }
+.course-list { list-style: none; padding: 0; margin: 0; max-width: 860px; }
+.course-list li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; padding: 16px 0; border-bottom: 1px solid var(--muted);
+}
+.course-list a { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); }
+.course-list-title { font-family: var(--font-heading); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.course-list a:hover .course-list-title, .course-list a:focus-visible .course-list-title { text-decoration: underline; }
+.course-status { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel); color: var(--body); }
+.course-status.is-progress { background: var(--highlight); color: var(--link-hover); }
+.course-status.is-complete { background: var(--success-bg); color: var(--success); }
+
+.stack-lg > * + * { margin-top: 40px; }
+.course-video { margin: 0; }
+.course-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
+.course-video figcaption { margin-top: 8px; font-size: 15px; color: var(--body); }
+.course-video-soon {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9;
+  border-radius: 12px; border: 2px dashed var(--muted); background: var(--panel);
+  color: var(--body); font-size: 20px; font-weight: 700;
+}
+.course-module .prose > h2:first-child { margin-top: 0; }
+/* Course tables have short words and amounts: break between words only, so a column
+   is never narrower than its longest word ("Amount", "$129.00"). */
+.course-module .prose :is(th, td) { overflow-wrap: break-word; }
+.course-module .prose td { vertical-align: top; }
+.course-box { padding: 24px 28px; border-radius: 14px; }
+.course-box h2 { font-size: 22px; line-height: 1.3; margin: 0 0 10px; }
+.course-goal { background: var(--panel); border-left: 4px solid var(--navy); }
+.course-today { background: var(--highlight); }
+.course-helps { background: var(--navy); color: var(--white); }
+.course-helps h2, .course-helps .prose { color: var(--white); }
+.course-helps .play-soon { margin-top: 18px; }
+.course-sources { font-size: 16px; }
+.course-complete { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 24px; border-top: 1px solid var(--muted); }
+
+/* Certificate: one landscape page in print (named page, so only it turns). */
+.certificate-page { background: var(--panel); }
+.certificate {
+  page: certificate;
+  max-width: 960px; margin: 0 auto; padding: clamp(32px, 6vw, 64px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  background: var(--white); border: 2px solid var(--navy); outline: 1px solid var(--navy); outline-offset: -12px;
+}
+.cert-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; }
+.cert-kicker { margin-top: 18px; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--link); }
+.cert-name { font-family: var(--font-heading); font-weight: 700; font-size: clamp(32px, 5vw, 48px); line-height: 1.15; overflow-wrap: anywhere; }
+.cert-text, .cert-sub, .cert-date { color: var(--body); }
+.cert-course { font-family: var(--font-heading); font-weight: 700; font-size: clamp(22px, 3vw, 30px); line-height: 1.25; }
+.cert-verify { margin-top: 14px; font-size: 14px; color: var(--body); overflow-wrap: anywhere; }
+.cert-print-hint { margin-top: 16px; text-align: center; font-size: 15px; color: var(--body); }
+@page certificate { size: landscape; margin: 12mm; }
+@media print {
+  body:has(.certificate) .site-header, body:has(.certificate) .site-footer,
+  body:has(.certificate) .skip, .cert-print-hint { display: none !important; }
+  .certificate-page { background: none; padding: 0; }
+  .certificate { max-width: none; break-inside: avoid; }
+}
+
 /* ── Footer ───────────────────────────────────────────────────────────── */
 .site-footer { background: var(--navy-deep); padding: 40px var(--gutter); }
+.site-footer .footer-note { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line-navy); }
+.site-footer .footer-note p { max-width: 860px; font-size: 14px; line-height: 1.55; }
 .site-footer .wrap {
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px;
   font-size: 15px; color: var(--muted);

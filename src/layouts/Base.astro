@@ -28,9 +28,11 @@ interface Props {
   /** schema.org data, emitted as a JSON-LD data block. A data block (non-JavaScript
       type) is never executed, so it is outside script-src: the CSP stays 'none'. */
   jsonLd?: unknown;
+  /** A note shown in the footer above the links (the course disclaimer). */
+  footerNote?: string;
 }
 const { title, description, path, current, ogImage = "/og/default.png", ogImageAlt, ogType = "website",
-        published, modified, tags = [], noindex = false, noCanonical = false, jsonLd } = Astro.props;
+        published, modified, tags = [], noindex = false, noCanonical = false, jsonLd, footerNote } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
 const year = new Date().getFullYear();
@@ -98,6 +100,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
   <slot />
 </main>
 <footer class="site-footer">
+  {footerNote && <div class="wrap footer-note"><p>{footerNote}</p></div>}
   <div class="wrap">
     <a class="brand" href="/"><Mark size={24} /><Wordmark /></a>
     <span class="owner">© {year} DuoNex AI LLC · Seattle, Washington</span>

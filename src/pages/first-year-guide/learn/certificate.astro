@@ -1,0 +1,20 @@
+---
+// The name for the certificate. Reachable after all modules are complete (the
+// Function sends others back to the dashboard and fills in an existing name).
+import Course from "../../../layouts/Course.astro";
+---
+<Course title="Your certificate: ReceiptWhere" description="Choose the name on your certificate."
+  path="/first-year-guide/learn/certificate/" eyebrow="Your course" heading="Your certificate">
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>Your certificate shows the name you enter here, the course title and the date you completed the course. It gets its own web address, so you can share it, for example on LinkedIn. Search engines don't list it, and you can unpublish it at any time.</p>
+      <form method="post" action="/first-year-guide/learn/certificate" class="course-form">
+        <p class="course-msg course-msg-warn" data-msg="invalid" hidden role="status">Please enter a name of 1 to 80 characters.</p>
+        <label class="field-label" for="cert-name">Name to print on your certificate</label>
+        <input class="field" id="cert-name" name="name" type="text" required minlength="1" maxlength="80" autocomplete="name" value="" data-cert-name-input />
+        <button class="btn btn-amber" type="submit">Publish my certificate</button>
+      </form>
+      <p><a href="/first-year-guide/learn/">← Your course</a></p>
+    </div>
+  </section>
+</Course>

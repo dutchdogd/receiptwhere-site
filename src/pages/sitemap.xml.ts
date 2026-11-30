@@ -4,7 +4,8 @@ import type { APIRoute } from "astro";
 import { getPosts, PAGE_SIZE, pageUrl, tagIndex } from "../lib/blog";
 import { SITE } from "../lib/site";
 
-const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/terms/", "/privacy/", "/delete-account/"];
+// The course: only its landing page is public; the rest is personal or gated (noindex).
+const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/first-year-guide/", "/terms/", "/privacy/", "/delete-account/"];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const day = (d: Date) => d.toISOString().slice(0, 10);

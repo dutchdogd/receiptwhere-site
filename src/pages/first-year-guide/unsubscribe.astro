@@ -1,0 +1,17 @@
+---
+// GET /first-year-guide/unsubscribe?token=...: a confirm page (scanner-safe), served by
+// the Function with the token filled in.
+import Course from "../../layouts/Course.astro";
+---
+<Course title="Stop course emails: ReceiptWhere" description="Stop emails about the course."
+  path="/first-year-guide/unsubscribe/" eyebrow="The First-Year Business Records Guide" heading="Stop course emails?">
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>We'll stop sending you emails about the course. You keep access to the course, and your course link keeps working.</p>
+      <form method="post" action="/first-year-guide/unsubscribe">
+        <input type="hidden" name="token" value="" data-token />
+        <button class="btn btn-navy" type="submit">Stop course emails</button>
+      </form>
+    </div>
+  </section>
+</Course>

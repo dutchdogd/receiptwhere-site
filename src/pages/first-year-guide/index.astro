@@ -1,0 +1,67 @@
+---
+// /first-year-guide/: the course landing page. All copy comes from
+// src/content/course/ (index.md and each module's title and summary).
+import { render } from "astro:content";
+import Course from "../../layouts/Course.astro";
+import CourseSignup from "../../components/CourseSignup.astro";
+import { getGuide, getModules, COURSE_BASE } from "../../lib/course";
+import { organization, SITE } from "../../lib/site";
+
+const guide = await getGuide();
+const modules = await getModules();
+const { Content } = await render(guide);
+const g = guide.data;
+const url = `${SITE}${COURSE_BASE}/`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "@id": `${url}#course`,
+  name: g.title,
+  description: g.tagline,
+  url,
+  provider: organization,
+  isAccessibleForFree: true,
+  inLanguage: "en-US",
+  syllabusSections: modules.map((m) => ({ "@type": "Syllabus", name: m.data.title, description: m.data.summary })),
+};
+---
+<Course title={`${g.title}: a free course from ReceiptWhere`} description={g.tagline} path={`${COURSE_BASE}/`}
+  eyebrow="Free course" heading={g.title} lead={g.tagline} noindex={false} jsonLd={jsonLd}>
+  <ul class="course-facts" slot="hero">
+    <li>{g.modules} modules</li>
+    <li>About {g.minutes_per_module} minutes per module</li>
+  </ul>
+  <a class="btn btn-amber course-hero-cta" href="#signup" slot="hero">Start the free course</a>
+
+  <section class="section section-tight" aria-label="About the course">
+    <div class="wrap">
+      <div class="course-intro prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="c-modules">
+    <div class="wrap">
+      <h2 id="c-modules">The {g.modules} modules</h2>
+      <ol class="cards course-modules">
+        {modules.map((m) => (
+          <li class="card card-white">
+            <span class="mono-label">Module {m.data.module}</span>
+            <h3>{m.data.title}</h3>
+            <p>{m.data.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="c-signup">
+    <div class="wrap">
+      <div class="course-signup">
+        <h2 id="c-signup">Start the course</h2>
+        <CourseSignup />
+      </div>
+    </div>
+  </section>
+</Course>

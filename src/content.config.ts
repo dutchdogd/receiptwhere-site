@@ -41,4 +41,37 @@ const blog = defineCollection({
       }),
 });
 
-export const collections = { blog };
+// The First-Year Business Records Guide: src/content/course/ holds index.md (landing
+// copy) and module-1.md ... module-8.md, as supplied (Matthijs, 2026-11-30). The
+// wording is not edited here; the schemas are strict so a changed or missing field
+// fails the build instead of rendering wrongly.
+const courseGuide = defineCollection({
+  loader: glob({ pattern: "index.md", base: "./src/content/course" }),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      tagline: z.string().min(1),
+      minutes_per_module: z.number().int().positive(),
+      modules: z.number().int().positive(),
+      certificate: z.string().min(1),
+      disclaimer: z.string().min(1),
+    })
+    .strict(),
+});
+
+const courseModules = defineCollection({
+  loader: glob({ pattern: "module-*.md", base: "./src/content/course" }),
+  schema: z
+    .object({
+      module: z.number().int().min(1),
+      title: z.string().min(1),
+      summary: z.string().min(1),
+      article_title: z.string().min(1),
+      // Self-hosted MP4 under public/course/; a missing file renders "Video coming soon".
+      video: z.string().regex(/^\/course\/module-\d+\.mp4$/),
+      video_seconds: z.number().int().positive(),
+    })
+    .strict(),
+});
+
+export const collections = { blog, courseGuide, courseModules };
