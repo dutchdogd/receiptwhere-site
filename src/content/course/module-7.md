@@ -59,7 +59,7 @@ Ask your tax preparer what they want from you at year end, and start a folder or
 
 ## How ReceiptWhere helps
 
-Your full year of receipts, searchable in one place, is the modern version of the shoebox you hand to the preparer. Coming soon, ReceiptWhere Allocate is designed to turn your receipts into checked accounting entries, so totals by category come from your records instead of a weekend of sorting.
+Your full year of receipts, searchable in one place, is the modern version of the shoebox you hand to the preparer. Coming later, ReceiptWhere Allocate is designed to turn your receipts into checked accounting entries, so totals by category come from your records instead of a weekend of sorting.
 
 ## Sources
 
