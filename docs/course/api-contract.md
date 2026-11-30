@@ -1,40 +1,48 @@
-# First-Year Guide: site ↔ API contract (v0.2, site session)
+# First-Year Guide: site ↔ API contract (v0.3, site session)
 
 For the API session (receiptwhere-api) and Chat. It covers the architecture Chat
 approved: static Astro pages, Cloudflare Pages Functions as a thin same-origin layer,
-and all data and logic in receiptwhere-api. Chat approved its three design choices
-on 2026-11-29: no script, scanner-safe confirm pages, and Functions only in launch
-builds. Proposals marked **[decide]** need an answer from the API session.
+and all data and logic in receiptwhere-api. Chat approved the three design choices
+on 2026-11-29 (no script, scanner-safe confirm pages, Functions only in launch
+builds) and decided the v0.2 open points on 2026-11-30. Nothing is open in this
+version.
 
 ## 1. Principles
 
 - The browser only ever talks to `receiptwhere.com`. The Functions call the API
   server to server. There is no CORS, and the security rules keep `connect-src 'self'`.
+- **The API exposes nothing public.** Every `/v1/course/*` endpoint requires the proxy
+  key (section 2), including the certificate read and unsubscribe. Mail clients reach
+  unsubscribe through the site (section 3).
 - Raw tokens appear only in email links and in the cookie. The API stores SHA-256
   hashes. Neither side logs a token, a full email address or a client IP.
 - Every course URL lives under `/first-year-guide/`. Gated responses carry
   `Cache-Control: private, no-store`.
-- **No client script is needed.** The Functions write per-learner state (module
-  status, progress bar, "continue where you left off") into the static HTML with
-  Cloudflare's HTMLRewriter, and "Mark module complete" is a plain form POST. The
-  site's `script-src 'none'` stays as it is; the earlier scoped-script exception is
-  withdrawn (Chat, 2026-11-29).
+- **No client script.** The Functions write per-learner state (module status,
+  progress bar, "continue where you left off") into the static HTML with Cloudflare's
+  HTMLRewriter, and "Mark module complete" is a plain form POST. The site's
+  `script-src 'none'` stays; the earlier scoped-script exception is withdrawn
+  (Chat, 2026-11-29).
 
 ## 2. Trust between the Functions and the API
 
 - Every call from a Function to the API carries `X-Course-Proxy-Key: <COURSE_PROXY_SECRET>`.
-  The API rejects `/v1/course/*` without it (401), except the public certificate
-  read and one-click unsubscribe (section 4).
+  The API answers **every** `/v1/course/*` request without a valid key with 401.
 - The Function passes the visitor's address as `X-Course-Client-IP` (from
-  `CF-Connecting-IP`). The API trusts this header only when the proxy key is valid,
-  uses it for per-IP limits, hashes it, and never logs or stores it raw.
+  `CF-Connecting-IP`). The API trusts this header only when the proxy key is valid.
+  It uses the address **only for rate limits: hashed, kept only for the limit window,
+  never stored with the enrollment and never logged.** This is what the Privacy Policy
+  says (section 9, "What we do not collect").
+- The Function passes the site's own origin as `X-Course-Site-Base` (for example
+  `https://receiptwhere.com`). The API uses it for links in emails only if it matches
+  the allowlist (section 7). Otherwise it uses `COURSE_SITE_BASE`.
 - Learner auth: `Authorization: Bearer <access token>`, taken from the cookie.
 
 ## 3. Site routes (Pages Functions)
 
 | Method and path | What the Function does |
 |---|---|
-| `POST /first-year-guide/signup` | Form fields: `email`, `send_course` (required), `marketing` (optional), `src`, `website` (honeypot). If the honeypot is filled, it forwards nothing and answers as if it succeeded. Otherwise it calls `POST /v1/course/signup`, then sends **303 → `/first-year-guide/check-inbox/`** for every outcome except a rate limit, which goes to 303 → `/first-year-guide/?busy=1`. That response doesn't reveal whether the address exists either. |
+| `POST /first-year-guide/signup` | Form fields: `email`, `send_course` (required), `marketing` (optional), `src`, `website` (honeypot). If the honeypot is filled, it forwards nothing and answers as if it succeeded. Otherwise it calls `POST /v1/course/signup`, then sends **303 → `/first-year-guide/check-inbox/`** for every outcome except a rate limit, which goes to 303 → `/first-year-guide/?busy=1`. That response doesn't reveal whether the address exists either. On any host other than `receiptwhere.com`, the Function sends `src: "test"` whatever the form says (section 7). |
 | `GET /first-year-guide/verify?token=` | **Consumes nothing.** It returns a small page with a "Start the course" button that POSTs the token. This stops email link scanners from using up the single-use link. |
 | `POST /first-year-guide/verify` | Calls `POST /v1/course/verify`. On success it sets the cookie (below) and sends 303 → `/first-year-guide/learn/`. If the link is invalid, expired or used, it sends 303 → `/first-year-guide/link-expired/` (a static page with the sign-up form, to get a new link). |
 | `GET /first-year-guide/access?token=` | The personal course link from the email. It isn't single-use, so a GET is safe. It calls `POST /v1/course/session` to validate, sets the cookie, and sends 303 → `/first-year-guide/learn/`. If the token is invalid, it sends 303 → the landing page. |
@@ -44,38 +52,38 @@ builds. Proposals marked **[decide]** need an answer from the API session.
 | `POST /first-year-guide/learn/certificate/unpublish` | Calls `POST /v1/course/certificate/unpublish`, then sends 303 → the dashboard. |
 | `GET /first-year-guide/learn/delete` | A confirm page: "Delete my course data", with a POST button. |
 | `POST /first-year-guide/learn/delete` | Calls `POST /v1/course/delete`, clears the cookie (`Max-Age=0`), then sends 303 → a static "Your course data is deleted" page. |
-| `GET /first-year-guide/certificate/{id}` | Public, `noindex, nofollow`. Calls `GET /v1/course/certificate/{id}` and fills the static template. If the certificate is unknown or unpublished, it returns 404. |
-| `GET /first-year-guide/certificate/{id}.pdf` | Passes through `GET /v1/course/certificate/{id}.pdf`. |
+| `GET /first-year-guide/certificate/{id}` | Public, `noindex, nofollow`. Calls `GET /v1/course/certificate/{id}` (with the proxy key) and fills the static template. If the certificate is unknown, unpublished or deleted, it returns 404 ("not found"). The page has a print stylesheet (A4 and Letter, landscape) so the learner can save it as a PDF from the browser. **No PDF route in v1.** |
 | `GET /first-year-guide/unsubscribe?token=` | Shows a confirm page with a POST button, for the same link-scanner reason as verify. |
-| `POST /first-year-guide/unsubscribe` | Calls `POST /v1/course/unsubscribe`, then sends 303 → a static "You won't get course emails" page. Course access continues. |
+| `POST /first-year-guide/unsubscribe` | Two cases. (a) The form from the confirm page (field `token`, Origin receiptwhere.com). (b) An RFC 8058 one-click POST from a mail provider (`token` in the query string, body `List-Unsubscribe=One-Click`, no Origin check, since it comes from the provider's servers). Both call `POST /v1/course/unsubscribe`. (a) sends 303 → a static "You won't get course emails" page. (b) answers `200`. Course access continues. |
 
 **Cookie:** `rw_course=<access token>; Path=/first-year-guide/; HttpOnly; Secure;
 SameSite=Lax; Max-Age=<from API>`. SameSite=Lax together with a check that `Origin`
-is receiptwhere.com on every POST covers CSRF.
+is the site's own origin on every POST covers CSRF. The one-click unsubscribe is the
+only exception (case b above); it changes nothing but email status.
 
 ## 4. API endpoints (`/v1/course/*`, receiptwhere-api)
 
-All bodies are JSON. Errors use the API's existing error shape.
+Every endpoint requires `X-Course-Proxy-Key`. All bodies are JSON. Errors use the
+API's existing error shape.
 
 | Endpoint | Request | Response |
 |---|---|---|
 | `POST signup` | `{email, marketing_consent: bool, src: str or null}` (`src`: at most 64 characters, `[A-Za-z0-9_-]`; anything else is stored as null) | Always `202 {}`. A new or pending address gets a verify email (token valid 48 hours, single use). A verified address gets a fresh access link instead. An unsubscribed address gets nothing, but the response is still `202`. Rate limited: `429` (see section 5). |
-| `POST verify` | `{token}` | `200 {access_token, max_age}` or `410 {reason: "expired" or "used" or "invalid"}`. Sets `verified_at`, and sends the "Your course link" email. |
+| `POST verify` | `{token}` | `200 {access_token, max_age}` or `410 {reason: "expired" or "used" or "invalid"}`. Sets `verified_at`, creates an access token, and sends the "Your course link" email. |
 | `POST session` | `{token}` | `200 {access_token, max_age}` (the same token, renewed) or `401`. |
-| `GET me` | Bearer | `200 {modules: [{module, viewed_at, completed_at}] ×8, completed_at, certificate: {id, name, published} or null}` or `401`. Updates `last_seen_at`. |
+| `GET me` | Bearer | `200 {modules: [{module, viewed_at, completed_at}] ×8, completed_at, certificate: {id, name, published} or null}` or `401`. Updates `last_seen_at` and renews the token. |
 | `POST progress` | Bearer, `{module: 1..8, event: "viewed" or "completed"}` | `200` (same shape as `me`). Idempotent: the first timestamp wins. When the 8th module completes, it sets `completed_at` and sends the completion email. |
 | `POST certificate` | Bearer, `{name}` (1–80 characters, trimmed) | `200 {id}`. Only after `completed_at`. The name can be changed while published. `id`: 16 or more random URL-safe characters, not the enrollment id. |
 | `POST certificate/unpublish` | Bearer | `200`. Republishing goes through `POST certificate` again. |
-| `GET certificate/{id}` | Public, no proxy key | `200 {name, course_title, completed_on}` or `404`. Nothing else, no email. |
-| `GET certificate/{id}.pdf` | Public | `application/pdf` or `404`. |
+| `GET certificate/{id}` | (proxy key only) | `200 {name, course_title, completed_on}` or `404`. Nothing else, no email. |
 | `POST delete` | Bearer | `200`. Deletes the enrollment, its progress, its certificate and every access token, with no residual record. The certificate page then returns 404. The same deletion runs for email requests (an admin path), for sign-ups unconfirmed after 7 days, and for enrollments 24 months after `last_seen_at`. |
-| `POST unsubscribe` | `{token}` | `200`. Sets status `unsubscribed`. Also accepts the RFC 8058 one-click POST (`List-Unsubscribe=One-Click`) directly from mail clients. |
-| `GET /v1/admin/course/summary`, `GET /v1/admin/course/export.csv` | The API's existing admin auth | Totals (signed up, verified, started, completed), the share completing each module, sign-ups per `src`, and the CSV export. |
+| `POST unsubscribe` | `{token}` | `200`. Sets status `unsubscribed` and stops all course email. Access continues. |
+| `GET /v1/admin/course/summary`, `GET /v1/admin/course/export.csv` | The API's existing admin auth | Totals (signed up, verified, started, completed), the share completing each module, sign-ups per `src` (excluding `test`), and the CSV export. |
 
-**Access tokens [decide]:** the data model has one `access_token_hash` per enrollment,
-so a fresh access link would sign out every other device. Proposal: a small
-`course_access_tokens` table (hash, created_at, last_used_at, expires_at), so each
-link or device has its own token, and deleting the course data removes them all.
+**Access tokens (decided):** a `course_access_tokens` table (enrollment_id, hash,
+created_at, last_used_at, expires_at): one token per device or link. A fresh access
+link adds a token and signs nobody out. Delete removes them all. Lifetime: 12 months,
+renewed on use.
 
 ## 5. Limits and email volume
 
@@ -83,12 +91,13 @@ link or device has its own token, and deleting the course data removes them all.
   5 per hour; per IP 10 per hour; for the whole course 20 emails per hour. The
   Mailgun account's 100 per hour is split sign-in 65, course 20, alerts 15, as set
   in the API brief.
-- Cookie and access token lifetime: 12 months, renewed on use.
 - Sender: `COURSE_EMAIL_FROM` (receipt@receiptwhere.com).
 - Each email has a plain-text part plus an HTML part (the mailer is text-only
-  today), `List-Unsubscribe` and `List-Unsubscribe-Post` headers, an unsubscribe
-  link, and the postal address on the legal pages: DuoNex AI LLC, 2508 SW 144th Pl,
-  Burien, WA 98166, USA.
+  today), an unsubscribe link, and the postal address on the legal pages: DuoNex AI
+  LLC, 2508 SW 144th Pl, Burien, WA 98166, USA.
+- `List-Unsubscribe: <{site base}/first-year-guide/unsubscribe?token=…>` and
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Both point at the site, never
+  at the API.
 - Templates take parameters, so the later 4-week drip can reuse them. No drip is
   built now.
 
@@ -96,12 +105,12 @@ link or device has its own token, and deleting the course data removes them all.
 
 `wrangler pages deploy dist` also deploys the repo's `functions/` folder, and the
 prelaunch build would otherwise ship it to production with the 7 Dec website switch.
-`tools/pages_deploy.sh` will deploy from a staging folder that holds `functions/`
-only when `site.stage` is `launch`, and `check_stage.py` will fail a prelaunch
-deploy that contains any Function. The API endpoints can be live early; nothing
-links to them.
+`tools/pages_deploy.sh` deploys from a staging folder that holds `functions/` only
+when `site.stage` is `launch`, and CI fails a prelaunch deploy that contains any
+Function. The API endpoints can be live early; nothing reaches them without the
+proxy key.
 
-## 7. Configuration
+## 7. Configuration and previews
 
 | Where | Variable | Notes |
 |---|---|---|
@@ -109,21 +118,30 @@ links to them.
 | Cloudflare Pages, secret | `COURSE_PROXY_SECRET` | 32 or more random bytes, the same value as on Railway |
 | Railway, secret | `COURSE_PROXY_SECRET` | |
 | Railway | `COURSE_EMAIL_FROM` | `receipt@receiptwhere.com` |
-| Railway | `COURSE_SITE_BASE` | `https://receiptwhere.com` (used for links in emails) |
+| Railway | `COURSE_SITE_BASE` | `https://receiptwhere.com`, the fallback for links in emails |
 | Railway | `COURSE_MAIL_HOURLY_CAP` | 20 |
 
-Previews: course links in emails point at `COURSE_SITE_BASE`, so preview testing
-needs a preview API with `COURSE_SITE_BASE` set to the preview's address.
-**[decide]** Is there a staging API?
+**No staging API in v1.** Previews use the production API:
 
-## 8. Open points for the API session
+- **Site-base allowlist** for `X-Course-Site-Base`: exactly `https://receiptwhere.com`,
+  or `https://<label>.receiptwhere-site.pages.dev`, where `<label>` is one DNS label
+  (`[a-z0-9-]{1,63}`). Anything else falls back to `COURSE_SITE_BASE`.
+- **Test sign-ups:** on a preview host the Function always sends `src: "test"`.
+  The admin summary leaves `test` out.
+- **Purge at launch:** at the launch flip, delete every enrollment with `src = test`
+  or created before the flip, through the same deletion as section 4.
 
-1. Access tokens: one per enrollment, or a table (section 4).
-2. PDF generation: the API, with ReportLab or similar, or the site prints HTML only
-   in v1.
-3. A staging API for previews (section 7).
+## 8. Decisions record
 
-Decided by Chat (privacy draft, `docs/course/privacy-draft.md`): unconfirmed
-sign-ups are deleted after 7 days; course data, including the certificate, 24 months
-after last activity, with no residual record; deletion through the dashboard button
-or by email; no linking to app accounts in v1.
+- Access tokens: a table, one per device or link (Chat, 2026-11-30).
+- Certificate PDF: not in v1. The browser prints the page; there are no `.pdf`
+  routes or endpoints (Chat, 2026-11-30).
+- No staging API: the site-base header with its allowlist, `src=test`, and a purge
+  at launch (Chat, 2026-11-30).
+- Every endpoint behind the proxy key; unsubscribe headers point at the site
+  (Chat, 2026-11-30).
+- Client IP: hashed, kept for the limit window only (Chat, 2026-11-30).
+- From the privacy draft (Chat, 2026-11-29): unconfirmed sign-ups deleted after
+  7 days; course data, including the certificate, deleted 24 months after last
+  activity with no residual record; deletion by the dashboard button or by email;
+  no linking to app accounts in v1.
