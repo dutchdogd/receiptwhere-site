@@ -1,4 +1,7 @@
-# First-Year Guide: site ↔ API contract (v0.3, site session)
+# First-Year Guide: site ↔ API contract (v0.4, site session)
+
+v0.4 (2026-11-30): adds Appendix A, the three course emails as approved by Chat.
+Nothing else changed from v0.3.
 
 For the API session (receiptwhere-api) and Chat. It covers the architecture Chat
 approved: static Astro pages, Cloudflare Pages Functions as a thin same-origin layer,
@@ -100,6 +103,7 @@ renewed on use.
   at the API.
 - Templates take parameters, so the later 4-week drip can reuse them. No drip is
   built now.
+- The wording of the three emails is in Appendix A (approved by Chat, 2026-11-30).
 
 ## 6. Prelaunch: no course before 15 Dec
 
@@ -145,3 +149,93 @@ proxy key.
   7 days; course data, including the certificate, deleted 24 months after last
   activity with no residual record; deletion by the dashboard button or by email;
   no linking to app accounts in v1.
+- The three course emails: Appendix A (Chat, 2026-11-30).
+
+## Appendix A. The course emails (approved wording, Chat 2026-11-30)
+
+Use the text exactly as written. This appendix is the single source for the API;
+`docs/course/ui-copy.md` section 11 shows the same text in the site's review file.
+
+**Sending.** From `COURSE_EMAIL_FROM` (receipt@receiptwhere.com). Each email has a
+plain-text part (below) and an HTML part with the same words, where each `[label] {url}`
+becomes a button labelled `label`. Mobile-friendly, plain and branded: navy text on
+white, one amber button, no images needed. Headers as in section 5:
+`List-Unsubscribe: <{site_base}/first-year-guide/unsubscribe?token=…>` and
+`List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
+
+**One config value.** The course title ("The First-Year Business Records Guide") and the
+module count (8) come from one config value in the API. Below they are written out.
+
+**Placeholders.**
+
+| Placeholder | Value |
+|---|---|
+| `{site_base}` | The allowlisted `X-Course-Site-Base`, else `COURSE_SITE_BASE` (section 7) |
+| `{verify_url}` | `{site_base}/first-year-guide/verify/?token=<verify token>` |
+| `{access_url}` | `{site_base}/first-year-guide/access?token=<access token>` |
+| `{unsubscribe_url}` | `{site_base}/first-year-guide/unsubscribe/?token=<unsubscribe token>` |
+
+**Footer, the same on all three:**
+
+```
+You're receiving this because this address was entered at receiptwhere.com/first-year-guide.
+Stop course emails: {unsubscribe_url}
+DuoNex AI LLC, 2508 SW 144th Pl, Burien, WA 98166, USA
+```
+
+### A.1 Confirm your address (after sign-up; a new or pending address)
+
+Subject: `Confirm your email to start the course`
+
+```
+Hi,
+
+Confirm your email address to start The First-Year Business Records Guide, a free course from ReceiptWhere.
+
+[Confirm and start the course] {verify_url}
+
+The link works once, for 48 hours. If you didn't sign up, you can ignore this email: we delete unconfirmed sign-ups after 7 days.
+
+ReceiptWhere
+```
+
+### A.2 Your course link (after confirming, or when a confirmed address signs up again)
+
+Subject: `Your course link: The First-Year Business Records Guide`
+
+```
+Hi,
+
+Here's your personal link to the course. Open it on any device to pick up where you left off.
+
+[Open the course] {access_url}
+
+Keep this email, and please don't share the link: it opens your course without a password. It keeps working for 12 months after you last use the course.
+
+ReceiptWhere
+```
+
+### A.3 Course completed (when the 8th module is marked complete)
+
+Subject: `You've completed The First-Year Business Records Guide`
+
+```
+Hi,
+
+Congratulations: you've completed all 8 modules of The First-Year Business Records Guide.
+
+Your free certificate is ready for your name. Once you publish it, it has its own web address you can share, for example on LinkedIn.
+
+Putting the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base}
+
+[Get your certificate] {access_url}
+
+ReceiptWhere
+```
+
+**Notes (approved).**
+- A.3 links to `{access_url}`, not the certificate page, so it works on a device
+  without the course cookie; the dashboard then shows "Get your certificate".
+- No email is sent after "Stop course emails": the stop is immediate, and the page
+  says so. An unsubscribed address gets no course email at all, including A.1 and A.2
+  on a new sign-up (the sign-up response is still `202`, section 4).

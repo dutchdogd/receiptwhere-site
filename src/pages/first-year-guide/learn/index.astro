@@ -21,7 +21,10 @@ const total = modules.length;
     {modules.map((m) => (
       <a class="btn btn-amber" href={moduleUrl(m.data.module)} data-continue={String(m.data.module)} hidden>Continue with Module {m.data.module}: {m.data.title}</a>
     ))}
-    <a class="btn btn-amber" href="#c-certificate" data-continue="done" hidden>You've completed every module</a>
+    <div class="course-done" data-continue="done" hidden>
+      <p>You've completed every module.</p>
+      <a class="btn btn-amber" href="/first-year-guide/learn/certificate/" data-done-cert>Get your certificate</a>
+    </div>
   </div>
 
   <section class="section section-tight" aria-labelledby="c-list">

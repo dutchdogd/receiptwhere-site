@@ -447,6 +447,8 @@ button.btn:not(.btn-outline) { border: 0; }
 .course-progress progress::-webkit-progress-value { background: var(--amber); border-radius: 999px; }
 .course-progress progress::-moz-progress-bar { background: var(--amber); border-radius: 999px; }
 .course-continue .btn { margin-top: 4px; }
+.course-done { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.course-done p { font-weight: 700; }
 .course-list { list-style: none; padding: 0; margin: 0; max-width: 860px; }
 .course-list li {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
