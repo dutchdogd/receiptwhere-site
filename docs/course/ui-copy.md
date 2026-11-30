@@ -6,8 +6,9 @@ Every string on the course pages that does **not** come from the supplied conten
 title, `{module}` = module number, `{module title}` = that module's title. Where a
 string shows text from index.md, it says so.
 
-Status: in place on `site-astro` / `launch-preview` (commit e595117), except section
-11 (the emails), which is a draft for the API session: nothing sends it yet.
+Status: **approved by Chat on 2026-11-30 with edits**, which are applied below and on
+the pages. Section 11 (the emails) is approved too; its source for the API session is
+the appendix of `docs/course/api-contract.md` (v0.4).
 
 ## 1. Every course page
 
@@ -53,16 +54,17 @@ The same page for every address (no enumeration).
 |---|---|
 | Eyebrow | The First-Year Business Records Guide |
 | Heading | Check your inbox |
-| Text | We've sent you an email with a link to the course. If this is your first sign-up, the link confirms your address first; it works for 48 hours. |
+| Text | We've sent an email to the address you entered. Open it to go to the course; a confirmation link works once, for 48 hours. |
 | Text | Nothing there after a few minutes? Check your spam folder, or [sign up again]. |
 | Search description | We've sent you an email with a link to the course. |
 
-## 5. Link expired `/first-year-guide/link-expired/`
+## 5. Link no longer works `/first-year-guide/link-expired/`
 
 | Where | Text |
 |---|---|
-| Heading | This link has expired |
-| Text | A confirmation link works once, for 48 hours. Enter your email address and we'll send you a new one. |
+| Heading | This link no longer works |
+| Text | Confirmation links work once, for 48 hours. Enter your email address and we'll send you a new one. |
+| Browser tab | This link no longer works: ReceiptWhere |
 | Then | the sign-up form (section 3) |
 
 ## 6. Confirm your email `/first-year-guide/verify/` (opened from the email)
@@ -99,7 +101,8 @@ The same page for every address (no enumeration).
 | Progress | `{done}` of `{n}` modules complete |
 | Button, nothing started | Start with Module 1: `{module title}` |
 | Button, otherwise | Continue with Module `{module}`: `{module title}` |
-| Button, all done | You've completed every module |
+| All done: status line (not a button) | You've completed every module. |
+| All done: button | Get your certificate (opens the name form; opens the certificate once it is published) |
 | Module status | Not started · In progress · Complete |
 | Heading | Your certificate |
 | Before completion | Complete all `{n}` modules to get your free certificate. |
@@ -122,7 +125,7 @@ The same page for every address (no enumeration).
 | Under the video | Video, about `{minutes}` min. Captions are in the video. |
 | Video's accessible name | Video: `{module title}` (`{minutes}` min) |
 | Placeholder (no video yet) | Video coming soon (wording from the content brief) |
-| Under "How ReceiptWhere helps" | the existing label: Coming soon to Google Play |
+| Under "How ReceiptWhere helps" | no course copy: the site's own app-store component (`src/components/PlayComingSoon.astro`, the same one Home and the CTA use), so it switches with the rest of the site when the app is live |
 | Button | Mark module complete |
 | After completing | You've completed this module. |
 | Navigation, first module | ← Your course / All modules |
@@ -156,7 +159,7 @@ content files.
 | Where | Text |
 |---|---|
 | Heading | Your certificate |
-| Text | Your certificate shows the name you enter here, the course title and the date you completed the course. It gets its own web address, so you can share it, for example on LinkedIn. Search engines don't list it, and you can unpublish it at any time. |
+| Text | Your certificate shows the name you enter here, the course title and the date you completed the course. It gets its own web address, so you can share it, for example on LinkedIn. It is hidden from search engines, and you can unpublish it at any time. |
 | Field label | Name to print on your certificate |
 | Button | Publish my certificate |
 | Message: invalid | Please enter a name of 1 to 80 characters. |
@@ -179,7 +182,7 @@ Plain-text answers from the edge layer (rarely seen):
 | One-click unsubscribe from a mail app | Unsubscribed |
 | Cross-site form post | Forbidden |
 
-## 11. The three course emails (DRAFT for the API session)
+## 11. The three course emails (approved; built from api-contract.md, appendix A)
 
 From: `COURSE_EMAIL_FROM` (receipt@receiptwhere.com). Plain text shown; the HTML part
 has the same words, with each `[...]` link as a button. Every email ends with the
@@ -229,6 +232,8 @@ footer below. Placeholders in `{braces}` are filled in by the API.
 >
 > Your free certificate is ready for your name. Once you publish it, it has its own web address you can share, for example on LinkedIn.
 >
+> Putting the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base}
+>
 > [Get your certificate] {access_url}
 >
 > ReceiptWhere
@@ -239,5 +244,6 @@ Notes for review:
   certificate".
 - No confirmation email is sent after "Stop course emails": the stop is immediate,
   and the page says so.
-- The course title and module count are written out in the emails; the API should
-  take them from one config value if the title might change.
+- The course title and module count come from one config value in the API
+  (approved); the subjects and bodies above show them written out.
+- `{site_base}` in 11.3 is `COURSE_SITE_BASE`.

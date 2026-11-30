@@ -148,7 +148,10 @@ function dashboard(c, page, s) {
     .on("[data-continue]", { element: (e) => toggle(e, e.getAttribute("data-continue") === s.next) })
     .on("[data-cert]", { element: (e) => toggle(e, e.getAttribute("data-cert") === s.certState) });
   if (s.certificate) {
-    rw.on("a[data-cert-link]", { element: (e) => e.setAttribute("href", `${BASE}/certificate/${s.certificate.id}/`) });
+    const page = `${BASE}/certificate/${s.certificate.id}/`;
+    rw.on("a[data-cert-link]", { element: (e) => e.setAttribute("href", page) });
+    // All done and already published: "Get your certificate" opens it.
+    if (s.certificate.published) rw.on("a[data-done-cert]", { element: (e) => e.setAttribute("href", page) });
   }
   return rw.transform(page);
 }

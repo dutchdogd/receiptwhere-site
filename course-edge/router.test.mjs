@@ -79,7 +79,7 @@ const PAGES = {
     `<progress data-course-progress value="0" max="8"></progress><span data-course-done>0</span>`,
     `<a data-continue="start" href="#">start</a>`,
     ...Array.from({ length: 8 }, (_, i) => `<a data-continue="${i + 1}" hidden href="#">m${i + 1}</a><span class="course-status" data-status="${i + 1}">Not started</span>`),
-    `<a data-continue="done" hidden href="#">done</a>`,
+    `<div data-continue="done" hidden><p>You've completed every module.</p><a href="/first-year-guide/learn/certificate/" data-done-cert>Get your certificate</a></div>`,
     `<div data-cert="locked">locked</div><div data-cert="ready" hidden>ready</div><div data-cert="published" hidden><a href="/x" data-cert-link>view</a></div><div data-cert="unpublished" hidden>un</div>`,
   ].join(""),
   "/first-year-guide/learn/module-3/": `<p data-module-done hidden>done</p><form data-complete-form></form>`,
@@ -167,7 +167,7 @@ test("built course pages carry every hook the router fills in (when dist/ has th
   assert.match(read("verify/index.html"), /data-token/);
   assert.match(read("unsubscribe/index.html"), /data-token/);
   const dash = read("learn/index.html");
-  for (const h of ["data-course-progress", "data-course-done", 'data-continue="start"', 'data-continue="done"', "data-cert-link"]) assert.ok(dash.includes(h), h);
+  for (const h of ["data-course-progress", "data-course-done", 'data-continue="start"', 'data-continue="done"', "data-cert-link", "data-done-cert"]) assert.ok(dash.includes(h), h);
   for (let n = 1; n <= MODULES; n++) {
     assert.ok(dash.includes(`data-status="${n}"`) && dash.includes(`data-continue="${n}"`), `module ${n}`);
     const page = read(`learn/module-${n}/index.html`);
@@ -329,9 +329,19 @@ test("all modules done with a published certificate", async () => {
   const data = me({ completed_at: "2026-12-20T10:00:00Z", certificate: { id: CERT, name: "Ann Lee", published: true } });
   data.modules.forEach((m) => { m.viewed_at = m.completed_at = "2026-12-20T10:00:00Z"; });
   const { html } = await run("GET", `${PROD}/first-year-guide/learn/`, { cookie: TOKEN, routes: { "GET me": [200, data] } });
-  assert.match(html, /<a data-continue="done" href="#">/);
+  assert.match(html, /<div data-continue="done">/);
   assert.match(html, /<div data-cert="published">/);
-  assert.ok(html.includes(`href="/first-year-guide/certificate/${CERT}/"`));
+  assert.ok(html.includes(`href="/first-year-guide/certificate/${CERT}/" data-cert-link`));
+  assert.ok(html.includes(`href="/first-year-guide/certificate/${CERT}/" data-done-cert`));
+});
+
+test("all modules done, no certificate yet: the button goes to the name form", async () => {
+  const data = me({ completed_at: "2026-12-20T10:00:00Z" });
+  data.modules.forEach((m) => { m.viewed_at = m.completed_at = "2026-12-20T10:00:00Z"; });
+  const { html } = await run("GET", `${PROD}/first-year-guide/learn/`, { cookie: TOKEN, routes: { "GET me": [200, data] } });
+  assert.match(html, /<div data-continue="done">/);
+  assert.ok(html.includes(`href="/first-year-guide/learn/certificate/" data-done-cert`));
+  assert.match(html, /<div data-cert="ready">/);
 });
 
 test("viewing a module records it; a completed module shows as done", async () => {
