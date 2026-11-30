@@ -1,7 +1,12 @@
-# First-Year Guide: site ↔ API contract (v0.4, site session)
+# First-Year Guide: site ↔ API contract (v0.5, site session)
 
+v0.5 (2026-11-30): link forms (Chat, from the API session's questions). Emails use the
+trailing-slash form `/first-year-guide/verify/?token=` and
+`/first-year-guide/unsubscribe/?token=`; the site answers GET on both the slash and
+no-slash forms with the query string kept, and takes the RFC 8058 one-click POST at
+`/first-year-guide/unsubscribe/` directly, never with a redirect. Section 3, section 5
+and Appendix A agree.
 v0.4 (2026-11-30): adds Appendix A, the three course emails as approved by Chat.
-Nothing else changed from v0.3.
 
 For the API session (receiptwhere-api) and Chat. It covers the architecture Chat
 approved: static Astro pages, Cloudflare Pages Functions as a thin same-origin layer,
@@ -46,9 +51,9 @@ version.
 | Method and path | What the Function does |
 |---|---|
 | `POST /first-year-guide/signup` | Form fields: `email`, `send_course` (required), `marketing` (optional), `src`, `website` (honeypot). If the honeypot is filled, it forwards nothing and answers as if it succeeded. Otherwise it calls `POST /v1/course/signup`, then sends **303 → `/first-year-guide/check-inbox/`** for every outcome except a rate limit, which goes to 303 → `/first-year-guide/?busy=1`. That response doesn't reveal whether the address exists either. On any host other than `receiptwhere.com`, the Function sends `src: "test"` whatever the form says (section 7). |
-| `GET /first-year-guide/verify?token=` | **Consumes nothing.** It returns a small page with a "Start the course" button that POSTs the token. This stops email link scanners from using up the single-use link. |
+| `GET /first-year-guide/verify/?token=` (also without the slash) | **Consumes nothing.** It returns a small page with a "Start the course" button that POSTs the token. This stops email link scanners from using up the single-use link. |
 | `POST /first-year-guide/verify` | Calls `POST /v1/course/verify`. On success it sets the cookie (below) and sends 303 → `/first-year-guide/learn/`. If the link is invalid, expired or used, it sends 303 → `/first-year-guide/link-expired/` (a static page with the sign-up form, to get a new link). |
-| `GET /first-year-guide/access?token=` | The personal course link from the email. It isn't single-use, so a GET is safe. It calls `POST /v1/course/session` to validate, sets the cookie, and sends 303 → `/first-year-guide/learn/`. If the token is invalid, it sends 303 → the landing page. |
+| `GET /first-year-guide/access?token=` (also with the slash) | The personal course link from the email. It isn't single-use, so a GET is safe. It calls `POST /v1/course/session` to validate, sets the cookie, and sends 303 → `/first-year-guide/learn/`. If the token is invalid, it sends 303 → the landing page. |
 | `/first-year-guide/learn/*` (middleware) | Calls `GET /v1/course/me`. On 401 it sends 303 → `/first-year-guide/?signin=1`. Otherwise it serves the static page and rewrites it with the learner's state. On a module page it also sends `POST /v1/course/progress {module, event:"viewed"}` (fire and forget). |
 | `POST /first-year-guide/learn/module-{n}/complete` | Calls `POST /v1/course/progress {module:n, event:"completed"}`, then sends 303 → the next module, or → `/first-year-guide/learn/` when it's the last one. |
 | `POST /first-year-guide/learn/certificate` | Field `name`. Calls `POST /v1/course/certificate`, then sends 303 → the certificate page. |
@@ -56,8 +61,8 @@ version.
 | `GET /first-year-guide/learn/delete` | A confirm page: "Delete my course data", with a POST button. |
 | `POST /first-year-guide/learn/delete` | Calls `POST /v1/course/delete`, clears the cookie (`Max-Age=0`), then sends 303 → a static "Your course data is deleted" page. |
 | `GET /first-year-guide/certificate/{id}` | Public, `noindex, nofollow`. Calls `GET /v1/course/certificate/{id}` (with the proxy key) and fills the static template. If the certificate is unknown, unpublished or deleted, it returns 404 ("not found"). The page has a print stylesheet (A4 and Letter, landscape) so the learner can save it as a PDF from the browser. **No PDF route in v1.** |
-| `GET /first-year-guide/unsubscribe?token=` | Shows a confirm page with a POST button, for the same link-scanner reason as verify. |
-| `POST /first-year-guide/unsubscribe` | Two cases. (a) The form from the confirm page (field `token`, Origin receiptwhere.com). (b) An RFC 8058 one-click POST from a mail provider (`token` in the query string, body `List-Unsubscribe=One-Click`, no Origin check, since it comes from the provider's servers). Both call `POST /v1/course/unsubscribe`. (a) sends 303 → a static "You won't get course emails" page. (b) answers `200`. Course access continues. |
+| `GET /first-year-guide/unsubscribe/?token=` (also without the slash) | Shows a confirm page with a POST button, for the same link-scanner reason as verify. |
+| `POST /first-year-guide/unsubscribe/` (also without the slash) | Two cases. (a) The form from the confirm page (field `token`, Origin receiptwhere.com). (b) An RFC 8058 one-click POST from a mail provider, to the exact `List-Unsubscribe` URL (`token` in the query string, body `List-Unsubscribe=One-Click`, no Origin check, since it comes from the provider's servers). Both call `POST /v1/course/unsubscribe`. (a) sends 303 → a static "You won't get course emails" page. (b) is answered directly, **never with a redirect** (mail clients don't follow POST redirects): `200` when done, `400` for a bad token, `503` when the API is unreachable, so the provider can retry. Course access continues. |
 
 **Cookie:** `rw_course=<access token>; Path=/first-year-guide/; HttpOnly; Secure;
 SameSite=Lax; Max-Age=<from API>`. SameSite=Lax together with a check that `Origin`
@@ -98,7 +103,7 @@ renewed on use.
 - Each email has a plain-text part plus an HTML part (the mailer is text-only
   today), an unsubscribe link, and the postal address on the legal pages: DuoNex AI
   LLC, 2508 SW 144th Pl, Burien, WA 98166, USA.
-- `List-Unsubscribe: <{site base}/first-year-guide/unsubscribe?token=…>` and
+- `List-Unsubscribe: <{site base}/first-year-guide/unsubscribe/?token=…>` and
   `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Both point at the site, never
   at the API.
 - Templates take parameters, so the later 4-week drip can reuse them. No drip is
@@ -160,7 +165,7 @@ Use the text exactly as written. This appendix is the single source for the API;
 plain-text part (below) and an HTML part with the same words, where each `[label] {url}`
 becomes a button labelled `label`. Mobile-friendly, plain and branded: navy text on
 white, one amber button, no images needed. Headers as in section 5:
-`List-Unsubscribe: <{site_base}/first-year-guide/unsubscribe?token=…>` and
+`List-Unsubscribe: <{site_base}/first-year-guide/unsubscribe/?token=…>` and
 `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
 
 **One config value.** The course title ("The First-Year Business Records Guide") and the

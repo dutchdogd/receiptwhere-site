@@ -191,7 +191,15 @@ async function post(c, sub) {
   if (sub === "/unsubscribe") {
     const token = String(form.get("token") ?? c.url.searchParams.get("token") ?? "");
     if (!TOKEN_RE.test(token)) return oneClick ? text("Bad request", 400) : redirect(c.url, `${BASE}/`);
-    const r = await c.api("POST", "unsubscribe", { body: { token } });
+    let r;
+    try {
+      r = await c.api("POST", "unsubscribe", { body: { token } });
+    } catch (e) {
+      // One-click comes from a mail provider's server: never a redirect (it would not
+      // be followed); a 503 lets the provider retry.
+      if (oneClick && e instanceof Unavailable) return text("Service unavailable", 503);
+      throw e;
+    }
     if (oneClick) return r.status === 200 ? text("Unsubscribed", 200) : text("Bad request", 400);
     return redirect(c.url, r.status === 200 ? `${BASE}/unsubscribed/` : `${BASE}/`);
   }
