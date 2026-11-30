@@ -394,6 +394,38 @@ test("public certificate page: proxy key, escaped name, not-found when gone", as
   assert.equal(template.res.status, 404);
 });
 
+// ── Link forms (contract v0.5) ───────────────────────────────────────────────────
+test("verify and unsubscribe links work with and without the trailing slash, token kept", async () => {
+  for (const path of ["verify/", "verify", "unsubscribe/", "unsubscribe"]) {
+    const { res, html, calls } = await run("GET", `${PROD}/first-year-guide/${path}?token=${TOKEN}`);
+    assert.equal(res.status, 200, path);
+    assert.equal(calls.length, 0, path);
+    assert.ok(html.includes(`value="${TOKEN}"`), path);
+  }
+});
+
+test("one-click POST at /unsubscribe/ (slash form, from the email header) answers 200, no redirect", async () => {
+  const { res, calls } = await run("POST", `${PROD}/first-year-guide/unsubscribe/?token=${TOKEN}`, {
+    origin: "", form: { "List-Unsubscribe": "One-Click" }, routes: { "POST unsubscribe": [200, {}] },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(loc(res), null);
+  assert.deepEqual(calls[0].body, { token: TOKEN });
+});
+
+test("one-click POST never gets a redirect, not even when the API is down", async () => {
+  for (const env of [{ ASSETS }, ENV]) {
+    const { res } = await run("POST", `${PROD}/first-year-guide/unsubscribe/?token=${TOKEN}`, {
+      env, origin: "", form: { "List-Unsubscribe": "One-Click" }, routes: { "POST unsubscribe": [500, {}] },
+    });
+    assert.equal(res.status, 503);
+    assert.equal(loc(res), null);
+  }
+  const bad = await run("POST", `${PROD}/first-year-guide/unsubscribe/?token=x`, { origin: "", form: { "List-Unsubscribe": "One-Click" } });
+  assert.equal(bad.res.status, 400);
+  assert.equal(loc(bad.res), null);
+});
+
 // ── Unsubscribe, delete ──────────────────────────────────────────────────────────
 test("unsubscribe link opens a confirm page; the POST unsubscribes", async () => {
   const page = await run("GET", `${PROD}/first-year-guide/unsubscribe/?token=${TOKEN}`);
