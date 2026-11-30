@@ -1,0 +1,76 @@
+---
+// /first-year-guide/learn/: the learner's dashboard. Static HTML with neutral
+// defaults; the Function (course-edge/) checks the access cookie and fills in each
+// module's status, the progress, the "continue" link and the certificate panel with
+// HTMLRewriter. No script runs in the page.
+import Course from "../../../layouts/Course.astro";
+import { getGuide, getModules, moduleUrl } from "../../../lib/course";
+
+const guide = await getGuide();
+const modules = await getModules();
+const total = modules.length;
+---
+<Course title={`Your course: ${guide.data.title}`} description="Your progress in the course."
+  path="/first-year-guide/learn/" eyebrow="Your course" heading={guide.data.title}>
+  <div slot="hero" class="course-progress">
+    <progress data-course-progress value="0" max={total} aria-labelledby="c-progress-label"></progress>
+    <p id="c-progress-label"><span data-course-done>0</span> of {total} modules complete</p>
+  </div>
+  <div slot="hero" class="course-continue">
+    <a class="btn btn-amber" href={moduleUrl(1)} data-continue="start">Start with Module 1: {modules[0].data.title}</a>
+    {modules.map((m) => (
+      <a class="btn btn-amber" href={moduleUrl(m.data.module)} data-continue={String(m.data.module)} hidden>Continue with Module {m.data.module}: {m.data.title}</a>
+    ))}
+    <a class="btn btn-amber" href="#c-certificate" data-continue="done" hidden>You've completed every module</a>
+  </div>
+
+  <section class="section section-tight" aria-labelledby="c-list">
+    <div class="wrap">
+      <h2 id="c-list" class="visually-hidden">Modules</h2>
+      <ol class="course-list">
+        {modules.map((m) => (
+          <li>
+            <a href={moduleUrl(m.data.module)}>
+              <span class="mono-label">Module {m.data.module}</span>
+              <span class="course-list-title">{m.data.title}</span>
+            </a>
+            <span class="course-status" data-status={String(m.data.module)}>Not started</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="c-certificate">
+    <div class="wrap course-narrow stack">
+      <h2 id="c-certificate">Your certificate</h2>
+      <div data-cert="locked">
+        <p>Complete all {total} modules to get your free certificate.</p>
+      </div>
+      <div data-cert="ready" hidden class="stack">
+        <p>You've completed the course. Your certificate is ready for your name.</p>
+        <p><a class="btn btn-amber" href="/first-year-guide/learn/certificate/">Get your certificate</a></p>
+      </div>
+      <div data-cert="published" hidden class="stack">
+        <p>Your certificate is published at its own address, so you can share it.</p>
+        <p><a class="btn btn-navy" href="/first-year-guide/learn/" data-cert-link>View your certificate</a></p>
+        <p><a href="/first-year-guide/learn/certificate/">Change the name on it</a></p>
+        <form method="post" action="/first-year-guide/learn/certificate/unpublish">
+          <button class="btn btn-outline" type="submit">Unpublish my certificate</button>
+        </form>
+      </div>
+      <div data-cert="unpublished" hidden class="stack">
+        <p>Your certificate is unpublished: its address shows "not found".</p>
+        <p><a class="btn btn-navy" href="/first-year-guide/learn/certificate/">Publish it again</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="c-data">
+    <div class="wrap course-narrow stack">
+      <h2 id="c-data">Your course data</h2>
+      <p>You can delete your sign-up, your progress and your certificate at any time. See section 9 of our <a href="/privacy/">Privacy Policy</a>.</p>
+      <p><a href="/first-year-guide/learn/delete/">Delete my course data</a></p>
+    </div>
+  </section>
+</Course>

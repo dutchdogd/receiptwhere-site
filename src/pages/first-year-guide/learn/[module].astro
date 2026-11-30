@@ -1,0 +1,87 @@
+---
+// /first-year-guide/learn/module-N/: one module. The supplied Markdown, laid out in
+// its parts (src/lib/course.ts moduleParts). "Mark module complete" is a plain form
+// POST; the Function shows the completed state. No script runs in the page.
+import type { GetStaticPaths } from "astro";
+import Course from "../../../layouts/Course.astro";
+import PlayComingSoon from "../../../components/PlayComingSoon.astro";
+import { getModules, hasVideo, moduleParts, moduleSlug, moduleUrl, type CourseModule } from "../../../lib/course";
+
+export const getStaticPaths = (async () => {
+  const modules = await getModules();
+  return modules.map((m, i) => ({
+    params: { module: moduleSlug(m.data.module) },
+    props: { m, prev: modules[i - 1] as CourseModule | undefined, next: modules[i + 1] as CourseModule | undefined, total: modules.length },
+  }));
+}) satisfies GetStaticPaths;
+
+const { m, prev, next, total } = Astro.props;
+const d = m.data;
+const p = moduleParts(m);
+const video = hasVideo(m);
+const minutes = Math.max(1, Math.round(d.video_seconds / 60));
+---
+<Course title={`Module ${d.module}: ${d.title}`} description={d.summary} path={moduleUrl(d.module)}
+  eyebrow={`Module ${d.module} of ${total}`} heading={d.title} lead={d.summary}>
+  <p slot="hero" class="course-back"><a href="/first-year-guide/learn/">← Your course</a></p>
+
+  <section class="section section-tight course-module">
+    <div class="post-col stack-lg">
+      {video ? (
+        <figure class="course-video">
+          <video controls preload="metadata" playsinline src={d.video} aria-label={`Video: ${d.title} (${minutes} min)`}></video>
+          <figcaption>Video, about {minutes} min. Captions are in the video.</figcaption>
+        </figure>
+      ) : (
+        <div class="course-video course-video-soon" role="img" aria-label="Video coming soon">
+          <p>Video coming soon</p>
+        </div>
+      )}
+
+      <aside class="course-box course-goal" aria-labelledby="c-goal">
+        <h2 id="c-goal" set:html={p.goal!.heading} />
+        <div class="prose" set:html={p.goal!.html} />
+      </aside>
+
+      <article class="prose course-article">
+        <h2 set:html={p.article!.heading} />
+        <Fragment set:html={p.article!.html} />
+      </article>
+
+      <section class="prose course-example" aria-labelledby="c-example">
+        <h2 id="c-example" set:html={p.example!.heading} />
+        <Fragment set:html={p.example!.html} />
+      </section>
+
+      <aside class="course-box course-today" aria-labelledby="c-today">
+        <h2 id="c-today" set:html={p.today!.heading} />
+        <div class="prose" set:html={p.today!.html} />
+      </aside>
+
+      <aside class="course-box course-helps" aria-labelledby="c-helps">
+        <h2 id="c-helps" set:html={p.helps!.heading} />
+        <div class="prose" set:html={p.helps!.html} />
+        <PlayComingSoon />
+      </aside>
+
+      {p.sources && (
+        <section class="prose course-sources" aria-labelledby="c-sources">
+          <h2 id="c-sources" set:html={p.sources.heading} />
+          <Fragment set:html={p.sources.html} />
+        </section>
+      )}
+
+      <div class="course-complete">
+        <p class="course-msg course-msg-ok" data-module-done hidden role="status">You've completed this module.</p>
+        <form method="post" action={`/first-year-guide/learn/${moduleSlug(d.module)}/complete`} data-complete-form>
+          <button class="btn btn-amber" type="submit">Mark module complete</button>
+        </form>
+      </div>
+
+      <nav class="prevnext" aria-label="Modules">
+        {prev ? <a class="prev" href={moduleUrl(prev.data.module)} rel="prev"><span>← Module {prev.data.module}</span>{prev.data.title}</a> : <a class="prev" href="/first-year-guide/learn/"><span>← Your course</span>All modules</a>}
+        {next ? <a class="next" href={moduleUrl(next.data.module)} rel="next"><span>Module {next.data.module} →</span>{next.data.title}</a> : <a class="next" href="/first-year-guide/learn/"><span>Your course →</span>Progress and certificate</a>}
+      </nav>
+    </div>
+  </section>
+</Course>
