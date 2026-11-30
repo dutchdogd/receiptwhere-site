@@ -17,8 +17,10 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
 - [ ] Keep `_railway-verify.api`, Google site verification,
       decide on `_github-pages-challenge-*`.
 - [ ] TTLs lowered (300 s) at Spaceship at least one old-TTL period ahead.
-- [ ] **DNSSEC: remove the DS record at Spaceship ≥ 24 h before the nameserver switch**
+- [x] **DNSSEC: remove the DS record at Spaceship ≥ 24 h before the nameserver switch**
       (DS TTL 86400 s); confirm resolvers no longer return AD for the zone.
+      Done Mon 30 Nov: no DS at the .com servers from 10:42 PT; AD=false at
+      Cloudflare and Google. 48 h ends Wed 2 Dec 10:42 PT.
 - [ ] Cloudflare zone settings, before activation:
   - [ ] Email Routing: OFF (it would replace the MX records)
   - [ ] Managed robots.txt: OFF (as soon as the zone exists). The site ships its own

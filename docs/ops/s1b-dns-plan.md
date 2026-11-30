@@ -42,7 +42,10 @@ design; every other record stays DNS-only.
 Not in the list, as expected: NS and SOA (managed by the provider). No AAAA, no CAA
 (so Cloudflare's certificate authorities may issue), no wildcard.
 
-DNSSEC: **on**. Two DS records at the .com parent (TTL 86400), signed zone (AD=true).
+DNSSEC: **on**. One DS record at the .com parent (TTL 86400), signed zone (AD=true).
+(Corrected 2026-11-30: this line said "two". The 17 Nov check counted `"type":43`
+over the whole DoH response, which includes the question section; one DS answer
+showed as two. There was only ever one DS record.)
 
 ### Completeness
 - The screen's counts (5 + 16) match the 21 records listed.
@@ -99,6 +102,13 @@ the website switch independent of the launch.
 - **~Mon 30 Nov (D-3):** Matthijs removes the DS records at Spaceship (registrar),
   following those clicks. Wait at least 48 h (DS TTL 86400)
   and confirm resolvers no longer return AD for the zone.
+  **Done:** the clicks were not sent by 27 Nov (missed); Matthijs disabled DNSSEC at
+  Spaceship on Mon 30 Nov (~10:45 PT, his note). At 10:42 PT by this machine's clock,
+  a, b and m.gtld-servers.net returned no DS for receiptwhere.com (NODATA); Cloudflare
+  and Google resolvers answer AD=false, A/MX resolve normally (status 0), and
+  Cloudflare's resolver has already dropped its cached DS. The 48 h clock runs from
+  Mon 30 Nov 10:42 PT and ends Wed 2 Dec 10:42 PT: the Thu 3 Dec nameserver switch
+  keeps its date.
 - **~Wed 2 Dec (D-1):**
   - Add the zone to Cloudflare (pending, not active). Delete anything Cloudflare
     auto-imports that is not in the inventory; create the 21 records from the

@@ -54,4 +54,4 @@ Match last month's business card statement, and list every leftover.
 
 ## How ReceiptWhere helps
 
-Today, ReceiptWhere keeps every receipt searchable by date, merchant, amount and payment method, so finding the receipt for a statement line takes seconds. Planned for later, ReceiptWhere Match is designed to do the matching for you: upload a statement and see the matched lines, the payments without a receipt, and the receipts without a payment.
+Today, ReceiptWhere keeps every receipt searchable by date, merchant, amount and payment method, so finding the receipt for a statement line takes seconds. Coming soon, ReceiptWhere Match is designed to do the matching for you: upload a statement and see the matched lines, the payments without a receipt, and the receipts without a payment.

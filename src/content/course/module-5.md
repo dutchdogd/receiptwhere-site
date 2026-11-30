@@ -56,4 +56,4 @@ Write down your current jobs plus one "Overhead" project, and tag this week's re
 
 ## How ReceiptWhere helps
 
-Assign a project at capture, before or after scanning, and filter or total receipts by project or by business/personal at any time. The receipts for a job are ready to attach to the customer's invoice as backup.
+Assign a project at capture, before or after scanning, and filter or total receipts by project or by business/personal at any time. When you invoice the customer, every receipt for the job is already together in one list.
