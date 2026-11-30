@@ -17,7 +17,7 @@ Most new owners think about records in March, when taxes are due. By then, the y
 
 Good records do four jobs:
 
-1. **They prove what happened.** A tax return is a claim, and the owner carries the burden of proof. The IRS states plainly that small business owners must be able to prove expenses to deduct them. No document, no deduction.
+1. **They prove what happened.** A tax return is a claim, and the owner carries the burden of proof. The IRS states plainly that small business owners must be able to prove expenses to deduct them. Without a document, a deduction is hard to defend.
 2. **They show whether you are making money.** Revenue minus spending is the only score that matters in year one. Without records, an owner knows the bank balance, but not why it moved.
 3. **They price the work.** What a job really cost, in materials, parking and fuel, is what the next quote should be built on.
 4. **They build credibility.** Lenders, landlords, insurers, partners and buyers all ask for records. Clean books are a signal of a serious business.
