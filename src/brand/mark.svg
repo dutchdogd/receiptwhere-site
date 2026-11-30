@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- The ReceiptWhere mark: the single source of the logo (logo usage spec).
+       An amber map pin holding a white receipt with navy lines. No background: the
+       navy rounded square belongs to the app icon and favicon only and is added
+       where those are generated (src/lib/brand.ts TILE).
+       Colours are token names (data-token = a --variable in src/styles/site.css),
+       filled in by src/lib/brand.ts. Never add shadows, gradients, filters or other
+       colours here. data-detail: dropped in the simplified mark below 32 px. -->
+  <path data-token="amber" d="M50 86C41 73 24 60 24 42a26 26 0 0 1 52 0c0 18-17 31-26 44z"/>
+  <path data-token="white" d="M39 27h22v26l-3.7-2.6-3.6 2.6-3.7-2.6-3.7 2.6-3.6-2.6L39 53z"/>
+  <rect data-token="navy" data-detail="" x="43" y="32" width="14" height="2.6" rx="1.3"/>
+  <rect data-token="navy" data-detail="" x="43" y="37.5" width="14" height="2.6" rx="1.3"/>
+  <rect data-token="navy" data-detail="" x="43" y="43" width="9" height="2.6" rx="1.3"/>
+</svg>

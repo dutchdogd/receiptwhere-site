@@ -1,18 +1,41 @@
 #!/usr/bin/env python3
 """Draw public/favicon.ico (16/32/48, the simplified mark) and
-public/apple-touch-icon.png (180, the full mark) with Pillow, from the same 100-unit
-geometry as favicon.svg and src/components/Mark.astro. Run by hand; the images are
-committed. Both are listed in protected.sha256: redrawing them needs approval.
+public/apple-touch-icon.png (180, the full mark) with Pillow, on the app-icon tile.
+
+Colours come from the :root tokens in src/styles/site.css. The shapes are a raster
+drawing of src/brand/mark.svg in its 100-unit geometry (Pillow cannot draw the SVG
+path, so the pin is a circle and a point). Run by hand; the images are committed.
+Both are listed in protected.sha256: redrawing them needs approval.
+
+    make_icons.py              write public/favicon.ico and public/apple-touch-icon.png
+    make_icons.py --out DIR    write to DIR instead (to compare with the committed files)
 """
 from __future__ import annotations
 
+import argparse
 import pathlib
+import re
 
 from PIL import Image, ImageDraw
 
-ROOT = pathlib.Path(__file__).resolve().parents[1] / "public"
-NAVY, PIN, WHITE = (18, 35, 61, 255), (242, 169, 59, 255), (255, 255, 255, 255)
+REPO = pathlib.Path(__file__).resolve().parents[1]
 SS = 8   # supersampling for smooth edges
+
+
+def token_rgba(name: str) -> tuple[int, int, int, int]:
+    """A colour token from site.css :root, following var() references."""
+    css = (REPO / "src" / "styles" / "site.css").read_text(encoding="utf-8")
+    root = re.search(r":root\s*\{(.*?)\n\}", css, re.S).group(1)
+    tokens = dict(re.findall(r"--([\w-]+)\s*:\s*([^;]+);", root))
+    value = tokens[name].strip()
+    while (ref := re.fullmatch(r"var\(--([\w-]+)\)", value)):
+        value = tokens[ref.group(1)].strip()
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+        raise SystemExit(f"--{name} is not a hex colour: {value}")
+    return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+NAVY, PIN, WHITE = token_rgba("navy"), token_rgba("amber"), token_rgba("white")
 
 
 def mark(px: int, *, lines: bool, rounded: bool) -> Image.Image:
@@ -38,10 +61,14 @@ def mark(px: int, *, lines: bool, rounded: bool) -> Image.Image:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=pathlib.Path, default=REPO / "public")
+    out = ap.parse_args().out
+    out.mkdir(parents=True, exist_ok=True)
     big = mark(256, lines=False, rounded=True)
-    big.save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    mark(180, lines=True, rounded=False).convert("RGB").save(ROOT / "apple-touch-icon.png")
-    print("wrote favicon.ico, apple-touch-icon.png")
+    big.save(out / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    mark(180, lines=True, rounded=False).convert("RGB").save(out / "apple-touch-icon.png")
+    print(f"wrote favicon.ico, apple-touch-icon.png to {out}")
 
 
 if __name__ == "__main__":

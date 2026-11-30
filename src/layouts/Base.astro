@@ -3,7 +3,9 @@
 // delete-account) are NOT built from this: they live in public/ byte for byte.
 import "../styles/site.css";
 import Mark from "../components/Mark.astro";
+import Wordmark from "../components/Wordmark.astro";
 import { ldJson } from "../lib/site";
+import { color } from "../lib/brand";
 
 type Page = "home" | "features" | "pricing" | "about" | "blog";
 interface Props {
@@ -51,7 +53,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
 <meta name="description" content={description}>
 {!noCanonical && <link rel="canonical" href={canonical}>}
 {noindex && <meta name="robots" content="noindex,nofollow">}
-<meta name="theme-color" content="#12233D">
+<meta name="theme-color" content={color("navy")}>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -78,13 +80,14 @@ const nav: { href: string; label: string; page?: Page }[] = [
 {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt}>}
 <link rel="preload" href="/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="wrap" aria-label="Main">
-    <a class="brand" href="/" aria-current={current === "home" ? "page" : undefined}><Mark size={32} /><span>ReceiptWhere</span></a>
+    <a class="brand" href="/" aria-current={current === "home" ? "page" : undefined}><Mark size={32} /><Wordmark /></a>
     {nav.map((item) => (
       <a href={item.href} aria-current={item.page && item.page === current ? "page" : undefined}>{item.label}</a>
     ))}
@@ -96,6 +99,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <a class="brand" href="/"><Mark size={24} /><Wordmark /></a>
     <span class="owner">© {year} DuoNex AI LLC · Seattle, Washington</span>
     <a href="/blog/">Blog</a>
     <a href="/terms/">Terms</a>

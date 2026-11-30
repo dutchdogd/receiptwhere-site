@@ -19,13 +19,3 @@ export const organization = {
 export function ldJson(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 }
-
-// The full mark (same geometry as src/components/Mark.astro), for raster icons.
-export const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-<rect width="100" height="100" rx="22" fill="#12233D"/>
-<path d="M50 86C41 73 24 60 24 42a26 26 0 0 1 52 0c0 18-17 31-26 44z" fill="#F2A93B"/>
-<path d="M39 27h22v26l-3.7-2.6-3.6 2.6-3.7-2.6-3.7 2.6-3.6-2.6L39 53z" fill="#FFFFFF"/>
-<rect x="43" y="32" width="14" height="2.6" rx="1.3" fill="#12233D"/>
-<rect x="43" y="37.5" width="14" height="2.6" rx="1.3" fill="#12233D"/>
-<rect x="43" y="43" width="9" height="2.6" rx="1.3" fill="#12233D"/>
-</svg>`;
