@@ -11,6 +11,8 @@ const OUT = join(ROOT, "public", "fonts");
 const FAMILIES = [
   { pkg: "dm-sans", weights: [400, 500, 700] },
   { pkg: "ibm-plex-mono", weights: [400, 500] },
+  // Brand typeface: the wordmark ("Receipt" 700, "Where" 400) and headings h1-h4.
+  { pkg: "sora", weights: [400, 700] },
 ];
 const SUBSETS = ["latin", "latin-ext"];
 

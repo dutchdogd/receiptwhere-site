@@ -1,24 +1,40 @@
 /* ReceiptWhere site: design tokens and components (docs/design/README.md).
    No inline styles anywhere: the CSP is style-src 'self'. */
 :root {
-  --navy: #12233D;
-  --navy-deep: #0C1A2E;   /* footer */
-  --amber: #F2A93B;       /* accent fills only; never text on white */
-  --link: #8A5200;
-  --link-hover: #5E3800;
-  --text: #12233D;
-  --body: #4A5568;
-  --muted: #C5CEDB;       /* text on navy; borders on white */
+  /* Brand colours (logo usage spec). The only place a colour value is written:
+     src/lib/brand.ts reads these for the mark, OG images and icons, and
+     tools/check_brand.py keeps hex values out of every other file. */
+  --ledger-navy: #12233D;   /* grounds, primary text */
+  --pin-amber: #F2A93B;     /* the pin; accents on dark. Never text on white */
+  --deep-amber: #A35F00;    /* "Where" and amber text on light backgrounds */
+  --paper: #F5F7FA;         /* light backgrounds */
+  --slate: #4A5568;         /* secondary text */
+  --white: #FFFFFF;
+
+  /* Roles */
+  --navy: var(--ledger-navy);
+  --amber: var(--pin-amber);     /* fills, and text on navy only */
+  --link: var(--deep-amber);
+  --text: var(--ledger-navy);
+  --body: var(--slate);
+  --panel: var(--paper);
+
+  /* Working UI colours (approved, not brand colours) */
+  --link-hover: #7A4700;
+  --amber-hover: #F6BE66;   /* .btn-amber hover */
+  --navy-hover: #1D3558;    /* .btn-navy hover */
+  --navy-deep: #0C1A2E;     /* footer */
+  --muted: #C5CEDB;         /* text on navy; borders on white */
   --line-navy: #4A5D7A;
-  --panel: #F4F6F9;
   --cream: #FBFAF7;
   --highlight: #FCEBCF;
   --success-bg: #E7F4EC; --success: #1E5B36;
   --info-bg: #E7F1FB;    --info: #1F4E79;
   --placeholder: #E6EAF0;
-  --white: #FFFFFF;
 
   --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Brand typeface: the wordmark and headings h1-h4. Body stays DM Sans. */
+  --font-heading: "Sora", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --content: 1160px;
@@ -39,6 +55,7 @@ body {
 }
 img, svg { max-width: 100%; }
 h1, h2, h3, p, ul, ol, blockquote { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-heading); }
 a { color: var(--link); text-underline-offset: 2px; }
 a:hover, a:focus-visible { color: var(--link-hover); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
@@ -60,9 +77,17 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .site-header nav a[aria-current="page"] { color: var(--white); font-weight: 700; }
 .site-header .brand {
   display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
-  color: var(--white); font-size: 22px; font-weight: 700;
+  font-size: 22px; text-decoration: none;
 }
-.site-header .brand .mark { display: block; }
+.brand .mark { display: block; flex: none; }
+
+/* Wordmark: "Receipt" Sora 700 + "Where" Sora 400, tracking -2%.
+   Light backgrounds: navy + Deep Amber. Navy backgrounds: white + Pin Amber. */
+.wordmark { font-family: var(--font-heading); letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+.wordmark .wm-receipt { font-weight: 700; }
+.wordmark .wm-where { font-weight: 400; color: var(--link); }
+.site-header .wordmark, .site-footer .wordmark { color: var(--white); }
+.site-header .wordmark .wm-where, .site-footer .wordmark .wm-where { color: var(--amber); }
 @media (max-width: 560px) {
   .site-header .brand { flex-basis: 100%; }
 }
@@ -76,13 +101,13 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .site-header nav .btn-amber,
 .btn-amber { background: var(--amber); color: var(--navy); }
 .site-header nav .btn-amber:hover, .site-header nav .btn-amber:focus-visible,
-.btn-amber:hover, .btn-amber:focus-visible { background: #F6BE66; color: var(--navy); }
+.btn-amber:hover, .btn-amber:focus-visible { background: var(--amber-hover); color: var(--navy); }
 .btn-ghost-light { color: var(--white); border: 1px solid var(--line-navy); font-weight: 400; }
 .btn-ghost-light:hover, .btn-ghost-light:focus-visible { color: var(--white); border-color: var(--muted); }
 .btn-outline { border: 1px solid var(--navy); color: var(--navy); padding: 14px 20px; font-size: 16px; }
 .btn-outline:hover, .btn-outline:focus-visible { background: var(--panel); color: var(--navy); }
 .btn-navy { background: var(--navy); color: var(--white); padding: 14px 20px; font-size: 16px; }
-.btn-navy:hover, .btn-navy:focus-visible { background: #1D3558; color: var(--white); }
+.btn-navy:hover, .btn-navy:focus-visible { background: var(--navy-hover); color: var(--white); }
 
 /* Google Play is not live: a label, deliberately not shaped like a button. */
 .play-soon {
@@ -95,7 +120,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
   font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
   color: var(--link);
 }
-.eyebrow-amber { color: var(--amber); }
+/* Pin Amber text only on navy: the rule names its navy context (check_brand.py). */
+.hero .eyebrow-amber, .page-hero .eyebrow-amber, .post-hero .eyebrow-amber,
+.section-navy .eyebrow-amber { color: var(--amber); }
 .mono-label { font-family: var(--mono); font-size: 15px; color: var(--link); }
 
 /* ── Sections ─────────────────────────────────────────────────────────── */
@@ -376,9 +403,10 @@ a:hover, a:focus-visible { color: var(--link-hover); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px;
   font-size: 15px; color: var(--muted);
 }
+.site-footer .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; text-decoration: none; }
 .site-footer .owner { margin-right: auto; }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover, .site-footer a:focus-visible { color: var(--white); }
 @media (max-width: 560px) {
-  .site-footer .owner { flex-basis: 100%; }
+  .site-footer .brand, .site-footer .owner { flex-basis: 100%; }
 }

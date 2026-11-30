@@ -84,6 +84,9 @@ jobs:
       - name: No preview hostname in the build; internal URLs root-relative
         run: python tools/check_urls.py
 
+      - name: Brand rules (colours only as tokens, no Pin Amber text on white, mark untouched)
+        run: python tools/check_brand.py
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
