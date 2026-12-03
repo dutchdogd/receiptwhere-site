@@ -61,15 +61,17 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
 ## After cutover, in this order (Chat, 2026-11-12)
 
 ### 1. Seven-day clean period: GitHub Pages stays available as the DNS rollback
-- [ ] **A day or more before cutover, and before any merge of `site-astro` into
+- [x] **A day or more before cutover, and before any merge of `site-astro` into
       `main`:** create branch `pages-frozen` at the last GitHub Pages commit on `main`.
       Otherwise, once `main` holds the Astro project, GitHub Pages would serve the
       source tree instead of the site, and a DNS rollback would land on it.
-- [ ] **Immediately protect `pages-frozen`:** block pushes (restrict who can push to
+      Done Thu 3 Dec 2026 at 9362b76 (main's head, the commit Pages last built).
+- [x] **Immediately protect `pages-frozen`:** block pushes (restrict who can push to
       nobody / lock branch) and block deletion. It stays protected until GitHub Pages
       is turned off (step 2, day 8+).
-- [ ] Switch the GitHub Pages source to `pages-frozen` (root), still a day or more
-      before cutover.
+      Done 3 Dec: lock_branch on, deletions and force pushes off, enforced for admins.
+- [x] Switch the GitHub Pages source to `pages-frozen` (root), still a day or more
+      before cutover. Done 3 Dec; custom domain and HTTPS unchanged.
 - [ ] Confirm with `tools/check_live.py`-style byte checks that receiptwhere.com
       serves identical bytes from `pages-frozen` (protected files, `/`, assetlinks
       content type). Only then may `site-astro` be merged into `main`.

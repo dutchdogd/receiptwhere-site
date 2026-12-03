@@ -97,7 +97,21 @@ date). The S2 pages and the blog are not in it. At launch, one commit sets
 This keeps mail, the API and sign-in links independent of the website switch, and
 the website switch independent of the launch.
 
-## 3. Timeline (dates per Chat, 2026-11-17)
+## 3. Timeline (dates per Chat, 2026-11-17; moved 2026-12-03)
+
+**New dates (approved 2026-12-03, relayed by Matthijs).** The zone was not added on
+Wed 2 Dec, so the dates below the list are superseded:
+- **Thu 3 Dec:** zone added (Free plan), settings off, Spaceship TTLs to 300,
+  `pages-frozen` created and protected, GitHub Pages switched to it, first record check.
+- **Fri 4 Dec, morning PT:** final `tools/dns_diff.py` check; short status to Chat.
+- **Fri 4 Dec, evening PT (quiet hour):** nameserver switch at Spaceship.
+- **Tue 8 Dec:** website switch (pre-launch build), together with the legal
+  publication: Privacy effective December 8, 2026; Terms effective December 15,
+  2026 (paid plans); users notified Dec 8. Chat delivers the complete launch text
+  file after Matthijs's review; Chat sees the rendered diff before publishing.
+- **8-15 Dec:** 7-day clean period. **15 Dec:** launch flip, unchanged.
+
+Original dates (superseded where the list above differs):
 - **By Fri 27 Nov:** the exact clicks for the DS removal go to Matthijs.
 - **~Mon 30 Nov (D-3):** Matthijs removes the DS records at Spaceship (registrar),
   following those clicks. Wait at least 48 h (DS TTL 86400)
