@@ -2,10 +2,9 @@
 
 v0.6 (2026-12-02): the course dimension (Chat: the course is a path segment). Every
 API endpoint is `/v1/course/{slug}/...`; every site route lives under `/{slug}/`. Adds
-section 0 (the courses), Course 2's final project and answer key, per-course
-enrollments, and the Course 2 switch. Appendix A becomes per course; its Course 2
-values and Course 1's "Next" line await Chat's approval (`docs/course/ui-copy-course2.md`,
-section H).
+section 0 (the courses; marketing consent per person), Course 2's final project and
+answer key, per-course enrollments, and the Course 2 switch. Appendix A becomes per
+course; its Course 2 values and Course 1's "Next" line are approved (Chat, 2026-12-02).
 v0.5 (2026-11-30): link forms (Chat, from the API session's questions). Emails use the
 trailing-slash form `/{slug}/verify/?token=` and
 `/{slug}/unsubscribe/?token=`; the site answers GET on both the slash and
@@ -18,8 +17,8 @@ For the API session (receiptwhere-api) and Chat. It covers the architecture Chat
 approved: static Astro pages, Cloudflare Pages Functions as a thin same-origin layer,
 and all data and logic in receiptwhere-api. Chat approved the three design choices
 on 2026-11-29 (no script, scanner-safe confirm pages, Functions only in launch
-builds) and decided the v0.2 open points on 2026-11-30. Open in this version: only
-the Course 2 email wording in Appendix A (A.4).
+builds) and decided the v0.2 open points on 2026-11-30. Nothing is open in this
+version.
 
 ## 0. Courses
 
@@ -37,9 +36,18 @@ the same values in one config per course.
 | Live when | site.stage is `launch` | site.stage is `launch` **and** `courses.enabled` lists it |
 
 - **Each course is a separate enrollment**, keyed by (email, slug): its own sign-up,
-  confirmation, consent (`marketing_consent`), access tokens, progress, certificate,
-  unsubscribe and deletion. Nothing is shared or combined between courses; signing up
-  for one never enrolls anyone in another.
+  confirmation, access tokens, progress, certificate, unsubscribe from course emails,
+  and deletion. Nothing else is shared or combined between courses; signing up for one
+  never enrolls anyone in another.
+- **Marketing consent (news and tips) is per person, not per course** (Chat,
+  2026-12-02; Privacy Policy section 9, "News and tips"):
+  - Ticking the box at sign-up for any course opts the address in.
+  - An unticked box never withdraws consent given before (in any course).
+  - Withdrawing (the link in a news email, or on request) clears `marketing_consent`
+    on every enrollment for that email.
+  - Unsubscribing from one course's course emails does not change marketing consent.
+  - Deleting one course's data deletes that enrollment, its consent flag with it; the
+    address stays opted in through any other enrollment that has it.
 - An unknown slug: `404`, for every endpoint.
 - A certificate id is unique across courses; reading it under the wrong course is
   `404`.
@@ -108,7 +116,7 @@ API's existing error shape.
 
 | Endpoint | Request | Response |
 |---|---|---|
-| `POST signup` | `{email, marketing_consent: bool, src: str or null}` (`src`: at most 64 characters, `[A-Za-z0-9_-]`; anything else is stored as null) | Always `202 {}`. A new or pending address gets a verify email (token valid 48 hours, single use). A verified address gets a fresh access link instead. An unsubscribed address gets nothing, but the response is still `202`. Rate limited: `429` (see section 5). |
+| `POST signup` | `{email, marketing_consent: bool, src: str or null}` (`src`: at most 64 characters, `[A-Za-z0-9_-]`; anything else is stored as null). `marketing_consent: true` opts the address in; `false` changes nothing (section 0). | Always `202 {}`. A new or pending address gets a verify email (token valid 48 hours, single use). A verified address gets a fresh access link instead. An unsubscribed address gets nothing, but the response is still `202`. Rate limited: `429` (see section 5). |
 | `POST verify` | `{token}` | `200 {access_token, max_age}` or `410 {reason: "expired" or "used" or "invalid"}`. Sets `verified_at`, creates an access token, and sends the "Your course link" email. |
 | `POST session` | `{token}` | `200 {access_token, max_age}` (the same token, renewed) or `401`. |
 | `GET me` | Bearer | `200 {modules: [{module, viewed_at, completed_at}] × items (8 or 9, section 0), completed_at, certificate: {id, name, published} or null}` or `401`. A token of another course is `401`. Updates `last_seen_at` and renews the token. |
@@ -202,6 +210,8 @@ to know which courses are live only for Course 1's "Next" line (A.4): it reads
 - The course is a path segment, `/v1/course/{slug}/...`, not a header; each course is a
   separate enrollment; Course 2 has 9 items, the final project last, and completes when
   all 9 are complete; Course 2 live only with `courses.enabled` (Chat, 2026-12-02).
+- Marketing consent is per person across courses (section 0); the Course 2 emails and
+  Course 1's "Next" line (Appendix A.4) are approved (Chat, 2026-12-02).
 
 ## Appendix A. The course emails (approved wording, Chat 2026-11-30)
 
@@ -295,15 +305,16 @@ ReceiptWhere
 - Unsubscribing is per course (section 0): stopping one course's emails does not stop
   another's.
 
-### A.4 Course 2 values, and Course 1's "Next" line (PENDING Chat's approval)
+### A.4 Course 2 values, and Course 1's "Next" line (approved, Chat 2026-12-02)
 
-Same templates as A.1 to A.3. Wording under review in `docs/course/ui-copy-course2.md`
-section H; build only after Chat approves it.
+Same templates as A.1 to A.3, with the values below. Use the text exactly as written.
+Course 1's emails render word for word as A.1 to A.3, footer included.
 
 | | `first-year-guide` | `beyond-the-receipt` |
 |---|---|---|
 | `{course_title}` in A.1, A.2, A.3 | The First-Year Business Records Guide | Beyond the Receipt |
 | A.3 first line | Congratulations: you've completed all 8 modules of `{course_title}`. | Congratulations: you've completed all 8 modules and the final project of `{course_title}`. |
+| A.3 line before the button | Putting the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base} | Ready to put your receipts to work? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base} |
 | A.3 completion trigger | item 8 completed (all 8) | items 1-9 all complete |
 | Footer path | receiptwhere.com/first-year-guide | receiptwhere.com/beyond-the-receipt |
 
