@@ -102,8 +102,12 @@ function makeApi(routes) {
   const calls = [];
   const fetch = async (url, init) => {
     const u = new URL(url);
-    const key = `${init.method} ${u.pathname.replace("/v1/course/", "")}`;
-    const call = { key, headers: init.headers, body: init.body ? JSON.parse(init.body) : undefined };
+    // Contract v0.6: /v1/course/<slug>/<endpoint>. The key is the endpoint; the course
+    // is recorded so tests can check it.
+    const m = u.pathname.match(/^\/v1\/course\/([a-z0-9-]+)\/(.+)$/);
+    if (!m) throw new Error(`fake API: unexpected path ${u.pathname}`);
+    const key = `${init.method} ${m[2]}`;
+    const call = { key, course: m[1], headers: init.headers, body: init.body ? JSON.parse(init.body) : undefined };
     calls.push(call);
     const r = routes[key];
     if (!r) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });

@@ -1,0 +1,41 @@
+---
+// <course>/learn/final-project/: the final project (the course's last item). The supplied
+// Markdown as written; "Mark complete" is a plain form POST. After it, the Function
+// shows the done state, and the answer key (a separate page) opens.
+import Course from "../../layouts/Course.astro";
+import { getModules, getProject, moduleUrl, renderedHtml, course as courseOf, type CourseSlug } from "../../lib/course";
+
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const c = courseOf(course);
+const base = c.base;
+const modules = await getModules(course);
+const { project } = await getProject(course);
+const d = project.data;
+const last = modules[modules.length - 1];
+const html = renderedHtml(project, course);
+---
+<Course title={d.title} description={d.summary} path={moduleUrl(d.module, course)}
+  eyebrow="Final project" heading={d.article_title} lead={d.summary} course={course}>
+  <p slot="hero" class="course-back"><a href={`${base}/learn/`}>← Your course</a></p>
+
+  <section class="section section-tight course-module">
+    <div class="post-col stack-lg">
+      <article class="prose course-article course-project">
+        <Fragment set:html={html} />
+      </article>
+
+      <div class="course-complete">
+        <p class="course-msg course-msg-ok" data-module-done hidden role="status">You've completed the final project. <a href={`${base}/learn/final-project/answers/`}>See the answer key</a></p>
+        <form method="post" action={`${base}/learn/final-project/complete`} data-complete-form>
+          <button class="btn btn-amber" type="submit">Mark complete</button>
+        </form>
+      </div>
+
+      <nav class="prevnext" aria-label="Modules">
+        <a class="prev" href={moduleUrl(last.data.module, course)} rel="prev"><span>← Module {last.data.module}</span>{last.data.title}</a>
+        <a class="next" href={`${base}/learn/`}><span>Your course →</span>Progress and certificate</a>
+      </nav>
+    </div>
+  </section>
+</Course>

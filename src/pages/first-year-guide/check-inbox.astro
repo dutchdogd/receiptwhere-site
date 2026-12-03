@@ -1,13 +1,5 @@
 ---
-// After sign-up: the same answer for every address (no enumeration).
-import Course from "../../layouts/Course.astro";
+// Shared course page: src/components/course/CheckInbox.astro.
+import CheckInbox from "../../components/course/CheckInbox.astro";
 ---
-<Course title="Check your inbox: ReceiptWhere" description="We've sent you an email with a link to the course."
-  path="/first-year-guide/check-inbox/" eyebrow="The First-Year Business Records Guide" heading="Check your inbox">
-  <section class="section section-tight">
-    <div class="wrap course-narrow stack">
-      <p>We've sent an email to the address you entered. Open it to go to the course; a confirmation link works once, for 48 hours.</p>
-      <p>Nothing there after a few minutes? Check your spam folder, or <a href="/first-year-guide/#signup">sign up again</a>.</p>
-    </div>
-  </section>
-</Course>
+<CheckInbox course="first-year-guide" />

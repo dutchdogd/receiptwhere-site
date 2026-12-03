@@ -1,0 +1,105 @@
+---
+// <course>/learn/: the learner's dashboard. Static HTML with neutral defaults; the
+// Function (course-edge/) checks the access cookie and fills in each item's status, the
+// progress, the "continue" link and the certificate panel with HTMLRewriter. No script
+// runs in the page. A course with a final project lists it after the modules.
+import Course from "../../layouts/Course.astro";
+import { getGuide, getModules, getProject, moduleUrl, course as courseOf, type CourseSlug } from "../../lib/course";
+import { courseLive } from "../../lib/course-switch.mjs";
+
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const c = courseOf(course);
+const base = c.base;
+const guide = await getGuide(course);
+const modules = await getModules(course);
+const project = c.projectItem ? (await getProject(course)).project : null;
+const total = c.items;
+// "Next: <course>" on the all-done block, only when that course is live in this build.
+const next = c.next && courseLive(c.next) ? { base: courseOf(c.next).base, title: (await getGuide(c.next)).data.title } : null;
+---
+<Course title={`Your course: ${guide.data.title}`} description="Your progress in the course."
+  path={`${base}/learn/`} eyebrow="Your course" heading={guide.data.title} course={course}>
+  <div slot="hero" class="course-progress">
+    <progress data-course-progress value="0" max={total} aria-labelledby="c-progress-label"></progress>
+    {project
+      ? <p id="c-progress-label"><span data-course-done>0</span> of {total} complete</p>
+      : <p id="c-progress-label"><span data-course-done>0</span> of {total} modules complete</p>}
+  </div>
+  <div slot="hero" class="course-continue">
+    <a class="btn btn-amber" href={moduleUrl(1, course)} data-continue="start">Start with Module 1: {modules[0].data.title}</a>
+    {modules.map((m) => (
+      <a class="btn btn-amber" href={moduleUrl(m.data.module, course)} data-continue={String(m.data.module)} hidden>Continue with Module {m.data.module}: {m.data.title}</a>
+    ))}
+    {project && (
+      <a class="btn btn-amber" href={moduleUrl(project.data.module, course)} data-continue={String(project.data.module)} hidden>Continue with the final project: {project.data.article_title}</a>
+    )}
+    <div class="course-done" data-continue="done" hidden>
+      {project ? <p>You've completed every module and the final project.</p> : <p>You've completed every module.</p>}
+      <a class="btn btn-amber" href={`${base}/learn/certificate/`} data-done-cert>Get your certificate</a>
+      {project && <p class="course-back"><a href={`${base}/learn/final-project/answers/`}>See the answer key</a></p>}
+      {next && <p class="course-back"><a href={`${next.base}/`}>Next: {next.title}</a></p>}
+    </div>
+  </div>
+
+  <section class="section section-tight" aria-labelledby="c-list">
+    <div class="wrap">
+      <h2 id="c-list" class="visually-hidden">Modules</h2>
+      <ol class="course-list">
+        {modules.map((m) => (
+          <li>
+            <a href={moduleUrl(m.data.module, course)}>
+              <span class="mono-label">Module {m.data.module}</span>
+              <span class="course-list-title">{m.data.title}</span>
+            </a>
+            <span class="course-status" data-status={String(m.data.module)}>Not started</span>
+          </li>
+        ))}
+        {project && (
+          <li>
+            <a href={moduleUrl(project.data.module, course)}>
+              <span class="mono-label">Final project</span>
+              <span class="course-list-title">{project.data.article_title}</span>
+            </a>
+            <span class="course-status" data-status={String(project.data.module)}>Not started</span>
+          </li>
+        )}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="c-certificate">
+    <div class="wrap course-narrow stack">
+      <h2 id="c-certificate">Your certificate</h2>
+      <div data-cert="locked">
+        {project
+          ? <p>Complete all {modules.length} modules and the final project to get your free certificate.</p>
+          : <p>Complete all {total} modules to get your free certificate.</p>}
+      </div>
+      <div data-cert="ready" hidden class="stack">
+        <p>You've completed the course. Your certificate is ready for your name.</p>
+        <p><a class="btn btn-amber" href={`${base}/learn/certificate/`}>Get your certificate</a></p>
+      </div>
+      <div data-cert="published" hidden class="stack">
+        <p>Your certificate is published at its own address, so you can share it.</p>
+        <p><a class="btn btn-navy" href={`${base}/learn/`} data-cert-link>View your certificate</a></p>
+        <p><a href={`${base}/learn/certificate/`}>Change the name on it</a></p>
+        <form method="post" action={`${base}/learn/certificate/unpublish`}>
+          <button class="btn btn-outline" type="submit">Unpublish my certificate</button>
+        </form>
+      </div>
+      <div data-cert="unpublished" hidden class="stack">
+        <p>Your certificate is unpublished: its address shows "not found".</p>
+        <p><a class="btn btn-navy" href={`${base}/learn/certificate/`}>Publish it again</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="c-data">
+    <div class="wrap course-narrow stack">
+      <h2 id="c-data">Your course data</h2>
+      <p>You can delete your sign-up, your progress and your certificate at any time. See section 9 of our <a href="/privacy/">Privacy Policy</a>.</p>
+      <p><a href={`${base}/learn/delete/`}>Delete my course data</a></p>
+    </div>
+  </section>
+</Course>

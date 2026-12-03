@@ -1,0 +1,19 @@
+---
+// A confirmation link that is expired, used or invalid.
+import Course from "../../layouts/Course.astro";
+import CourseSignup from "../CourseSignup.astro";
+import { getGuide, course as courseOf, type CourseSlug } from "../../lib/course";
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const base = courseOf(course).base;
+const guide = await getGuide(course);
+---
+<Course title="This link no longer works: ReceiptWhere" description="Get a new link to the course."
+  path={`${base}/link-expired/`} eyebrow={guide.data.title} heading="This link no longer works" course={course}>
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>Confirmation links work once, for 48 hours. Enter your email address and we'll send you a new one.</p>
+      <CourseSignup course={course} />
+    </div>
+  </section>
+</Course>

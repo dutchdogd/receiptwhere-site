@@ -9,14 +9,29 @@ prelaunch: dist/ holds exactly the files live today, nothing more and nothing le
 launch: the full site is built (the home page is not the holding page; the S2
   pages, blog and sitemap exist).
 
+Courses (course-edge/courses.js, courses.enabled; Chat 2026-12-02):
+  The First-Year Business Records Guide follows site.stage. A course with a switch is
+  in a launch build only when courses.enabled lists it: then its pages exist and the
+  sitemap lists it; otherwise nothing of it is in dist/ (no pages, no files under
+  /course/<slug>/) and no page links to it. A pre-launch build holds no course at all.
+
 Prints yes/no lines; exits 1 on any failure. Standard library only.
 """
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Switched courses: slug -> pages that must exist when it is on (course-edge/courses.js).
+SWITCHED = {
+    "beyond-the-receipt": ["index.html", "learn/index.html", "learn/module-1/index.html",
+                           "learn/final-project/index.html", "learn/final-project/answers/index.html",
+                           "certificate/index.html"],
+}
+COURSE1_PAGES = ["first-year-guide/index.html", "first-year-guide/learn/index.html",
+                 "first-year-guide/certificate/index.html"]
 DIST = ROOT / "dist"
 PRELAUNCH = ROOT / "prelaunch"
 STAGES = ("prelaunch", "launch")
@@ -29,6 +44,12 @@ def stage() -> str:
     if value not in STAGES:
         raise SystemExit(f"site.stage must be one of {', '.join(STAGES)}; found {value!r}")
     return value
+
+
+def enabled_courses() -> set:
+    """Slugs listed in courses.enabled (one per line; # comments and blanks ignored)."""
+    text = (ROOT / "courses.enabled").read_text(encoding="utf-8")
+    return {line.split("#", 1)[0].strip() for line in text.splitlines()} - {""}
 
 
 def prelaunch_files() -> set:
@@ -72,6 +93,34 @@ def main() -> int:
         for rel in ["features/index.html", "pricing/index.html", "about/index.html",
                     "blog/index.html", "sitemap.xml", "robots.txt", "404.html"]:
             check(rel in built, f"dist/{rel} built")
+        for rel in COURSE1_PAGES:
+            check(rel in built, f"dist/{rel} built (Course 1 follows site.stage)")
+
+    # Switched courses.
+    enabled = enabled_courses()
+    unknown = sorted(enabled - set(SWITCHED))
+    check(not unknown, "courses.enabled lists only known courses"
+          + "".join(f"\n       unknown: {s}" for s in unknown))
+    html = {rel: (DIST / rel).read_text(encoding="utf-8", errors="replace")
+            for rel in built if rel.endswith((".html", ".xml"))}
+    for slug, pages in SWITCHED.items():
+        live = current == "launch" and slug in enabled
+        print(f"course {slug}: {'on' if live else 'off'} (site.stage {current}, "
+              f"courses.enabled {'lists' if slug in enabled else 'does not list'} it)")
+        mine = sorted(p for p in built if p.startswith(f"{slug}/") or p.startswith(f"course/{slug}/"))
+        linking = sorted(rel for rel, body in html.items()
+                         if not rel.startswith(f"{slug}/")
+                         and re.search(rf'(href="|<loc>https://receiptwhere\.com)/{re.escape(slug)}/', body))
+        if live:
+            missing = [p for p in pages if f"{slug}/{p}" not in built]
+            check(not missing, f"dist/{slug}/ built ({len(mine)} files)"
+                  + "".join(f"\n       missing: {slug}/{p}" for p in missing))
+            check(f"https://receiptwhere.com/{slug}/" in html.get("sitemap.xml", ""), f"sitemap lists /{slug}/")
+        else:
+            check(not mine, f"nothing of {slug} in dist/"
+                  + "".join(f"\n       extra: {p}" for p in mine[:20]))
+            check(not linking, f"no page or sitemap links to /{slug}/"
+                  + "".join(f"\n       links: {p}" for p in linking[:20]))
     return 1 if failed else 0
 
 

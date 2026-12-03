@@ -1,0 +1,60 @@
+---
+// /beyond-the-receipt/: the Course 2 landing page. Copy from
+// src/content/beyond-the-receipt/index.md (title, program line, subtitle, tagline, and
+// the body: who it's for, outcomes and the module table). Built only when the course is
+// switched on (courses.enabled) in a launch build.
+import "../../styles/course2.css";
+import { render } from "astro:content";
+import Course from "../../layouts/Course.astro";
+import CourseSignup from "../../components/CourseSignup.astro";
+import { getGuide, getModules, course as courseOf, C1, C2 } from "../../lib/course";
+import { organization, SITE } from "../../lib/site";
+
+const guide = await getGuide(C2);
+const modules = await getModules(C2);
+const c1 = await getGuide(C1);
+const { Content } = await render(guide);
+const g = guide.data;
+const base = courseOf(C2).base;
+const url = `${SITE}${base}/`;
+const hours = Math.round(g.minutes_total / 60);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "@id": `${url}#course`,
+  name: g.title,
+  description: g.subtitle,
+  url,
+  provider: organization,
+  isAccessibleForFree: true,
+  inLanguage: "en-US",
+  coursePrerequisites: `${SITE}${courseOf(C1).base}/`,
+  syllabusSections: modules.map((m) => ({ "@type": "Syllabus", name: m.data.title, description: m.data.summary })),
+};
+---
+<Course title={`${g.title}: a free course from ReceiptWhere`} description={g.subtitle} path={`${base}/`}
+  eyebrow={g.program} heading={g.title} lead={g.subtitle} noindex={false} jsonLd={jsonLd} course={C2}>
+  <p slot="hero" class="course-tagline">{g.tagline}</p>
+  <ul class="course-facts" slot="hero">
+    <li>About {hours} hours</li>
+  </ul>
+  <a class="btn btn-amber course-hero-cta" href="#signup" slot="hero">Start the free course</a>
+
+  <section class="section section-tight" aria-label="About the course">
+    <div class="wrap">
+      <div class="course-intro prose">
+        <Content />
+      </div>
+      <p class="course-prev">New to keeping records? Start with the <a href={`${courseOf(C1).base}/`}>{c1.data.title}</a>.</p>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="c-signup">
+    <div class="wrap">
+      <div class="course-signup">
+        <h2 id="c-signup">Start the course</h2>
+        <CourseSignup course={C2} />
+      </div>
+    </div>
+  </section>
+</Course>

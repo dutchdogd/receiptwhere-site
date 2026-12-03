@@ -1,32 +1,5 @@
 ---
-// The certificate template. /first-year-guide/certificate/<id>/ is served by the
-// Function: it reads the certificate from the API and fills in the name, date and
-// address. This template itself is never served at its own URL (the Function answers
-// 404 there). noindex, nofollow. Print stylesheet: one landscape page (A4 or Letter),
-// so the learner can "Save as PDF" from the browser; there is no PDF route in v1.
-import Base from "../../../layouts/Base.astro";
-import Mark from "../../../components/Mark.astro";
-import Wordmark from "../../../components/Wordmark.astro";
-import { getGuide } from "../../../lib/course";
-
-const guide = await getGuide();
-const g = guide.data;
+// Shared course page: src/components/course/CertificateTemplate.astro.
+import CertificateTemplate from "../../../components/course/CertificateTemplate.astro";
 ---
-<Base title={`Certificate of completion: ${g.title}`} description={`Certificate of completion for ${g.title}, a free course from ReceiptWhere.`}
-  path="/first-year-guide/certificate/" noindex noCanonical footerNote={g.disclaimer}>
-  <section class="section section-tight certificate-page">
-    <div class="wrap">
-      <div class="certificate">
-        <p class="cert-brand"><Mark size={44} /><Wordmark /></p>
-        <p class="cert-kicker">Certificate of completion</p>
-        <p class="cert-name" data-cert-name>Name</p>
-        <p class="cert-text">has completed</p>
-        <p class="cert-course">{g.title}</p>
-        <p class="cert-sub">A free course in {g.modules} modules from ReceiptWhere</p>
-        <p class="cert-date">Completed on <span data-cert-date>date</span></p>
-        <p class="cert-verify">Verify this certificate at <span data-cert-url>receiptwhere.com/first-year-guide/certificate/</span></p>
-      </div>
-      <p class="cert-print-hint">To keep a copy, use your browser's Print and choose "Save as PDF".</p>
-    </div>
-  </section>
-</Base>
+<CertificateTemplate course="first-year-guide" />

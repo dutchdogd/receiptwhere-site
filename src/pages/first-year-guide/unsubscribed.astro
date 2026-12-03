@@ -1,11 +1,5 @@
 ---
-import Course from "../../layouts/Course.astro";
+// Shared course page: src/components/course/Unsubscribed.astro.
+import Unsubscribed from "../../components/course/Unsubscribed.astro";
 ---
-<Course title="Course emails stopped: ReceiptWhere" description="You won't get course emails any more."
-  path="/first-year-guide/unsubscribed/" eyebrow="The First-Year Business Records Guide" heading="You won't get course emails">
-  <section class="section section-tight">
-    <div class="wrap course-narrow stack">
-      <p>We've stopped your course emails. You keep access to the course: <a href="/first-year-guide/learn/">go to your course</a>.</p>
-    </div>
-  </section>
-</Course>
+<Unsubscribed course="first-year-guide" />

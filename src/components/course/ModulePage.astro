@@ -1,0 +1,102 @@
+---
+// <course>/learn/module-N/: one module. The supplied Markdown, laid out in its parts
+// (src/lib/course.ts moduleParts). "Mark module complete" is a plain form POST; the
+// Function shows the completed state. No script runs in the page.
+import Course from "../../layouts/Course.astro";
+import PlayComingSoon from "../PlayComingSoon.astro";
+import { hasVideo, moduleParts, moduleSlug, moduleUrl, course as courseOf, type CourseSlug, type ModuleEntry } from "../../lib/course";
+
+interface Props { course: CourseSlug; m: ModuleEntry; prev?: ModuleEntry; next?: ModuleEntry; total: number }
+const { course, m, prev, next, total } = Astro.props;
+const c = courseOf(course);
+const base = c.base;
+const d = m.data;
+const p = moduleParts(m, course);
+const video = hasVideo(m);
+const minutes = Math.max(1, Math.round(d.video_seconds / 60));
+const isProject = (e?: ModuleEntry) => Boolean(e && e.data.module === c.projectItem);
+---
+<Course title={`Module ${d.module}: ${d.title}`} description={d.summary} path={moduleUrl(d.module, course)}
+  eyebrow={`Module ${d.module} of ${total}`} heading={d.title} lead={d.summary} course={course}>
+  <p slot="hero" class="course-back"><a href={`${base}/learn/`}>← Your course</a></p>
+
+  <section class="section section-tight course-module">
+    <div class="post-col stack-lg">
+      {video ? (
+        <figure class="course-video">
+          <video controls preload="metadata" playsinline src={d.video} aria-label={`Video: ${d.title} (${minutes} min)`}></video>
+          <figcaption>Video, about {minutes} min. Captions are in the video.</figcaption>
+        </figure>
+      ) : (
+        <div class="course-video course-video-soon" role="img" aria-label="Video coming soon">
+          <p>Video coming soon</p>
+        </div>
+      )}
+
+      <aside class="course-box course-goal" aria-labelledby="c-goal">
+        <h2 id="c-goal" set:html={p.goal!.heading} />
+        <div class="prose" set:html={p.goal!.html} />
+      </aside>
+
+      <article class="prose course-article">
+        <h2 set:html={p.article!.heading} />
+        <Fragment set:html={p.article!.html} />
+      </article>
+
+      <section class="prose course-example" aria-labelledby="c-example">
+        <h2 id="c-example" set:html={p.example!.heading} />
+        <Fragment set:html={p.example!.html} />
+      </section>
+
+      {p.exercise && (
+        <section class="course-box course-exercise" aria-labelledby="c-exercise">
+          <h2 id="c-exercise" set:html={p.exercise.heading} />
+          <div class="prose" set:html={p.exercise.html} />
+        </section>
+      )}
+
+      {p.takeaway && (
+        <aside class="course-box course-takeaway" aria-labelledby="c-takeaway">
+          <h2 id="c-takeaway" set:html={p.takeaway.heading} />
+          <div class="prose" set:html={p.takeaway.html} />
+        </aside>
+      )}
+
+      {p.today && (
+        <aside class="course-box course-today" aria-labelledby="c-today">
+          <h2 id="c-today" set:html={p.today.heading} />
+          <div class="prose" set:html={p.today.html} />
+        </aside>
+      )}
+
+      <aside class="course-box course-helps" aria-labelledby="c-helps">
+        <h2 id="c-helps" set:html={p.helps!.heading} />
+        <div class="prose" set:html={p.helps!.html} />
+        <PlayComingSoon />
+      </aside>
+
+      {p.sources && (
+        <section class="prose course-sources" aria-labelledby="c-sources">
+          <h2 id="c-sources" set:html={p.sources.heading} />
+          <Fragment set:html={p.sources.html} />
+        </section>
+      )}
+
+      <div class="course-complete">
+        <p class="course-msg course-msg-ok" data-module-done hidden role="status">You've completed this module.</p>
+        <form method="post" action={`${base}/learn/${moduleSlug(d.module, course)}/complete`} data-complete-form>
+          <button class="btn btn-amber" type="submit">Mark module complete</button>
+        </form>
+      </div>
+
+      <nav class="prevnext" aria-label="Modules">
+        {prev ? <a class="prev" href={moduleUrl(prev.data.module, course)} rel="prev"><span>← Module {prev.data.module}</span>{prev.data.title}</a> : <a class="prev" href={`${base}/learn/`}><span>← Your course</span>All modules</a>}
+        {next
+          ? (isProject(next)
+            ? <a class="next" href={moduleUrl(next.data.module, course)} rel="next"><span>Final project →</span>{next.data.article_title}</a>
+            : <a class="next" href={moduleUrl(next.data.module, course)} rel="next"><span>Module {next.data.module} →</span>{next.data.title}</a>)
+          : <a class="next" href={`${base}/learn/`}><span>Your course →</span>Progress and certificate</a>}
+      </nav>
+    </div>
+  </section>
+</Course>

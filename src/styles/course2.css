@@ -1,0 +1,36 @@
+/* Beyond the Receipt (Course 2): rules only its pages use. Kept out of site.css so
+   Course 1's pages and stylesheet stay byte-identical. Tokens from site.css :root;
+   tools/check_brand.py scans this file too (no colour values outside :root). */
+
+/* Exercise and key takeaway boxes */
+.course-exercise { background: var(--white); border: 1px solid var(--muted); }
+.course-takeaway { background: var(--highlight); }
+.course-takeaway .prose { font-weight: 700; }
+
+/* Landing: the module table (break between words only; the time column on one line) */
+.course-intro.prose :is(th, td) { overflow-wrap: break-word; }
+.course-intro.prose :is(th, td):last-child { white-space: nowrap; }
+
+/* Landing: the tagline in the header, the link to Course 1 */
+.course-tagline { font-size: 18px; line-height: 1.5; max-width: 720px; }
+.course-prev { margin-top: 28px; max-width: 760px; font-size: 17px; }
+
+/* Final project and answer key: whole documents with their own headings. This file
+   loads before the site stylesheet, so these rules carry an extra class to win. */
+.course-module .course-project h2, .course-module .course-answers h2 { margin-top: 1.6em; }
+.course-module .course-project > h2:first-child, .course-module .course-answers > h2:first-child { margin-top: 0; }
+
+/* Charts in course content: inline SVG (site fonts), colours only from the tokens.
+   Wide charts scroll sideways on narrow screens rather than shrinking the text. */
+.course-chart { margin: 0; overflow-x: auto; border: 1px solid var(--muted); border-radius: 12px; }
+.course-chart .chart { display: block; width: 100%; min-width: 560px; height: auto; }
+.chart text { font-family: var(--font); font-size: 12px; fill: var(--body); }
+.chart .chart-bg { fill: var(--white); }
+.chart .chart-title { font-family: var(--font-heading); font-size: 16px; font-weight: 700; fill: var(--text); }
+.chart .chart-muted { fill: var(--body); }
+.chart .chart-grid { stroke: var(--muted); }
+.chart .chart-line { fill: none; stroke: var(--navy); stroke-width: 2.5; }
+.chart .chart-point { fill: var(--navy); }
+.chart .chart-point-last { fill: var(--amber); }
+.chart .chart-value { fill: var(--text); }
+.chart .chart-value-strong { font-weight: 700; }

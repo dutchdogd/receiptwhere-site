@@ -1,14 +1,15 @@
 ---
-// The course sign-up form. A plain POST to the same origin (CSP form-action 'self'
-// on /first-year-guide/* only); no script. The Function behind it (course-edge/)
-// fills the hidden campaign code from ?src= and shows the right message.
-import { getGuide } from "../lib/course";
+// The course sign-up form. A plain POST to the same origin (CSP form-action 'self' on the
+// course paths only); no script. The Function behind it (course-edge/) fills the hidden
+// campaign code from ?src= and shows the right message.
+import { getGuide, course as courseOf, C1, type CourseSlug } from "../lib/course";
 
-interface Props { id?: string }
-const { id = "signup" } = Astro.props;
-const guide = await getGuide();
+interface Props { id?: string; course?: CourseSlug }
+const { id = "signup", course = C1 } = Astro.props;
+const guide = await getGuide(course);
+const base = courseOf(course).base;
 ---
-<form class="course-form" method="post" action="/first-year-guide/signup" id={id}>
+<form class="course-form" method="post" action={`${base}/signup`} id={id}>
   <p class="course-msg course-msg-warn" data-msg="busy" hidden role="status">Too many attempts. Please try again in a few minutes.</p>
   <p class="course-msg" data-msg="signin" hidden role="status">Enter your email address and we'll send you a new course link.</p>
   <p class="course-msg course-msg-warn" data-msg="invalid" hidden role="status">Please enter a valid email address and tick "Send me the course".</p>

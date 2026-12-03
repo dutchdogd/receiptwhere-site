@@ -1,0 +1,23 @@
+---
+// GET <course>/verify/?token=...: the Function serves this page with the token filled in.
+// Opening the link consumes nothing; only the button does, so email link scanners
+// cannot use up the single-use link.
+import Course from "../../layouts/Course.astro";
+import { getGuide, course as courseOf, type CourseSlug } from "../../lib/course";
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const base = courseOf(course).base;
+const guide = await getGuide(course);
+---
+<Course title="Confirm your email: ReceiptWhere" description="Confirm your email address to start the course."
+  path={`${base}/verify/`} eyebrow={guide.data.title} heading="Confirm your email" course={course}>
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>Press the button to confirm your email address and open the course.</p>
+      <form method="post" action={`${base}/verify`}>
+        <input type="hidden" name="token" value="" data-token />
+        <button class="btn btn-amber" type="submit">Start the course</button>
+      </form>
+    </div>
+  </section>
+</Course>

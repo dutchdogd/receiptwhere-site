@@ -57,6 +57,10 @@ def main() -> int:
         for m in CSS_COLOUR.finditer(outside):
             errors.append(f"src/styles/site.css:{line_of(css, m.start())}: colour value outside :root: {m.group(0)}")
     code = [p for ext in ("astro", "ts", "mjs", "js") for p in (REPO / "src").rglob(f"*.{ext}")]
+    code += sorted((REPO / "course-edge").glob("*.js"))
+    # Charts in course content are inlined into the page, so their colours must be tokens
+    # too. (Blog images such as a post's .svg are shown through <img>, unchanged.)
+    code += [p for d in ("course", "beyond-the-receipt") for p in (REPO / "src" / "content" / d).glob("*.svg")]
     for path in sorted(code) + [REPO / "tools" / "make_icons.py"]:
         text = path.read_text(encoding="utf-8")
         for m in CODE_HEX.finditer(text):

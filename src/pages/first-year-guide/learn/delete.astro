@@ -1,16 +1,5 @@
 ---
-// The confirm page for "Delete my course data". The POST deletes; this page only asks.
-import Course from "../../../layouts/Course.astro";
+// Shared course page: src/components/course/DeleteConfirm.astro.
+import DeleteConfirm from "../../../components/course/DeleteConfirm.astro";
 ---
-<Course title="Delete your course data: ReceiptWhere" description="Delete your sign-up, progress and certificate."
-  path="/first-year-guide/learn/delete/" eyebrow="Your course" heading="Delete your course data?">
-  <section class="section section-tight">
-    <div class="wrap course-narrow stack">
-      <p>This deletes your sign-up, your progress and your certificate. Your certificate's address will show "not found"; any copy you saved or printed stays yours. This can't be undone.</p>
-      <form method="post" action="/first-year-guide/learn/delete" class="course-actions">
-        <button class="btn btn-navy" type="submit">Delete my course data</button>
-        <a href="/first-year-guide/learn/">Cancel</a>
-      </form>
-    </div>
-  </section>
-</Course>
+<DeleteConfirm course="first-year-guide" />
