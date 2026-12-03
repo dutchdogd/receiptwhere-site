@@ -74,4 +74,65 @@ const courseModules = defineCollection({
     .strict(),
 });
 
-export const collections = { blog, courseGuide, courseModules };
+// Beyond the Receipt (Course 2): src/content/beyond-the-receipt/, as supplied by Chat
+// (2026-12-02) with Chat's edits. Modules have video: "" until supplied; the final
+// project (module 9, kind "project") and its answer key (kind "answers") have their own
+// shapes. Registry: course-edge/courses.js.
+const btrGuide = defineCollection({
+  loader: glob({ pattern: "index.md", base: "./src/content/beyond-the-receipt" }),
+  schema: z
+    .object({
+      title: z.string().min(1),
+      subtitle: z.string().min(1),
+      program: z.string().min(1),
+      tagline: z.string().min(1),
+      minutes_total: z.number().int().positive(),
+      modules: z.number().int().positive(),
+      final_project: z.literal(true),
+      previous_course: z.literal("first-year-guide"),
+      certificate: z.string().min(1),
+      disclaimer: z.string().min(1),
+    })
+    .strict(),
+});
+
+const btrModules = defineCollection({
+  loader: glob({ pattern: "module-*.md", base: "./src/content/beyond-the-receipt" }),
+  schema: z
+    .object({
+      module: z.number().int().min(1),
+      title: z.string().min(1),
+      summary: z.string().min(1),
+      article_title: z.string().min(1),
+      video: z.union([z.literal(""), z.string().regex(/^\/course\/beyond-the-receipt\/module-\d+\.mp4$/)]),
+      video_seconds: z.number().int().nonnegative(),
+    })
+    .strict(),
+});
+
+const btrProject = defineCollection({
+  loader: glob({ pattern: "final-project*.md", base: "./src/content/beyond-the-receipt" }),
+  schema: z.discriminatedUnion("kind", [
+    z
+      .object({
+        kind: z.literal("project"),
+        module: z.number().int().min(1),
+        title: z.string().min(1),
+        summary: z.string().min(1),
+        article_title: z.string().min(1),
+        video: z.literal(""),
+        video_seconds: z.number().int().nonnegative(),
+      })
+      .strict(),
+    z
+      .object({
+        kind: z.literal("answers"),
+        module: z.number().int().min(1),
+        title: z.string().min(1),
+        shown_after: z.string().min(1),
+      })
+      .strict(),
+  ]),
+});
+
+export const collections = { blog, courseGuide, courseModules, btrGuide, btrModules, btrProject };

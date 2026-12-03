@@ -1,0 +1,33 @@
+---
+// <course>/learn/final-project/answers/: the answer key. The Function serves it only
+// once the final project is marked complete (otherwise it redirects to the project).
+import Course from "../../layouts/Course.astro";
+import { getGuide, getProject, moduleUrl, renderedHtml, course as courseOf, type CourseSlug } from "../../lib/course";
+
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const c = courseOf(course);
+const base = c.base;
+const guide = await getGuide(course);
+const { project, answers } = await getProject(course);
+const html = renderedHtml(answers, course);
+---
+<Course title={answers.data.title} description={`${answers.data.title}, ${guide.data.title}.`}
+  path={`${base}/learn/final-project/answers/`} eyebrow="Final project" heading={answers.data.title} course={course}>
+  <p slot="hero" class="course-back"><a href={moduleUrl(project.data.module, course)}>← Final project</a></p>
+
+  <section class="section section-tight course-module">
+    <div class="post-col stack-lg">
+      <article class="prose course-article course-answers">
+        <Fragment set:html={html} />
+      </article>
+      <div class="course-complete">
+        <a class="btn btn-amber" href={`${base}/learn/certificate/`}>Get your certificate</a>
+      </div>
+      <nav class="prevnext" aria-label="Modules">
+        <a class="prev" href={moduleUrl(project.data.module, course)}><span>← Final project</span>{project.data.article_title}</a>
+        <a class="next" href={`${base}/learn/`}><span>Your course →</span>Progress and certificate</a>
+      </nav>
+    </div>
+  </section>
+</Course>

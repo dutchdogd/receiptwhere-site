@@ -1,12 +1,5 @@
 ---
-import Course from "../../layouts/Course.astro";
+// Shared course page: src/components/course/Deleted.astro.
+import Deleted from "../../components/course/Deleted.astro";
 ---
-<Course title="Course data deleted: ReceiptWhere" description="Your course data is deleted."
-  path="/first-year-guide/deleted/" eyebrow="The First-Year Business Records Guide" heading="Your course data is deleted">
-  <section class="section section-tight">
-    <div class="wrap course-narrow stack">
-      <p>We've deleted your sign-up, your progress and your certificate. Copies in our backups expire within 35 days.</p>
-      <p>You're welcome back any time: <a href="/first-year-guide/">start the course again</a>.</p>
-    </div>
-  </section>
-</Course>
+<Deleted course="first-year-guide" />

@@ -1,14 +1,5 @@
 ---
-// A confirmation link that is expired, used or invalid.
-import Course from "../../layouts/Course.astro";
-import CourseSignup from "../../components/CourseSignup.astro";
+// Shared course page: src/components/course/LinkExpired.astro.
+import LinkExpired from "../../components/course/LinkExpired.astro";
 ---
-<Course title="This link no longer works: ReceiptWhere" description="Get a new link to the course."
-  path="/first-year-guide/link-expired/" eyebrow="The First-Year Business Records Guide" heading="This link no longer works">
-  <section class="section section-tight">
-    <div class="wrap course-narrow stack">
-      <p>Confirmation links work once, for 48 hours. Enter your email address and we'll send you a new one.</p>
-      <CourseSignup />
-    </div>
-  </section>
-</Course>
+<LinkExpired course="first-year-guide" />

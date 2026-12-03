@@ -7,3 +7,8 @@ __pycache__/
 .env
 .env.*
 .dev.vars
+# Written at deploy time from courses.enabled (tools/stage_functions.sh)
+course-edge/enabled.generated.js
+# Incoming content packages: unpacked into src/content/ and public/, never committed
+incoming/
+beyond-the-receipt.zip

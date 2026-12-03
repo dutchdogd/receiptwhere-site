@@ -1,7 +1,8 @@
-// The First-Year Guide's edge layer (Cloudflare Pages Functions), per
-// docs/course/api-contract.md v0.3. It serves the static course pages, checks the
-// access cookie, writes each learner's state into the HTML with HTMLRewriter (no
-// script in the page), and forwards forms to receiptwhere-api with the proxy key.
+// The courses' edge layer (Cloudflare Pages Functions), per docs/course/api-contract.md
+// v0.6. For one course at a time (course-edge/courses.js): it serves the static course
+// pages, checks the access cookie, writes each learner's state into the HTML with
+// HTMLRewriter (no script in the page), and forwards forms to receiptwhere-api with the
+// proxy key, under /v1/course/<slug>/.
 //
 // Never logs: there is no console output in this file. Tokens, email addresses and
 // IP addresses only pass through.
@@ -9,11 +10,13 @@
 // Runtime pieces come in through `rt` so the tests can run under Node:
 //   rt.fetch, rt.HTMLRewriter, rt.waitUntil
 import { SECURITY_HEADERS } from "./headers.js";
+import { COURSE1, itemSlug } from "./courses.js";
 
-export const BASE = "/first-year-guide";
-export const COOKIE = "rw_course";
+// Course 1's values, kept as exports (tests and older callers).
+export const BASE = COURSE1.base;
+export const COOKIE = COURSE1.cookie;
+export const MODULES = COURSE1.items; // checked against src/content/course/ by the tests
 export const COOKIE_MAX_AGE = 31536000; // 12 months, renewed on use (Privacy Policy section 9)
-export const MODULES = 8; // checked against src/content/course/ by the tests
 export const PROD_HOST = "receiptwhere.com";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,256}$/;
@@ -23,41 +26,49 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export class Unavailable extends Error {}
 
-export async function handle(request, env, rt) {
+export async function handle(request, env, rt, course = COURSE1) {
   const url = new URL(request.url);
   const method = request.method === "HEAD" ? "GET" : request.method;
   if (method !== "GET" && method !== "POST") {
     return secure(new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD, POST" } }));
   }
-  const sub = url.pathname.slice(BASE.length).replace(/\/+$/, "");
-  const c = { request, env, rt, url, api: apiClient(request, env, rt, url) };
+  const B = course.base;
+  const sub = url.pathname.slice(B.length).replace(/\/+$/, "");
+  const c = { request, env, rt, url, course, B, api: apiClient(request, env, rt, url, course) };
   try {
     return secure(method === "POST" ? await post(c, sub) : await get(c, sub));
   } catch (e) {
     if (!(e instanceof Unavailable)) throw e;
     if (sub.startsWith("/certificate/")) return secure(text("This certificate can't be shown right now. Please try again later.", 503), true);
-    return secure(redirect(url, `${BASE}/?unavailable=1#signup`), true);
+    return secure(redirect(url, `${B}/?unavailable=1#signup`), true);
   }
+}
+
+/** Item number for a /learn/<slug> path segment ("module-3", "final-project"), or 0. */
+function itemFromSlug(course, slug) {
+  for (let n = 1; n <= course.items; n++) if (itemSlug(course, n) === slug) return n;
+  return 0;
 }
 
 // ── GET ──────────────────────────────────────────────────────────────────────────
 async function get(c, sub) {
+  const { B } = c;
   const q = c.url.searchParams;
   if (sub === "") return landing(c);
   if (sub === "/verify" || sub === "/unsubscribe") {
     const token = q.get("token") ?? "";
-    if (!TOKEN_RE.test(token)) return redirect(c.url, `${BASE}/`);
-    const page = await asset(c, `${BASE}${sub}/`);
+    if (!TOKEN_RE.test(token)) return redirect(c.url, `${B}/`);
+    const page = await asset(c, `${B}${sub}/`);
     return noStore(rewrite(c, page).on("input[data-token]", { element: (e) => e.setAttribute("value", token) }).transform(page));
   }
   if (sub === "/access") {
     const token = q.get("token") ?? "";
-    if (!TOKEN_RE.test(token)) return redirect(c.url, `${BASE}/?signin=1#signup`);
+    if (!TOKEN_RE.test(token)) return redirect(c.url, `${B}/?signin=1#signup`);
     const r = await c.api("POST", "session", { body: { token } });
     if (r.status === 200 && r.data?.access_token) {
-      return setCookie(redirect(c.url, `${BASE}/learn/`), r.data.access_token, r.data.max_age);
+      return setCookie(c, redirect(c.url, `${B}/learn/`), r.data.access_token, r.data.max_age);
     }
-    return redirect(c.url, `${BASE}/?signin=1#signup`);
+    return redirect(c.url, `${B}/?signin=1#signup`);
   }
   if (sub === "/learn" || sub.startsWith("/learn/")) return learn(c, sub.slice("/learn".length));
   if (sub === "/certificate") return notFound(c);
@@ -69,7 +80,7 @@ async function landing(c) {
   const q = c.url.searchParams;
   const src = sanitizeSrc(q.get("src"));
   const msgs = new Set(["busy", "signin", "invalid", "unavailable"].filter((m) => q.has(m)));
-  const page = await asset(c, `${BASE}/`);
+  const page = await asset(c, `${c.B}/`);
   const rw = rewrite(c, page)
     .on("input[data-course-src]", { element: (e) => e.setAttribute("value", src ?? "") })
     .on("[data-msg]", { element: (e) => toggle(e, msgs.has(e.getAttribute("data-msg"))) });
@@ -78,46 +89,53 @@ async function landing(c) {
 }
 
 async function learn(c, rest) {
-  const token = readCookie(c.request, COOKIE);
-  if (!token) return redirect(c.url, `${BASE}/?signin=1#signup`);
+  const { B, course } = c;
+  const token = readCookie(c.request, course.cookie);
+  if (!token) return redirect(c.url, `${B}/?signin=1#signup`);
   const me = await c.api("GET", "me", { bearer: token });
-  if (me.status === 401) return clearCookie(redirect(c.url, `${BASE}/?signin=1#signup`));
+  if (me.status === 401) return clearCookie(c, redirect(c.url, `${B}/?signin=1#signup`));
   if (me.status !== 200 || !me.data) throw new Unavailable(`me ${me.status}`);
-  const state = learnerState(me.data);
+  const state = learnerState(me.data, course.items);
   let res;
-  const mod = rest.match(/^\/module-([1-9]\d*)$/);
+  const item = rest.match(/^\/([a-z0-9-]+)$/) ? itemFromSlug(course, rest.slice(1)) : 0;
   if (rest === "") {
-    res = dashboard(c, await asset(c, `${BASE}/learn/`), state);
-  } else if (mod && Number(mod[1]) <= MODULES) {
-    const n = Number(mod[1]);
-    c.rt.waitUntil?.(c.api("POST", "progress", { bearer: token, body: { module: n, event: "viewed" } }).catch(() => {}));
-    const page = await asset(c, `${BASE}/learn/module-${n}/`);
-    const done = state.modules[n - 1].state === "complete";
+    res = dashboard(c, await asset(c, `${B}/learn/`), state);
+  } else if (item) {
+    c.rt.waitUntil?.(c.api("POST", "progress", { bearer: token, body: { module: item, event: "viewed" } }).catch(() => {}));
+    const page = await asset(c, `${B}/learn/${itemSlug(course, item)}/`);
+    const done = state.modules[item - 1].state === "complete";
     res = rewrite(c, page)
       .on("[data-module-done]", { element: (e) => toggle(e, done) })
       .on("form[data-complete-form]", { element: (e) => toggle(e, !done) })
       .transform(page);
+  } else if (course.projectItem && rest === "/final-project/answers") {
+    // The answer key opens only once the final project is marked complete.
+    if (state.modules[course.projectItem - 1].state !== "complete") {
+      return redirect(c.url, `${B}/learn/${itemSlug(course, course.projectItem)}/`);
+    }
+    res = await asset(c, `${B}/learn/final-project/answers/`);
   } else if (rest === "/certificate") {
-    if (!state.completed) return redirect(c.url, `${BASE}/learn/`);
-    const page = await asset(c, `${BASE}/learn/certificate/`);
+    if (!state.completed) return redirect(c.url, `${B}/learn/`);
+    const page = await asset(c, `${B}/learn/certificate/`);
     const invalid = c.url.searchParams.has("invalid");
     res = rewrite(c, page)
       .on("input[data-cert-name-input]", { element: (e) => e.setAttribute("value", state.certificate?.name ?? "") })
       .on('[data-msg="invalid"]', { element: (e) => toggle(e, invalid) })
       .transform(page);
   } else if (rest === "/delete") {
-    res = await asset(c, `${BASE}/learn/delete/`);
+    res = await asset(c, `${B}/learn/delete/`);
   } else {
     return notFound(c);
   }
-  return setCookie(noStore(res), token, COOKIE_MAX_AGE);
+  return setCookie(c, noStore(res), token, COOKIE_MAX_AGE);
 }
 
-/** Module states, progress, where to continue, and the certificate panel. */
-export function learnerState(me) {
+/** Item states, progress, where to continue, and the certificate panel. `items` counts
+    every item, the final project included; the course is complete when all are. */
+export function learnerState(me, items = MODULES) {
   const byNo = new Map((Array.isArray(me.modules) ? me.modules : []).map((m) => [Number(m.module), m]));
   const modules = [];
-  for (let n = 1; n <= MODULES; n++) {
+  for (let n = 1; n <= items; n++) {
     const m = byNo.get(n) ?? {};
     modules.push({ n, viewed_at: m.viewed_at ?? null, state: m.completed_at ? "complete" : m.viewed_at ? "progress" : "none" });
   }
@@ -129,7 +147,7 @@ export function learnerState(me) {
   else if (inProgress.length) next = String(inProgress[0].n); // where they left off
   else if (done === 0) next = "start";
   else next = String(firstOpen.n);
-  const completed = Boolean(me.completed_at) || done === MODULES;
+  const completed = Boolean(me.completed_at) || done === items;
   const cert = me.certificate && CERT_ID_RE.test(String(me.certificate.id)) ? me.certificate : null;
   const certState = !completed ? "locked" : !cert ? "ready" : cert.published ? "published" : "unpublished";
   return { modules, done, next, completed, certificate: cert, certState };
@@ -148,10 +166,10 @@ function dashboard(c, page, s) {
     .on("[data-continue]", { element: (e) => toggle(e, e.getAttribute("data-continue") === s.next) })
     .on("[data-cert]", { element: (e) => toggle(e, e.getAttribute("data-cert") === s.certState) });
   if (s.certificate) {
-    const page = `${BASE}/certificate/${s.certificate.id}/`;
-    rw.on("a[data-cert-link]", { element: (e) => e.setAttribute("href", page) });
+    const cert = `${c.B}/certificate/${s.certificate.id}/`;
+    rw.on("a[data-cert-link]", { element: (e) => e.setAttribute("href", cert) });
     // All done and already published: "Get your certificate" opens it.
-    if (s.certificate.published) rw.on("a[data-done-cert]", { element: (e) => e.setAttribute("href", page) });
+    if (s.certificate.published) rw.on("a[data-done-cert]", { element: (e) => e.setAttribute("href", cert) });
   }
   return rw.transform(page);
 }
@@ -161,8 +179,8 @@ async function certificate(c, id) {
   const r = await c.api("GET", `certificate/${id}`);
   if (r.status === 404 || r.status === 410) return notFound(c);
   if (r.status !== 200 || !r.data?.name) throw new Unavailable(`certificate ${r.status}`);
-  const page = await asset(c, `${BASE}/certificate/`);
-  const where = `${c.url.host}${BASE}/certificate/${id}/`;
+  const page = await asset(c, `${c.B}/certificate/`);
+  const where = `${c.url.host}${c.B}/certificate/${id}/`;
   return noStore(rewrite(c, page)
     .on("[data-cert-name]", { element: (e) => e.setInnerContent(String(r.data.name)) })
     .on("[data-cert-date]", { element: (e) => e.setInnerContent(formatDate(r.data.completed_on)) })
@@ -172,6 +190,7 @@ async function certificate(c, id) {
 
 // ── POST ─────────────────────────────────────────────────────────────────────────
 async function post(c, sub) {
+  const { B } = c;
   const form = await readForm(c.request);
   const oneClick = sub === "/unsubscribe" && form.get("List-Unsubscribe") === "One-Click";
   // CSRF: every POST comes from our own pages, except RFC 8058 one-click unsubscribe,
@@ -181,16 +200,16 @@ async function post(c, sub) {
   if (sub === "/signup") return signup(c, form);
   if (sub === "/verify") {
     const token = String(form.get("token") ?? "");
-    if (!TOKEN_RE.test(token)) return redirect(c.url, `${BASE}/link-expired/`);
+    if (!TOKEN_RE.test(token)) return redirect(c.url, `${B}/link-expired/`);
     const r = await c.api("POST", "verify", { body: { token } });
     if (r.status === 200 && r.data?.access_token) {
-      return setCookie(redirect(c.url, `${BASE}/learn/`), r.data.access_token, r.data.max_age);
+      return setCookie(c, redirect(c.url, `${B}/learn/`), r.data.access_token, r.data.max_age);
     }
-    return redirect(c.url, `${BASE}/link-expired/`);
+    return redirect(c.url, `${B}/link-expired/`);
   }
   if (sub === "/unsubscribe") {
     const token = String(form.get("token") ?? c.url.searchParams.get("token") ?? "");
-    if (!TOKEN_RE.test(token)) return oneClick ? text("Bad request", 400) : redirect(c.url, `${BASE}/`);
+    if (!TOKEN_RE.test(token)) return oneClick ? text("Bad request", 400) : redirect(c.url, `${B}/`);
     let r;
     try {
       r = await c.api("POST", "unsubscribe", { body: { token } });
@@ -201,66 +220,72 @@ async function post(c, sub) {
       throw e;
     }
     if (oneClick) return r.status === 200 ? text("Unsubscribed", 200) : text("Bad request", 400);
-    return redirect(c.url, r.status === 200 ? `${BASE}/unsubscribed/` : `${BASE}/`);
+    return redirect(c.url, r.status === 200 ? `${B}/unsubscribed/` : `${B}/`);
   }
   if (sub.startsWith("/learn/")) return learnPost(c, sub.slice("/learn".length), form);
   return text("Not found", 404);
 }
 
 async function signup(c, form) {
+  const { B } = c;
   // Honeypot: a bot filled the hidden field. Same answer as a real sign-up, nothing sent.
-  if (String(form.get("website") ?? "") !== "") return redirect(c.url, `${BASE}/check-inbox/`);
+  if (String(form.get("website") ?? "") !== "") return redirect(c.url, `${B}/check-inbox/`);
   const email = String(form.get("email") ?? "").trim();
   if (email.length > 254 || !EMAIL_RE.test(email) || form.get("send_course") !== "1") {
-    return redirect(c.url, `${BASE}/?invalid=1#signup`);
+    return redirect(c.url, `${B}/?invalid=1#signup`);
   }
   // Previews never count as real sign-ups: src=test, purged at launch (contract section 7).
   const src = c.url.hostname === PROD_HOST ? sanitizeSrc(form.get("src")) : "test";
   const r = await c.api("POST", "signup", { body: { email, marketing_consent: form.get("marketing") === "1", src } });
-  if (r.status === 202 || r.status === 200) return redirect(c.url, `${BASE}/check-inbox/`);
-  if (r.status === 429) return redirect(c.url, `${BASE}/?busy=1#signup`);
-  if (r.status === 400 || r.status === 422) return redirect(c.url, `${BASE}/?invalid=1#signup`);
+  if (r.status === 202 || r.status === 200) return redirect(c.url, `${B}/check-inbox/`);
+  if (r.status === 429) return redirect(c.url, `${B}/?busy=1#signup`);
+  if (r.status === 400 || r.status === 422) return redirect(c.url, `${B}/?invalid=1#signup`);
   throw new Unavailable(`signup ${r.status}`);
 }
 
 async function learnPost(c, rest, form) {
-  const token = readCookie(c.request, COOKIE);
-  const signin = () => clearCookie(redirect(c.url, `${BASE}/?signin=1#signup`));
+  const { B, course } = c;
+  const token = readCookie(c.request, course.cookie);
+  const signin = () => clearCookie(c, redirect(c.url, `${B}/?signin=1#signup`));
   if (!token) return signin();
-  const complete = rest.match(/^\/module-([1-9]\d*)\/complete$/);
-  if (complete && Number(complete[1]) <= MODULES) {
-    const n = Number(complete[1]);
+  const complete = rest.match(/^\/([a-z0-9-]+)\/complete$/);
+  const n = complete ? itemFromSlug(course, complete[1]) : 0;
+  if (n) {
     const r = await c.api("POST", "progress", { bearer: token, body: { module: n, event: "completed" } });
     if (r.status === 401) return signin();
     if (r.status !== 200) throw new Unavailable(`progress ${r.status}`);
-    return redirect(c.url, n < MODULES ? `${BASE}/learn/module-${n + 1}/` : `${BASE}/learn/`);
+    // Next item; after the final project, its answer key; after Course 1's last module,
+    // the dashboard.
+    if (n < course.items) return redirect(c.url, `${B}/learn/${itemSlug(course, n + 1)}/`);
+    if (n === course.projectItem) return redirect(c.url, `${B}/learn/final-project/answers/`);
+    return redirect(c.url, `${B}/learn/`);
   }
   if (rest === "/certificate") {
     const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
-    if (name.length < 1 || name.length > 80) return redirect(c.url, `${BASE}/learn/certificate/?invalid=1`);
+    if (name.length < 1 || name.length > 80) return redirect(c.url, `${B}/learn/certificate/?invalid=1`);
     const r = await c.api("POST", "certificate", { bearer: token, body: { name } });
     if (r.status === 401) return signin();
-    if (r.status === 200 && CERT_ID_RE.test(String(r.data?.id))) return redirect(c.url, `${BASE}/certificate/${r.data.id}/`);
-    if (r.status === 400 || r.status === 422) return redirect(c.url, `${BASE}/learn/certificate/?invalid=1`);
-    if (r.status === 403 || r.status === 409) return redirect(c.url, `${BASE}/learn/`);
+    if (r.status === 200 && CERT_ID_RE.test(String(r.data?.id))) return redirect(c.url, `${B}/certificate/${r.data.id}/`);
+    if (r.status === 400 || r.status === 422) return redirect(c.url, `${B}/learn/certificate/?invalid=1`);
+    if (r.status === 403 || r.status === 409) return redirect(c.url, `${B}/learn/`);
     throw new Unavailable(`certificate ${r.status}`);
   }
   if (rest === "/certificate/unpublish") {
     const r = await c.api("POST", "certificate/unpublish", { bearer: token });
     if (r.status === 401) return signin();
-    return redirect(c.url, `${BASE}/learn/`);
+    return redirect(c.url, `${B}/learn/`);
   }
   if (rest === "/delete") {
     const r = await c.api("POST", "delete", { bearer: token });
     if (r.status === 401) return signin();
     if (r.status !== 200) throw new Unavailable(`delete ${r.status}`);
-    return clearCookie(redirect(c.url, `${BASE}/deleted/`));
+    return clearCookie(c, redirect(c.url, `${B}/deleted/`));
   }
   return text("Not found", 404);
 }
 
 // ── API ──────────────────────────────────────────────────────────────────────────
-function apiClient(request, env, rt, url) {
+function apiClient(request, env, rt, url, course) {
   return async (method, path, { bearer, body } = {}) => {
     const base = env.COURSE_API_BASE;
     const key = env.COURSE_PROXY_SECRET;
@@ -276,7 +301,8 @@ function apiClient(request, env, rt, url) {
     }
     let res;
     try {
-      res = await rt.fetch(new URL(`/v1/course/${path}`, base).toString(), init);
+      // The course is a path segment (contract v0.6): /v1/course/<slug>/<endpoint>.
+      res = await rt.fetch(new URL(`/v1/course/${course.slug}/${path}`, base).toString(), init);
     } catch {
       throw new Unavailable("course API unreachable");
     }
@@ -329,25 +355,25 @@ export function readCookie(request, name) {
   return null;
 }
 
-function cookie(value, maxAge) {
-  return `${COOKIE}=${value}; Path=${BASE}/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+function cookie(c, value, maxAge) {
+  return `${c.course.cookie}=${value}; Path=${c.B}/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 function mutable(res) {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: new Headers(res.headers) });
 }
 
-function setCookie(res, token, maxAge) {
+function setCookie(c, res, token, maxAge) {
   if (!TOKEN_RE.test(String(token))) return res;
   const age = Number.isInteger(maxAge) && maxAge > 0 && maxAge <= COOKIE_MAX_AGE ? maxAge : COOKIE_MAX_AGE;
   const out = mutable(res);
-  out.headers.append("Set-Cookie", cookie(token, age));
+  out.headers.append("Set-Cookie", cookie(c, token, age));
   return out;
 }
 
-function clearCookie(res) {
+function clearCookie(c, res) {
   const out = mutable(res);
-  out.headers.append("Set-Cookie", cookie("", 0));
+  out.headers.append("Set-Cookie", cookie(c, "", 0));
   return out;
 }
 

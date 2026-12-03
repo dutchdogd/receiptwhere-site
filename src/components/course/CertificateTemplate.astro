@@ -1,0 +1,37 @@
+---
+// The certificate template. <course>/certificate/<id>/ is served by the Function: it
+// reads the certificate from the API and fills in the name, date and address. This
+// template itself is never served at its own URL (the Function answers 404 there).
+// noindex, nofollow. Print stylesheet: one landscape page (A4 or Letter), so the learner
+// can "Save as PDF" from the browser; there is no PDF route.
+import Base from "../../layouts/Base.astro";
+import Mark from "../Mark.astro";
+import Wordmark from "../Wordmark.astro";
+import { getGuide, course as courseOf, type CourseSlug } from "../../lib/course";
+
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const c = courseOf(course);
+const guide = await getGuide(course);
+const g = guide.data;
+// Course 1: "A free course in N modules from ReceiptWhere"; others: the registry's line.
+const sub = c.certificateLine ?? `A free course in ${g.modules} modules from ReceiptWhere`;
+---
+<Base title={`Certificate of completion: ${g.title}`} description={`Certificate of completion for ${g.title}, a free course from ReceiptWhere.`}
+  path={`${c.base}/certificate/`} noindex noCanonical footerNote={g.disclaimer}>
+  <section class="section section-tight certificate-page">
+    <div class="wrap">
+      <div class="certificate">
+        <p class="cert-brand"><Mark size={44} /><Wordmark /></p>
+        <p class="cert-kicker">Certificate of completion</p>
+        <p class="cert-name" data-cert-name>Name</p>
+        <p class="cert-text">has completed</p>
+        <p class="cert-course">{g.title}</p>
+        <p class="cert-sub">{sub}</p>
+        <p class="cert-date">Completed on <span data-cert-date>date</span></p>
+        <p class="cert-verify">Verify this certificate at <span data-cert-url>{`receiptwhere.com${c.base}/certificate/`}</span></p>
+      </div>
+      <p class="cert-print-hint">To keep a copy, use your browser's Print and choose "Save as PDF".</p>
+    </div>
+  </section>
+</Base>

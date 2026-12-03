@@ -21,19 +21,16 @@ fi
 # runs from a staging folder that holds functions/ only when site.stage is "launch".
 # A pre-launch deploy that would carry a Function fails (contract v0.3 section 6,
 # Chat 2026-11-29).
+#
+# Courses (Chat, 2026-12-02): functions/<slug>/ of a course with a switch (every course
+# but first-year-guide) goes out only when courses.enabled lists the slug. The deploy
+# also writes course-edge/enabled.generated.js from courses.enabled; a switched course's
+# Function answers 404 unless that list names it.
 root="$(pwd)"
 stage="$(tr -d '[:space:]' < site.stage)"
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
-cp -R dist "$staging/dist"
-if [ "$stage" = "launch" ] && [ -d functions ]; then
-  cp -R functions course-edge "$staging/"
-fi
-if [ "$stage" != "launch" ] && [ -e "$staging/functions" ]; then
-  echo "::error::pre-launch deploy contains functions/"
-  exit 1
-fi
-echo "site.stage: $stage; Functions in this deploy: $([ -d "$staging/functions" ] && echo yes || echo no)"
+bash tools/stage_functions.sh "$staging"
 
 out="$(cd "$staging" && "$root/node_modules/.bin/wrangler" pages deploy dist --project-name="$project" --branch="$branch" \
   --commit-hash="$sha" --commit-message="${sha:0:7}" --commit-dirty=true 2>&1)"

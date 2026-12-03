@@ -1,0 +1,4 @@
+# Courses switched on, one slug per line (Chat, 2026-12-02). A listed course is built
+# and deployed only in launch builds (site.stage = launch); a course not listed is
+# never built, linked or deployed. The First-Year Business Records Guide has no switch:
+# it follows site.stage alone. To switch Course 2 on, add a line: beyond-the-receipt

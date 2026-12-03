@@ -4,8 +4,11 @@ import type { APIRoute } from "astro";
 import { getPosts, PAGE_SIZE, pageUrl, tagIndex } from "../lib/blog";
 import { SITE } from "../lib/site";
 
-// The course: only its landing page is public; the rest is personal or gated (noindex).
-const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/first-year-guide/", "/terms/", "/privacy/", "/delete-account/"];
+// The courses: only their landing pages are public; the rest is personal or gated
+// (noindex). Course 2 is listed only when it is live in this build.
+import { courseLive } from "../lib/course-switch.mjs";
+const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/first-year-guide/",
+  ...(courseLive("beyond-the-receipt") ? ["/beyond-the-receipt/"] : []), "/terms/", "/privacy/", "/delete-account/"];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const day = (d: Date) => d.toISOString().slice(0, 10);
