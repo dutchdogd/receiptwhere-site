@@ -1,4 +1,9 @@
-# Privacy Policy: more than one course (DRAFT for Chat's verbatim approval)
+# Privacy Policy: more than one course (APPROVED text, not yet applied)
+
+**Status (Chat, 2026-12-02):** changes 1, 2, 5, 6 and 7 approved verbatim; changes 3
+and 4 replaced with Chat's exact text (below). The update stays unapplied until Course
+2 goes live; its effective date is the publication day. Chat sees the final diff of
+`source/receiptwhere-terms-privacy.md` before it is published, as with 7 Dec.
 
 Base text: `source/receiptwhere-terms-privacy.md` on branch `legal-fonts-privacy`, as
 committed for the 7 Dec publication (section 9 "Our free course", with E1-E4 and the
@@ -41,7 +46,10 @@ After:
 
 > ## 9. Our free courses
 >
-> We offer free courses on receiptwhere.com. You can take them without a ReceiptWhere account. Each course is a separate sign-up, with its own confirmation, its own choice about news and tips, its own course link, progress and certificate. We keep what is listed below separately for each course you take.
+> We offer free courses on receiptwhere.com. You can take them without a ReceiptWhere account. Each course is a separate sign-up, with its own confirmation, course link, progress and certificate. We keep what is listed below separately for each course you take.
+
+(Chat's text, 2026-12-02. News and tips is one list per person, not per course, so it
+is not listed as per course here; see change 4.)
 
 ## Change 4: section 9, "News and tips"
 
@@ -51,7 +59,9 @@ Before:
 
 After:
 
-> - **News and tips:** we send ReceiptWhere news and tips only if you tick that box when you sign up for a course. It is separate from the course and off unless you tick it. You can withdraw it at any time with the link in any such email or by contacting us.
+> - **News and tips:** we send ReceiptWhere news and tips only if you tick that box when you sign up for a course. It is separate from the courses and off unless you tick it. You can withdraw it at any time with the link in any such email or by contacting us; withdrawing stops news and tips for every course you have taken.
+
+(Chat's text, 2026-12-02. Contract v0.6 section 0: marketing consent is per person.)
 
 ## Change 5: section 9, "Signing in", first sentence
 
