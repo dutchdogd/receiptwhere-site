@@ -178,8 +178,10 @@ Cloudflare. They do not come from `_headers`.
 - If Cloudflare does not allow it, the Privacy hosting paragraph already covers it
   ("processes your IP address and basic browser information to deliver the pages
   and protect the site").
-- **Outcome:** _to record when the zone exists (setting available yes/no; headers
-  gone on receiptwhere.com yes/no; date)._
+- **Outcome (2026-12-03, Matthijs):** setting available on the Free plan: yes;
+  turned Off. Headers gone on receiptwhere.com: to check with `tools/check_live.py`
+  after the website switch (Tue 8 Dec). Web Analytics: receiptwhere.com not listed
+  (zone pending); check again after the switch.
 
 ## 7. Full-site preview
 Branch `launch-preview`: `site-astro` with `site.stage` = `launch`, preview only

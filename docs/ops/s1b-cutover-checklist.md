@@ -9,14 +9,17 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
 
 ## Before (days ahead)
 - [ ] Zone export from Spaceship received; every record listed by name/type/TTL.
-- [ ] Zone added to Cloudflare (not yet active); every record copied; diff
+- [x] Zone added to Cloudflare (not yet active); every record copied; diff
       Spaceship vs Cloudflare = empty (names, types, values matched yes/no; key
       values never posted in chat).
-- [ ] **Every record DNS-only (grey cloud)** after the import, including `api` and
-      `email.in`; `tools/dns_diff.py` reports it per record.
+      Done Thu 3 Dec (Free plan, pending): `tools/dns_diff.py` 21/21 on both pairs
+      (launch1/bart, launch2/gina); the export holds nothing beyond the inventory.
+- [x] **Every record DNS-only (grey cloud)** after the import, including `api` and
+      `email.in`; `tools/dns_diff.py` reports it per record. 21/21, export confirms.
 - [ ] Keep `_railway-verify.api`, Google site verification,
       decide on `_github-pages-challenge-*`.
-- [ ] TTLs lowered (300 s) at Spaceship at least one old-TTL period ahead.
+- [x] TTLs lowered (300 s) at Spaceship at least one old-TTL period ahead.
+      Done 3 Dec: every record reads 300 on launch1 and launch2.
 - [x] **DNSSEC: remove the DS record at Spaceship ≥ 24 h before the nameserver switch**
       (DS TTL 86400 s); confirm resolvers no longer return AD for the zone.
       Done Mon 30 Nov: no DS at the .com servers from 10:42 PT; AD=false at
@@ -25,8 +28,8 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
   - [ ] Email Routing: OFF (it would replace the MX records)
   - [ ] Managed robots.txt: OFF (as soon as the zone exists). The site ships its own
         robots.txt; `tools/check_live.py` keeps verifying its bytes.
-  - [ ] Network Error Logging: OFF in the zone's network settings, if the plan
-        allows it. `tools/check_live.py` reports whether the NEL / Report-To headers
+  - [x] Network Error Logging: OFF in the zone's network settings, if the plan
+        allows it (3 Dec: toggle present on Free, Off). `tools/check_live.py` reports whether the NEL / Report-To headers
         are gone. Record the outcome in docs/ops/s1b-dns-plan.md (section 6).
   - [ ] Email Address Obfuscation: OFF (would rewrite mailto links and inject a script)
   - [ ] Rocket Loader: OFF
