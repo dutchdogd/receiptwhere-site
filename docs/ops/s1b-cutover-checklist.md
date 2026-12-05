@@ -48,6 +48,14 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
       Done Fri 4 Dec 2026, 9:11 PM PT (Matthijs): bart/gina.ns.cloudflare.com. At
       9:32 PM PT Cloudflare and Google resolvers return bart/gina; dns_diff 21/21 and
       21/21 DNS-only through 1.1.1.1 and 8.8.8.8; site bytes identical (12/12).
+- [x] Post-switch checks (Matthijs, Sat 5 Dec, all yes): zone Active; mail to
+      receipt@ arrives in Spacemail; sign-in email arrives and its link opens the app;
+      forwarded email reaches ReceiptWhere via the `in` address; Spacemail panel shows
+      the DNS verified. api.receiptwhere.com: valid TLS.
+- [ ] 48-hour watch to Sun 6 Dec ~9 PM PT (dns_diff via 1.1.1.1 and 8.8.8.8, .com
+      delegation, site bytes, API). Sat 5 Dec 8:23 AM PT: .com servers a/b/m
+      delegate to bart/gina only; 21/21 and 21/21 DNS-only; bytes 12/12.
+- [ ] Then: DNSSEC on in Cloudflare and the new DS at Spaceship.
 
 ## Switch 2, website (~Mon 7 Dec, on Chat's OK)
 - [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
