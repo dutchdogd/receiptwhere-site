@@ -44,7 +44,10 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
       pages live today; the launch flip is a separate commit on 15 Dec).
 
 ## Switch 1, nameservers (~Thu 3 Dec, quiet hour)
-- [ ] Switch nameservers at Spaceship to Cloudflare's.
+- [x] Switch nameservers at Spaceship to Cloudflare's.
+      Done Fri 4 Dec 2026, 9:11 PM PT (Matthijs): bart/gina.ns.cloudflare.com. At
+      9:32 PM PT Cloudflare and Google resolvers return bart/gina; dns_diff 21/21 and
+      21/21 DNS-only through 1.1.1.1 and 8.8.8.8; site bytes identical (12/12).
 
 ## Switch 2, website (~Mon 7 Dec, on Chat's OK)
 - [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
