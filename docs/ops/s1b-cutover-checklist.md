@@ -56,6 +56,7 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
       delegation, site bytes, API). Sat 5 Dec 8:23 AM PT: .com servers a/b/m
       delegate to bart/gina only; 21/21 and 21/21 DNS-only; bytes 12/12.
       Sat 5 Dec 8:08 PM PT: same, all green; API valid TLS.
+      Sun 6 Dec 9:15 AM PT: same, all green; API valid TLS.
 - [ ] Then: DNSSEC on in Cloudflare and the new DS at Spaceship.
 
 ## Switch 2, website (Tue 8 Dec, with the legal publication; Chat's OK on the legal diff 2026-12-05)
