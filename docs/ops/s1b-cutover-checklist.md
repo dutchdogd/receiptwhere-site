@@ -57,8 +57,22 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
       delegate to bart/gina only; 21/21 and 21/21 DNS-only; bytes 12/12.
 - [ ] Then: DNSSEC on in Cloudflare and the new DS at Spaceship.
 
-## Switch 2, website (~Mon 7 Dec, on Chat's OK)
+## Switch 2, website (Tue 8 Dec, with the legal publication; Chat's OK on the legal diff 2026-12-05)
+Trial run 5 Dec: `legal-fonts-privacy` (b3c2713) merges into `site-astro` with no
+conflicts; the pre-launch build passes the verbatim, reproducibility, protected-file
+and stage checks. Against the live site it differs only in Terms and Privacy (the
+approved text) and adds `_headers`, `404.html` and `robots.txt` (live has no
+robots.txt; GitHub Pages answers 404), as planned.
+- [ ] Merge `legal-fonts-privacy` into `site-astro`; CI green; preview checked.
+- [ ] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
+      `GITHUB_PAGES_SERVES_MAIN` = `false` in the same change. GitHub Pages keeps
+      serving `pages-frozen`. Production deploy after the `production` approval.
 - [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
+- [ ] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
+      `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
+- [ ] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
+      check against the live pages: EMPTY.
+- [ ] Matthijs emails the existing users (Dec 8; no site work).
 
 ## Checks after (yes/no each)
 - [ ] `python tools/check_live.py https://receiptwhere.com`: protected bytes,
