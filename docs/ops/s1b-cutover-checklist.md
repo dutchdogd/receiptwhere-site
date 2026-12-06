@@ -72,7 +72,60 @@ robots.txt; GitHub Pages answers 404), as planned.
       `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
 - [ ] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
       check against the live pages: EMPTY.
-- [ ] Matthijs emails the existing users (Dec 8; no site work).
+- [ ] Matthijs emails the existing users (Dec 8; no site work), only after step 4
+      and the legal check pass.
+
+### Step-3 rollback (Chat, 2026-12-05)
+**Trigger:** any step-4 live check fails and cannot be fixed within 30 minutes.
+GitHub Pages keeps serving `pages-frozen` (source unchanged, branch locked) until
+step 4 passes, so this is always available.
+
+Note: the rollback also takes the Dec 8 Terms and Privacy off receiptwhere.com
+(`pages-frozen` has the 10 Nov text). The user email waits until the move holds.
+
+Clicks (Cloudflare dashboard, Matthijs):
+1. **Workers & Pages** → project **receiptwhere-site** → **Custom domains**.
+2. On `receiptwhere.com`: **⋯** → **Remove domain** → confirm.
+3. On `www.receiptwhere.com`: **⋯** → **Remove domain** → confirm.
+4. If step 3 added a redirect for www (**Rules** → **Redirect Rules**, or **Bulk
+   Redirects**): delete that rule.
+5. Domain **receiptwhere.com** → **DNS** → **Records**: delete any record that now
+   points `receiptwhere.com` or `www` at `receiptwhere-site.pages.dev` (CNAME).
+6. **Add record** four times, each Type **A**, Name `@`, Proxy status **DNS only**,
+   TTL **Auto**, IPv4 address:
+   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   (GitHub Pages' published addresses; the records as they were on 5 Dec).
+7. **Add record**: Type **CNAME**, Name `www`, Target `dutchdogd.github.io`, Proxy
+   status **DNS only**, TTL **Auto**.
+8. GitHub, repo **Settings** → **Pages**: check that the source is still
+   `pages-frozen` / root, the custom domain is `receiptwhere.com`, and **Enforce
+   HTTPS** is on. Change nothing there.
+
+Checks (me), yes/no:
+- [ ] `tools/dns_diff.py` against Spaceship (its records are untouched) and both
+      Cloudflare servers: 21/21 match, 21/21 DNS-only.
+- [ ] `bash tools/livehash.sh https://receiptwhere.com` equals the 3 Dec baseline
+      below: 12/12 (`pages-frozen` serves again, Terms and Privacy back to the 10 Nov
+      text). Allow a few minutes for the 300 s TTL.
+
+      Baseline (pages-frozen, 3 Dec; `/robots.txt` is GitHub's 404 page):
+      ```
+      /                                1c017cae1a9df707
+      /terms/                          256afff8ceb96cd9
+      /privacy/                        dfc40e123f0252dd
+      /delete-account/                 3036f9de8336b80d
+      /signin/                         7a1073b29363c2e2
+      /.well-known/assetlinks.json     66cf6b3ec6e9a222
+      /styles.css                      4e8d65fb708401f6
+      /favicon.svg                     bbf5c64257d41773
+      /favicon.ico                     b12a9c88d4b009cd
+      /apple-touch-icon.png            27130b5fed37562e
+      /robots.txt                      b620507312c5e975
+      assetlinks content-type          application/json; charset=utf-8
+      ```
+- [ ] Mail to receipt@ and a sign-in email still arrive.
+- [ ] Report to Chat with the failed check and its cause; a new date for the move
+      only on Chat's OK.
 
 ## Checks after (yes/no each)
 - [ ] `python tools/check_live.py https://receiptwhere.com`: protected bytes,
