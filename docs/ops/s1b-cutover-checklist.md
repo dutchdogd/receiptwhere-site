@@ -70,7 +70,10 @@ conflicts; the pre-launch build passes the verbatim, reproducibility, protected-
 and stage checks. Against the live site it differs only in Terms and Privacy (the
 approved text) and adds `_headers`, `404.html` and `robots.txt` (live has no
 robots.txt; GitHub Pages answers 404), as planned.
-- [ ] Merge `legal-fonts-privacy` into `site-astro`; CI green; preview checked.
+- [x] Merge `legal-fonts-privacy` into `site-astro`; CI green; preview checked.
+      Done Tue 8 Dec: 38e1aa5 (4 files: Terms, Privacy, source, manifest); CI run
+      48144573633 green; preview c69d7400 serves the build byte for byte, check_live
+      --preview all yes; Terms e61eb463…, Privacy 93c60a98… = b3c2713.
 - [ ] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
       `GITHUB_PAGES_SERVES_MAIN` = `false` in the same change. GitHub Pages keeps
       serving `pages-frozen`. Production deploy after the `production` approval.
