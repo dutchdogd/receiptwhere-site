@@ -20,7 +20,8 @@ env:
   PAGES_PROJECT: receiptwhere-site
   # true while GitHub Pages still serves the root of main (until the S1b cutover).
   # While true, a PR into main may not carry docs/ or the Astro sources.
-  GITHUB_PAGES_SERVES_MAIN: "true"
+  # false since the S1b website move (8 Dec 2026): GitHub Pages serves pages-frozen.
+  GITHUB_PAGES_SERVES_MAIN: "false"
 
 jobs:
   checks:
@@ -89,6 +90,9 @@ jobs:
 
       - name: Course edge layer (sign-up, verify, gating, progress, certificate, delete; both courses)
         run: node --test course-edge/router.test.mjs course-edge/course2.test.mjs
+
+      - name: Live-check tools (beacon detection, gzip/deflate decoding; local server only)
+        run: python -m unittest discover -s tools -p "test_*.py" -v
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

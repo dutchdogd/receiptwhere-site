@@ -97,7 +97,21 @@ date). The S2 pages and the blog are not in it. At launch, one commit sets
 This keeps mail, the API and sign-in links independent of the website switch, and
 the website switch independent of the launch.
 
-## 3. Timeline (dates per Chat, 2026-11-17)
+## 3. Timeline (dates per Chat, 2026-11-17; moved 2026-12-03)
+
+**New dates (approved 2026-12-03, relayed by Matthijs).** The zone was not added on
+Wed 2 Dec, so the dates below the list are superseded:
+- **Thu 3 Dec:** zone added (Free plan), settings off, Spaceship TTLs to 300,
+  `pages-frozen` created and protected, GitHub Pages switched to it, first record check.
+- **Fri 4 Dec, morning PT:** final `tools/dns_diff.py` check; short status to Chat.
+- **Fri 4 Dec, evening PT (quiet hour):** nameserver switch at Spaceship.
+- **Tue 8 Dec:** website switch (pre-launch build), together with the legal
+  publication: Privacy effective December 8, 2026; Terms effective December 15,
+  2026 (paid plans); users notified Dec 8. Chat delivers the complete launch text
+  file after Matthijs's review; Chat sees the rendered diff before publishing.
+- **8-15 Dec:** 7-day clean period. **15 Dec:** launch flip, unchanged.
+
+Original dates (superseded where the list above differs):
 - **By Fri 27 Nov:** the exact clicks for the DS removal go to Matthijs.
 - **~Mon 30 Nov (D-3):** Matthijs removes the DS records at Spaceship (registrar),
   following those clicks. Wait at least 48 h (DS TTL 86400)
@@ -164,8 +178,28 @@ Cloudflare. They do not come from `_headers`.
 - If Cloudflare does not allow it, the Privacy hosting paragraph already covers it
   ("processes your IP address and basic browser information to deliver the pages
   and protect the site").
-- **Outcome:** _to record when the zone exists (setting available yes/no; headers
-  gone on receiptwhere.com yes/no; date)._
+- **Outcome (2026-12-03, Matthijs):** setting available on the Free plan: yes;
+  turned Off. Headers gone on receiptwhere.com: to check with `tools/check_live.py`
+  after the website switch (Tue 8 Dec). Web Analytics: receiptwhere.com not listed
+  (zone pending); check again after the switch.
+- **After the website switch (2026-12-08):** with the zone's NEL toggle off, Pages
+  still sent `NEL` / `Report-To` on receiptwhere.com, and Cloudflare injected the Web
+  Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`) into every HTML
+  page, although no Web Analytics / RUM switch was on anywhere. Both fixed with zone
+  rules (below). `tools/check_live.py` now fails on receiptwhere.com if NEL /
+  Report-To are present, and on any host if served HTML contains the beacon.
+
+### Required zone rules on receiptwhere.com: never remove
+Chat, 2026-12-08. These two rules keep the site within the Privacy Policy ("no ads or
+analytics") and must never be removed, disabled or narrowed:
+1. **Rules → Transform Rules → Modify Response Header: "remove NEL"**. All incoming
+   requests; remove `NEL` and `Report-To`.
+2. **Rules → Configuration Rules: "no RUM"**. All incoming requests; Disable Real
+   User Monitoring (RUM): on.
+
+Any change to the zone's rules is followed by `python tools/check_live.py
+https://receiptwhere.com` (must exit 0). If either rule is ever missing, restore it
+before anything else.
 
 ## 7. Full-site preview
 Branch `launch-preview`: `site-astro` with `site.stage` = `launch`, preview only
