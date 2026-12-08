@@ -1,6 +1,45 @@
 // Shared test helpers for the course edge layer: a minimal HTMLRewriter stand-in (the
 // selectors the router uses), a fake API that records calls, and a runner.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { handle, COOKIE } from "./router.js";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** What dist/ holds: "launch" (full site), "prelaunch" (the holding page) or "none". */
+export function distKind(root = ROOT) {
+  const dist = join(root, "dist");
+  if (existsSync(join(dist, "features", "index.html")) || existsSync(join(dist, "sitemap.xml"))) return "launch";
+  const index = join(dist, "index.html");
+  const holding = join(root, "prelaunch", "index.html");
+  if (existsSync(index) && existsSync(holding) && readFileSync(index).equals(readFileSync(holding))) return "prelaunch";
+  return "none";
+}
+
+/**
+ * Where a built course lives in dist/, for the tests that read built pages.
+ * Skips (returns { skip }) only for a plain pre-launch build, with site.stage
+ * prelaunch. Fails (throws) for a launch site.stage without a launch build in dist/
+ * (missing or stale), or for a launch build where a course that should be built is
+ * missing. Returns { dir } when the course is built, or { absent: true } when it is
+ * correctly not built (a switched-off course in a launch build).
+ */
+export function builtCourse(slug, { expected, root = ROOT } = {}) {
+  const stage = readFileSync(join(root, "site.stage"), "utf8").trim();
+  const kind = distKind(root);
+  if (stage === "prelaunch" && kind === "prelaunch") {
+    return { skip: "plain pre-launch build: no course pages are built" };
+  }
+  if (kind !== "launch") {
+    throw new Error(`site.stage is ${stage} but dist/ holds ${kind === "none" ? "no build" : "a pre-launch build"}: run npm run build first`);
+  }
+  const dir = join(root, "dist", slug);
+  const built = existsSync(join(dir, "index.html"));
+  if (expected && !built) throw new Error(`launch build without dist/${slug}/ (course should be built)`);
+  if (!expected && built) throw new Error(`launch build contains dist/${slug}/ although the course is switched off`);
+  return built ? { dir } : { absent: true };
+}
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escAttr = (s) => esc(s).replace(/"/g, "&quot;");

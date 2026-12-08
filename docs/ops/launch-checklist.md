@@ -9,14 +9,17 @@ Release order (Matthijs, 2026-11-17):
    switch then, in a separate site release.
 
 ## A. Site launch with Android v1.0 (mid-December)
-- [ ] **BLOCKING before the Fri 11 Dec submission: launch Terms published.** Chat
-      drafts the §6 paid-plan edits as an edit table (week of 23 Nov); no Terms
-      edits on the site until that table arrives. Publication planned **Mon 7 Dec**,
-      together with the Cloudflare hosting paragraph (branch `legal-fonts-privacy`),
-      in one release with **one effective date** (the publish date) for both Terms
-      and Privacy. Through the protected-file process: verbatim check against the
-      approved table, `protected.sha256` updated with Chat's approval named in the
-      commit, `tools/check_live.py` on receiptwhere.com after deploy.
+- [x] **BLOCKING before the Fri 11 Dec submission: launch Terms published.**
+      Published **Tue 8 Dec 2026** with the website move: **Privacy effective
+      December 8, 2026; Terms effective December 15, 2026** (paid plans). Text:
+      Matthijs's approved launch file (5 Dec) with the approved course paragraphs
+      kept (branch `legal-fonts-privacy`, b3c2713); Chat's OK on the rendered diff
+      (2026-12-05). Through the protected-file process: verbatim check EMPTY,
+      `protected.sha256` updated, `tools/check_live.py` on receiptwhere.com exit 0;
+      live /terms/ and /privacy/ byte-identical to b3c2713 and verbatim against the
+      live pages: EMPTY (8 Dec, 1:17 PM PT).
+- [ ] User email about the updated Terms and Privacy, sent by Matthijs (Dec 8; no
+      site work). Tick when he confirms.
 - [ ] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
       without a decision).
@@ -52,7 +55,21 @@ Release order (Matthijs, 2026-11-17):
       named publicly anywhere (pages, meta, structured data; CI: tools/check_names.py).
 - [ ] No draft posts in the production build (CI: tools/check_drafts.py).
 - [ ] S4 SEO basics done (robots.txt, sitemap, 404).
-- [ ] S1b cutover done (docs/ops/s1b-cutover-checklist.md).
+- [ ] S1b cutover done (docs/ops/s1b-cutover-checklist.md). Website move done
+      Tue 8 Dec; the clean period and GitHub Pages off / repo private remain.
+- [ ] **Courses at the 15 Dec flip (Chat, 2026-12-08):** only the First-Year Business
+      Records Guide goes live (it follows `site.stage`). **Course 2 (Beyond the
+      Receipt) stays preview-only:** `courses.enabled` on `site-astro` / `main` keeps
+      it unlisted (it is listed only on `launch-preview`). It goes live in a separate
+      release once its course API part is deployed (planned by **Mon 21 Dec**), on
+      Chat's OK. Course sign-up answers 403 on previews until the course API is
+      deployed and configured: expected.
+- [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
+      https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
+      (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
+      Terms/Privacy dates, the 404 page, Delete account and Sign in. Sign-up forms:
+      look, don't submit (403 until the course API is deployed). Result: page → change,
+      or "all fine".
 
 ## B. Web app release (early January)
 - [ ] app.receiptwhere.com is live (DNS record exists, TLS OK).
