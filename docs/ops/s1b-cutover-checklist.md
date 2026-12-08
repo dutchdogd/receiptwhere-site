@@ -74,9 +74,12 @@ robots.txt; GitHub Pages answers 404), as planned.
       Done Tue 8 Dec: 38e1aa5 (4 files: Terms, Privacy, source, manifest); CI run
       48144573633 green; preview c69d7400 serves the build byte for byte, check_live
       --preview all yes; Terms e61eb463…, Privacy 93c60a98… = b3c2713.
-- [ ] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
+- [x] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
       `GITHUB_PAGES_SERVES_MAIN` = `false` in the same change. GitHub Pages keeps
       serving `pages-frozen`. Production deploy after the `production` approval.
+      Done Tue 8 Dec: PR #6 merged (41d2448); Matthijs approved production; run
+      48145836999 green; deployment 7f997256, check_live all yes on it and on the
+      production alias. receiptwhere.com unchanged (livehash 12/12 = pages-frozen).
 - [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
 - [ ] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
       `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
