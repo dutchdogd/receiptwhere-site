@@ -2,6 +2,13 @@
 
 Status: plan approved (docs/ops/s1b-dns-plan.md, option B; dates there). No DNS
 change without Matthijs relaying Chat's OK for that step.
+Website move done Tue 8 Dec 2026 (step 4 and the legal check accepted by Chat).
+
+**Required zone rules on receiptwhere.com, never remove (Chat, 2026-12-08):** the
+Transform Rule "remove NEL" (removes `NEL` and `Report-To`, all requests) and the
+Configuration Rule "no RUM" (Disable RUM, all requests). Without them Cloudflare
+sends NEL and injects its analytics beacon. Details: docs/ops/s1b-dns-plan.md §6.
+After any zone rule change: `tools/check_live.py https://receiptwhere.com` exits 0.
 
 ## Requirement
 Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare zone
@@ -101,7 +108,7 @@ robots.txt; GitHub Pages answers 404), as planned.
 - [x] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
       check against the live pages: EMPTY. (e61eb463…, 93c60a98…; 1052 and 1850 words.)
 - [ ] Matthijs emails the existing users (Dec 8; no site work), only after step 4
-      and the legal check pass.
+      and the legal check pass. (All-clear given Tue 8 Dec 1:17 PM PT.)
 
 ### Step-3 rollback (Chat, 2026-12-05)
 **Trigger:** any step-4 live check fails and cannot be fixed within 30 minutes.
