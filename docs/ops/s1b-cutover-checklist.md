@@ -80,7 +80,16 @@ robots.txt; GitHub Pages answers 404), as planned.
       Done Tue 8 Dec: PR #6 merged (41d2448); Matthijs approved production; run
       48145836999 green; deployment 7f997256, check_live all yes on it and on the
       production alias. receiptwhere.com unchanged (livehash 12/12 = pages-frozen).
-- [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
+- [x] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
+      Done Tue 8 Dec ~12:15 PM PT (Matthijs): GitHub's 4 A records and www CNAME
+      deleted, both custom domains Active, www → apex 301 rule.
+      **Next time (Chat, 2026-12-08):** Pages custom-domain setup can turn on Cloudflare
+      Web Analytics by itself. It injected the `static.cloudflareinsights.com` beacon into
+      every HTML page on the domain (not on pages.dev). After adding a custom domain,
+      check Workers & Pages → project → Metrics, account Web Analytics and the zone's
+      RUM setting, and grep the served HTML for `cloudflareinsights`. Cloudflare Pages also
+      sends NEL / Report-To whatever the zone's NEL toggle says: a Response Header
+      Transform Rule on the zone removes them (added 8 Dec).
 - [ ] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
       `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
 - [ ] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
