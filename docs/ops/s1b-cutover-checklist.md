@@ -90,10 +90,16 @@ robots.txt; GitHub Pages answers 404), as planned.
       RUM setting, and grep the served HTML for `cloudflareinsights`. Cloudflare Pages also
       sends NEL / Report-To whatever the zone's NEL toggle says: a Response Header
       Transform Rule on the zone removes them (added 8 Dec).
-- [ ] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
+- [x] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
       `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
-- [ ] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
-      check against the live pages: EMPTY.
+      Passed Tue 8 Dec 1:17 PM PT: check_live exit 0 on receiptwhere.com (37 yes, no
+      X-Robots-Tag) and on 7f997256; dns_diff 16/16 matched and DNS-only on bart and
+      gina; NEL gone: yes (Transform Rule). Fixed on the way: the Cloudflare Insights
+      beacon was injected into all HTML although no Web Analytics/RUM switch was on;
+      gone after a zone Configuration Rule "no RUM" (all requests → Disable RUM) and a
+      purge. CSP blocked the beacon meanwhile. Chat: neither item a rollback trigger.
+- [x] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
+      check against the live pages: EMPTY. (e61eb463…, 93c60a98…; 1052 and 1850 words.)
 - [ ] Matthijs emails the existing users (Dec 8; no site work), only after step 4
       and the legal check pass.
 
