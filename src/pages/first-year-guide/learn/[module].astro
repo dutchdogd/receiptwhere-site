@@ -1,0 +1,17 @@
+---
+// /first-year-guide/learn/module-N/: shared module page (src/components/course/ModulePage.astro).
+import type { GetStaticPaths } from "astro";
+import ModulePage from "../../../components/course/ModulePage.astro";
+import { getModules, moduleSlug, type ModuleEntry } from "../../../lib/course";
+
+export const getStaticPaths = (async () => {
+  const modules = await getModules("first-year-guide");
+  return modules.map((m, i) => ({
+    params: { module: moduleSlug(m.data.module) },
+    props: { m, prev: modules[i - 1] as ModuleEntry | undefined, next: modules[i + 1] as ModuleEntry | undefined, total: modules.length },
+  }));
+}) satisfies GetStaticPaths;
+
+const { m, prev, next, total } = Astro.props;
+---
+<ModulePage course="first-year-guide" m={m} prev={prev} next={next} total={total} />

@@ -1,0 +1,18 @@
+---
+// After sign-up: the same answer for every address (no enumeration).
+import Course from "../../layouts/Course.astro";
+import { getGuide, course as courseOf, type CourseSlug } from "../../lib/course";
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const base = courseOf(course).base;
+const guide = await getGuide(course);
+---
+<Course title="Check your inbox: ReceiptWhere" description="We've sent you an email with a link to the course."
+  path={`${base}/check-inbox/`} eyebrow={guide.data.title} heading="Check your inbox" course={course}>
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>We've sent an email to the address you entered. Open it to go to the course; a confirmation link works once, for 48 hours.</p>
+      <p>Nothing there after a few minutes? Check your spam folder, or <a href={`${base}/#signup`}>sign up again</a>.</p>
+    </div>
+  </section>
+</Course>

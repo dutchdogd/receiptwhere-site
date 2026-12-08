@@ -1,0 +1,100 @@
+---
+// One blog post: date, author, reading time, tags, previous/next.
+import type { GetStaticPaths } from "astro";
+import { Picture } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
+import { organization, SITE } from "../../lib/site";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts(); // newest first
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // "Previous" is the older post, "Next" the newer one.
+    props: { post, older: posts[i + 1] as Post | undefined, newer: posts[i - 1] as Post | undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, older, newer } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const minutes = readingMinutes(post.body);
+const url = `${SITE}/blog/${post.id}/`;
+// With a cover: the social card and the structured-data images are crops of it.
+// Without one (drafts only): the generated title card at /blog/<slug>/og.png.
+const crops = await coverCrops(post);
+const ogImage = crops?.og ?? `/blog/${post.id}/og.png`;
+const image = crops
+  ? crops.schema.map((c) => ({ "@type": "ImageObject", url: new URL(c.src, SITE).href, width: c.width, height: c.height }))
+  : { "@type": "ImageObject", url: `${url}og.png`, width: 1200, height: 630 };
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": `${url}#post`,
+  headline: d.title,
+  description: d.description,
+  url,
+  mainEntityOfPage: url,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  author: { "@type": "Person", name: d.author },
+  publisher: organization,
+  image,
+  keywords: d.tags.join(", ") || undefined,
+  wordCount: post.body?.split(/\s+/).filter(Boolean).length,
+  inLanguage: "en-US",
+  isPartOf: { "@type": "Blog", name: "ReceiptWhere blog", url: `${SITE}/blog/` },
+};
+---
+<Base title={`${d.title}: ReceiptWhere`} description={d.description} path={`/blog/${post.id}/`} current="blog"
+  ogImage={ogImage} ogImageAlt={d.cover ? d.coverAlt : undefined} ogType="article" published={d.date} modified={d.updated} tags={d.tags} noindex={d.draft}
+  jsonLd={jsonLd}>
+  <article class="post">
+    <header class="post-hero">
+      <div class="post-col">
+        <p class="eyebrow eyebrow-amber"><a href="/blog/">Blog</a></p>
+        {d.draft && <p class="draft-note">Draft: shown on previews only, never published.</p>}
+        <h1>{d.title}</h1>
+        <p class="post-lede">{d.description}</p>
+        <p class="post-meta post-meta-light">
+          <span>{d.author}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+          {d.updated && <><span aria-hidden="true">·</span><span>Updated <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time></span></>}
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
+      </div>
+    </header>
+    {d.cover && !d.coverInBody && (
+      <figure class="post-cover">
+        <div class="post-col">
+          <Picture src={d.cover} alt={d.coverAlt ?? ""} widths={[480, 720, 1080, 1440]}
+            sizes="(max-width: 760px) 100vw, 720px" formats={["webp"]} fallbackFormat="jpg"
+            loading="eager" fetchpriority="high" />
+        </div>
+      </figure>
+    )}
+    <div class="post-body">
+      <div class="post-col prose">
+        <Content />
+      </div>
+    </div>
+    <footer class="post-foot">
+      <div class="post-col">
+        {d.tags.length > 0 && (
+          <ul class="tags" aria-label="Tags">
+            {d.tags.map((t) => <li><a href={`/blog/tags/${tagSlug(t)}/`}>{t}</a></li>)}
+          </ul>
+        )}
+        {(older || newer) && (
+          <nav class="prevnext" aria-label="More posts">
+            {older ? <a class="prev" href={`/blog/${older.id}/`} rel="prev"><span>← Previous</span>{older.data.title}</a> : <span></span>}
+            {newer ? <a class="next" href={`/blog/${newer.id}/`} rel="next"><span>Next →</span>{newer.data.title}</a> : <span></span>}
+          </nav>
+        )}
+      </div>
+    </footer>
+  </article>
+</Base>

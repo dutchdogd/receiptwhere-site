@@ -1,0 +1,211 @@
+---
+// Home, from docs/design/project/Main.dc.html. The receipt is a synthetic example.
+import Base from "../layouts/Base.astro";
+import PlayComingSoon from "../components/PlayComingSoon.astro";
+import { organization, ORG_ID, SITE } from "../lib/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organization,
+    { "@type": "WebSite", "@id": `${SITE}/#website`, name: "ReceiptWhere", url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en-US" },
+  ],
+};
+
+const why = [
+  { title: "The shoebox", text: "Paper fades, emails get buried, and the receipt you need is never the one on top. ReceiptWhere keeps every one in a single place, readable and searchable." },
+  { title: "Tax time", text: "Self-employed, side business, or just keeping records: keep every receipt checked and in one place, instead of a bag of paper." },
+  { title: "Returns and warranties", text: "Find the receipt in seconds by store, amount or date, and show it at the counter." },
+];
+const steps = [
+  { label: "Step 1", title: "Capture", text: "Scan a paper receipt, import photos and PDFs of bills and invoices, share from any app, or forward email receipts and order confirmations to your own ReceiptWhere address." },
+  { label: "Step 2", title: "ReceiptWhere reads and checks", text: "Store, date, total, tax and payment method are read automatically, then checked against the receipt's own numbers. Anything uncertain lands in \"To check\"." },
+  { label: "Step 3", title: "Find and total", text: "Search any receipt and see totals by month, store, card or project. An accounting-ready export for your bookkeeper or tax preparer is coming in January." },
+];
+// "What you get": synthetic example rows, as an exported CSV would hold them.
+const sheetCols = [
+  { label: "date" }, { label: "merchant" }, { label: "total", num: true }, { label: "tax", num: true },
+  { label: "payment" }, { label: "business/personal" }, { label: "status" },
+];
+const sheetRows = [
+  ["2026-11-06", "Hardware Co.", "31.41", "2.96", "Visa ••4242", "business", "confirmed"],
+  ["2026-11-07", "Corner Market", "18.20", "0.00", "Debit ••1180", "personal", "checked"],
+];
+const checks = [
+  "Total checked against subtotal plus tax, and against the payment",
+  "Refunds recognised and shown as money back",
+  "The same receipt sent twice is spotted, so nothing counts double",
+  "A notification when a receipt needs a quick check",
+  "Your original image is always kept, next to what was read",
+];
+// "From receipt to journal entry": one product, two optional levels (Matthijs, 25 Nov).
+// Status labels as on Pricing; no dates.
+const levels = [
+  { label: "Available now", title: "ReceiptWhere", text: "Scan, upload or forward. Every receipt is read, checked and stored, with business and personal kept apart." },
+  { label: "Coming soon", title: "ReceiptWhere Match", text: "Upload your bank and card statements. Each charge is matched to its receipt automatically; anything missing on either side is flagged for you." },
+  { label: "Coming later", title: "ReceiptWhere Allocate", text: "Each matched line gets its account and split automatically, and becomes a journal entry for QuickBooks, Xero, NetSuite or Business Central, backed by its receipt and its statement line." },
+];
+const who = [
+  { title: "Self-employed and freelancers", text: "Business and personal kept apart, with totals for each." },
+  { title: "Contractors and trades", text: "Material receipts per job, so nothing gets lost between the store and the invoice." },
+  { title: "Households", text: "Warranties, returns and big purchases, always one search away." },
+  { title: "Bookkeepers and tax preparers", text: "Clients who send you checked records instead of a shoebox. Tools for you are coming." },
+];
+---
+<Base title="ReceiptWhere: every receipt, read and checked" description="Snap it, share it or forward it. ReceiptWhere reads the store, date, total, tax and how you paid, checks its own reading against the receipt, and tells you when something needs a look." path="/" current="home" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <p class="eyebrow eyebrow-amber">The shoebox that reads itself</p>
+        <h1>Every receipt. Read, checked, and ready when you need it.</h1>
+        <p class="intro">Snap it, share it or forward it. ReceiptWhere reads the store, date, total, tax and how you paid, checks its own reading against the receipt, and tells you when something needs a look.</p>
+        <p class="reads-line">Store receipts, online orders, utility bills, subscriptions and invoices — almost any expense with a document behind it.</p>
+        <div class="actions">
+          <PlayComingSoon />
+          <span class="soon">iPhone version coming soon</span>
+        </div>
+        <p class="note">Free for up to 50 receipts a month. No card needed.</p>
+      </div>
+      <div class="hero-art">
+        <div class="receipt" role="img" aria-label="A receipt as ReceiptWhere reads it, with the total checked against the card payment">
+          <div class="center store">HARDWARE CO. #214</div>
+          <div class="center when">11/06/2026 10:04 AM</div>
+          <div class="rule"></div>
+          <div class="row"><span>WOOD SCREWS</span><span>8.97</span></div>
+          <div class="row"><span>PAINT ROLLER</span><span>12.49</span></div>
+          <div class="row"><span>DROP CLOTH</span><span>6.99</span></div>
+          <div class="rule"></div>
+          <div class="row"><span>SUBTOTAL</span><span>28.45</span></div>
+          <div class="row"><span>TAX</span><span>2.96</span></div>
+          <div class="row hl total"><span>TOTAL</span><span>31.41</span></div>
+          <div class="row hl"><span>VISA ••4242</span><span>31.41</span></div>
+          <div class="checked">Checked: subtotal + tax and the card payment both match the total.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="why">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Why ReceiptWhere</p>
+        <h2 id="why">Receipts are proof. Most of them end up in a drawer.</h2>
+      </div>
+      <div class="cards">
+        {why.map((c) => (<div class="card"><h3>{c.title}</h3><p>{c.text}</p></div>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how">Three steps. You only do the first.</h2>
+      </div>
+      <ol class="cards steps">
+        {steps.map((s) => (
+          <li class="card card-white"><span class="mono-label">{s.label}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-navy output" aria-labelledby="output">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow eyebrow-amber">What you get</p>
+        <h2 id="output">From receipt to record</h2>
+        <p class="lead">Every receipt becomes one clean, checked row: the date, the store, the total, the tax on its own, how you paid, business or personal, and whether it was checked or confirmed by you. From January you can export the lot as a CSV for your bookkeeper, your tax preparer or your accounting software.</p>
+      </div>
+      <div class="sheet" role="region" aria-labelledby="sheet-caption" tabindex="0">
+        <table>
+          <caption id="sheet-caption">Example of your records</caption>
+          <thead>
+            <tr>
+              {sheetCols.map((c) => (<th scope="col" class={c.num ? "num" : undefined}>{c.label}</th>))}
+            </tr>
+          </thead>
+          <tbody>
+            {sheetRows.map((r) => (
+              <tr>{r.map((v, i) => (<td class={sheetCols[i].num ? "num" : undefined}>{v}</td>))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="sheet-next">Coming next: ready-made formats for QuickBooks and Xero.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="trust">
+    <div class="wrap split">
+      <div class="split-text">
+        <p class="eyebrow">What makes it different</p>
+        <h2 id="trust">It tells you when it isn't sure.</h2>
+        <p class="lead">Most apps read a receipt and hope for the best. ReceiptWhere checks every total against what the receipt itself proves: the subtotal, the tax and the payment. When the numbers don't agree, or a faded digit could be read two ways, it asks you instead of guessing. One tap fixes it, and your correction is kept.</p>
+      </div>
+      <ul class="checklist">
+        {checks.map((c) => (<li><span class="tick" aria-hidden="true">✓</span><span>{c}</span></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="behind">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Behind it</p>
+        <h2 id="behind">More than a scanner</h2>
+        <p class="lead">Most receipt apps copy a few fields from a photo. ReceiptWhere treats a receipt as the record of a transaction — who you paid, how much, how and when — and checks those facts against each other before it counts them. The technology behind it is Transaction Document Intelligence, built by DuoNex AI. ReceiptWhere is its first app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="who">
+    <div class="wrap">
+      <h2 id="who">Made for people who keep their own records</h2>
+      <div class="cols">
+        {who.map((c) => (<div class="col"><h3>{c.title}</h3><p>{c.text}</p></div>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="privacy">
+    <div class="wrap">
+      <h2 id="privacy">Your receipts stay yours</h2>
+      <div class="promises">
+        <p><strong>We don't sell your data</strong> and show no ads.</p>
+        <p><strong>Stored in North America,</strong> in private storage.</p>
+        <p><strong>Card and account numbers</strong> are cut to the last four digits in the text we store and search. Your original image stays unchanged, as your record.</p>
+        <p><strong>Delete anytime:</strong> one receipt or your whole account, right in the app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="levels">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="levels">Automatic, from receipt to journal entry</h2>
+        <p class="lead">ReceiptWhere starts with your receipts. Two optional levels take them all the way into your books automatically, checked at every step. You step in when something doesn't add up.</p>
+      </div>
+      <ol class="cards steps">
+        {levels.map((s) => (
+          <li class="card"><span class="mono-label">{s.label}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+      <p class="lead levels-note">ReceiptWhere doesn't replace your accounting software. It fills it, with entries you can trace back to the receipt.</p>
+    </div>
+  </section>
+
+  <section class="section section-navy cta" id="get" aria-labelledby="cta">
+    <div class="wrap">
+      <div class="cta-text">
+        <h2 id="cta">Empty the shoebox.</h2>
+        <p class="sub">Free for up to 50 receipts a month. Upgrade when you need more.</p>
+      </div>
+      <div class="actions">
+        <PlayComingSoon />
+        <a class="btn btn-ghost-light" href="/pricing/">See pricing</a>
+      </div>
+    </div>
+  </section>
+</Base>

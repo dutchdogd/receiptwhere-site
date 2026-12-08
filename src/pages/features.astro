@@ -1,0 +1,68 @@
+---
+// Features, from docs/design/project/Features.dc.html.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import FeatureGroup from "../components/FeatureGroup.astro";
+
+// "What it reads": document types, at the top of Capture. No bill due dates or
+// reminders here (v1.1).
+const reads = [
+  { title: "Store receipts", text: "Paper or email: groceries, hardware, fuel, restaurants." },
+  { title: "Online orders", text: "Amazon and other order confirmations, with the store you bought from." },
+  { title: "Bills", text: "Water, power, phone and other utility bills." },
+  { title: "Subscriptions and apps", text: "Monthly and yearly charges, from software to streaming." },
+  { title: "Invoices", text: "Supplier and contractor invoices for your projects." },
+];
+const capture = [
+  { title: "Scan paper", text: "The camera finds the edges and straightens the receipt for you." },
+  { title: "Import photos and PDFs", text: "Bring in the receipts already on your phone, several at once." },
+  { title: "Share from any app", text: "Send a receipt to ReceiptWhere from your gallery, files or email app." },
+  { title: "Your own forwarding address", text: "Forward email receipts, or set a filter, and they arrive by themselves." },
+];
+const read = [
+  { title: "The details that matter", text: "Store, date, total, tax, and how you paid: card, debit, EBT, gift card or cash." },
+  { title: "Checked against the receipt", text: "The total has to agree with the subtotal, the tax and the payment before it counts." },
+  { title: "Refunds and returns", text: "Recognised as money back, also when the store prints the minus sign at the end." },
+  { title: "No double counting", text: "The same receipt scanned twice, or the email and the paper copy, is spotted." },
+  { title: "\"To check\" and notifications", text: "When something is uncertain, you get a quiet notification and a one-tap check." },
+  { title: "\"Something's wrong\"", text: "Correct any detail on any receipt. Your correction is kept, even when it's read again." },
+];
+const organise = [
+  { title: "Search", text: "By store, amount, date or anything printed on the receipt." },
+  { title: "Projects", text: "Group receipts per job, client, trip or renovation, with a running total." },
+  { title: "Business or personal", text: "Mark each receipt with one tap, or set it before you scan. Totals split the two." },
+  { title: "Totals", text: "Per month, store, card or project, with refunds netted." },
+  { title: "Accounting-ready export — coming in January", text: "One CSV with tax, payment method, business or personal, and each receipt marked as checked or confirmed. On the paid plan." },
+];
+const next = [
+  { title: "Money in, too", text: "Income documents next to your expenses, per month." },
+  { title: "Spending by store type", text: "Groceries, hardware, utilities: see where the money goes." },
+  { title: "On your computer — coming in January", text: "Import, view and organise at app.receiptwhere.com." },
+  { title: "ReceiptWhere Match", text: "Upload your card and bank statements, and see payments without a receipt and receipts without a payment." },
+  { title: "ReceiptWhere Allocate — coming later", text: "Each matched line gets its account and split automatically, and becomes a journal entry for QuickBooks, Xero, NetSuite or Business Central." },
+];
+---
+<Base title="Features: ReceiptWhere" description="Capture receipts every way they reach you, have them read and checked like a bookkeeper would, and find and total them." path="/features/" current="features">
+  <PageHero eyebrow="Features" title="From paper to proof, with hardly a number to type." />
+  <FeatureGroup id="f-capture" label="Capture" title="Every way a receipt reaches you" items={capture}>
+    <div slot="top" class="reads">
+      <h3 id="f-reads">What it reads</h3>
+      <ul class="cards reads-cards" aria-labelledby="f-reads">
+        {reads.map((c) => (<li class="card"><h4>{c.title}</h4><p>{c.text}</p></li>))}
+      </ul>
+    </div>
+  </FeatureGroup>
+  <FeatureGroup id="f-read" label="Read and check" title="Read like a bookkeeper would" items={read} panel />
+  <FeatureGroup id="f-org" label="Organise and use" title="Find it, total it, keep it ready" items={organise} />
+  <section class="section section-tight section-panel" aria-labelledby="f-next">
+    <div class="wrap">
+      <div class="feature-head">
+        <span class="mono-label">Coming next</span>
+        <h2 id="f-next">Where ReceiptWhere is going</h2>
+      </div>
+      <div class="cards next-cards">
+        {next.map((c) => (<div class="card card-white"><h3>{c.title}</h3><p>{c.text}</p></div>))}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+// Shared frame for every course page: the site layout, a navy page header, and the
+// course's disclaimer (its index.md) in the footer. Pages other than a landing page are
+// noindex: they are personal, transactional or gated.
+import Base from "./Base.astro";
+import { getGuide, C1, type CourseSlug } from "../lib/course";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  noindex?: boolean;
+  jsonLd?: unknown;
+  course?: CourseSlug;
+}
+const { title, description, path, eyebrow, heading, lead, noindex = true, jsonLd, course = C1 } = Astro.props;
+const guide = await getGuide(course);
+---
+<Base title={title} description={description} path={path} noindex={noindex} jsonLd={jsonLd} footerNote={guide.data.disclaimer}>
+  <section class="page-hero course-hero">
+    <div class="wrap stack">
+      {eyebrow && <p class="eyebrow eyebrow-amber">{eyebrow}</p>}
+      <h1>{heading}</h1>
+      {lead && <p class="course-lead">{lead}</p>}
+      <slot name="hero" />
+    </div>
+  </section>
+  <slot />
+</Base>

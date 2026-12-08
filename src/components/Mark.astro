@@ -1,0 +1,16 @@
+---
+// The ReceiptWhere mark, from the single source src/brand/mark.svg (colours from the
+// tokens, via src/lib/brand.ts). No background, shadow, gradient or recolouring.
+// Decorative unless a label is given. Below 32 px it is the simplified mark (no
+// receipt lines), as the favicon; 32 px and up the detailed mark.
+import { markSvg } from "../lib/brand";
+
+interface Props { size?: number; label?: string }
+const { size = 40, label } = Astro.props;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const attrs = [
+  'class="mark"', `width="${size}"`, `height="${size}"`,
+  label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"',
+].join(" ");
+---
+<Fragment set:html={markSvg({ attrs, detail: size >= 32 })} />

@@ -1,0 +1,15 @@
+#,Date,Document,Amount,Notes
+R1,Oct 2,Invoice sent to Hill,"$6,500.00","50% deposit due on start, balance on completion"
+R2,Oct 20,Invoice sent to Morris HOA,"$1,800.00",October maintenance
+R3,Oct 30,Invoice sent to Ortiz,"$4,200.00","Retaining wall, fixed price"
+D1,Oct 1,Pacific Stone Supply receipt,"$1,240.00","Wall blocks, Ortiz"
+D2,Oct 3,NorthGas receipt,$74.10,Fuel
+D3,Oct 5,Evergreen Nursery receipt,"$1,385.60","Shrubs and trees, Hill"
+D4,Oct 9,Valley Rentals receipt,$310.00,"Mini excavator, 1 day, Ortiz"
+D5,Oct 11,BuildMart receipt,$186.45,Irrigation parts $96.45; drainage pipe $90.00
+D6,Oct 15,Reyes Hardscape invoice,"$1,200.00","Wall labor, Ortiz"
+D7,Oct 21,Evergreen Nursery receipt,$412.30,"Perennials, Hill"
+D8,Oct 27,Mulch Masters receipt,$540.00,"Mulch: $360 Morris, $180 Hill"
+D9,Oct 27,"Online order, garden lights",$298.00,Hill; paid with Sam's personal card
+D10,Oct 30,Pacific Stone Supply invoice,$640.00,"Cap stones, Ortiz; due Nov 15"
+D11,Oct 31,Valley Rentals receipt,$95.00,"Sod cutter, Hill"

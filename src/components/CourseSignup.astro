@@ -1,0 +1,25 @@
+---
+// The course sign-up form. A plain POST to the same origin (CSP form-action 'self' on the
+// course paths only); no script. The Function behind it (course-edge/) fills the hidden
+// campaign code from ?src= and shows the right message.
+import { getGuide, course as courseOf, C1, type CourseSlug } from "../lib/course";
+
+interface Props { id?: string; course?: CourseSlug }
+const { id = "signup", course = C1 } = Astro.props;
+const guide = await getGuide(course);
+const base = courseOf(course).base;
+---
+<form class="course-form" method="post" action={`${base}/signup`} id={id}>
+  <p class="course-msg course-msg-warn" data-msg="busy" hidden role="status">Too many attempts. Please try again in a few minutes.</p>
+  <p class="course-msg" data-msg="signin" hidden role="status">Enter your email address and we'll send you a new course link.</p>
+  <p class="course-msg course-msg-warn" data-msg="invalid" hidden role="status">Please enter a valid email address and tick "Send me the course".</p>
+  <p class="course-msg course-msg-warn" data-msg="unavailable" hidden role="status">Sign-up isn't available right now. Please try again later.</p>
+  <label class="field-label" for={`${id}-email`}>Email address</label>
+  <input class="field" id={`${id}-email`} name="email" type="email" required autocomplete="email" maxlength="254" />
+  <label class="check"><input type="checkbox" name="send_course" value="1" required /> <span>Send me the course</span></label>
+  <label class="check"><input type="checkbox" name="marketing" value="1" /> <span>Also send me ReceiptWhere news and tips</span></label>
+  <input type="hidden" name="src" value="" data-course-src />
+  <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <button class="btn btn-amber" type="submit">Start the free course</button>
+  <p class="course-form-note">{guide.data.certificate} <a href="/privacy/">Privacy Policy</a></p>
+</form>
