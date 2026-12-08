@@ -83,6 +83,12 @@ def fetch_as_browser(url: str) -> tuple[int, bytes]:
     return r.status, body
 
 
+def beacons_in(url: str) -> tuple[int, list[str]]:
+    """Status of url fetched as a browser, and the beacon markers found in its body."""
+    status, body = fetch_as_browser(url)
+    return status, [m.decode() for m in BEACON_MARKERS if m in body]
+
+
 def main() -> int:
     base = sys.argv[1].rstrip("/")
     preview = "--preview" in sys.argv[2:]
@@ -144,8 +150,7 @@ def main() -> int:
     print("-- injected scripts (browser-like requests)")
     for path in ["/", "/terms/", "/privacy/", "/delete-account/", "/signin/",
                  "/this-page-does-not-exist/"]:
-        status, body = fetch_as_browser(base + path)
-        found = [m.decode() for m in BEACON_MARKERS if m in body]
+        status, found = beacons_in(base + path)
         check(not found, f"{path} ({status}) no analytics beacon"
                          + (f": found {', '.join(found)}" if found else ""))
 
