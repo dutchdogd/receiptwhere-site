@@ -52,7 +52,21 @@ Release order (Matthijs, 2026-11-17):
       named publicly anywhere (pages, meta, structured data; CI: tools/check_names.py).
 - [ ] No draft posts in the production build (CI: tools/check_drafts.py).
 - [ ] S4 SEO basics done (robots.txt, sitemap, 404).
-- [ ] S1b cutover done (docs/ops/s1b-cutover-checklist.md).
+- [ ] S1b cutover done (docs/ops/s1b-cutover-checklist.md). Website move done
+      Tue 8 Dec; the clean period and GitHub Pages off / repo private remain.
+- [ ] **Courses at the 15 Dec flip (Chat, 2026-12-08):** only the First-Year Business
+      Records Guide goes live (it follows `site.stage`). **Course 2 (Beyond the
+      Receipt) stays preview-only:** `courses.enabled` on `site-astro` / `main` keeps
+      it unlisted (it is listed only on `launch-preview`). It goes live in a separate
+      release once its course API part is deployed (planned by **Mon 21 Dec**), on
+      Chat's OK. Course sign-up answers 403 on previews until the course API is
+      deployed and configured: expected.
+- [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
+      https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
+      (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
+      Terms/Privacy dates, the 404 page, Delete account and Sign in. Sign-up forms:
+      look, don't submit (403 until the course API is deployed). Result: page → change,
+      or "all fine".
 
 ## B. Web app release (early January)
 - [ ] app.receiptwhere.com is live (DNS record exists, TLS OK).
