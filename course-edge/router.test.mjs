@@ -3,11 +3,12 @@
 // stand-in for Cloudflare's HTMLRewriter (enough for the selectors the router uses).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle, learnerState, sanitizeSrc, formatDate, MODULES, COOKIE } from "./router.js";
 import { SECURITY_HEADERS } from "./headers.js";
+import { builtCourse } from "./test-helpers.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PROD = "https://receiptwhere.com";
@@ -162,9 +163,12 @@ test("MODULES matches src/content/course/", () => {
   assert.equal(MODULES, n);
 });
 
-test("built course pages carry every hook the router fills in (when dist/ has them)", (t) => {
-  const dist = join(ROOT, "dist/first-year-guide");
-  if (!existsSync(dist)) return t.skip("no launch build in dist/");
+// Skips only for a plain pre-launch build; fails if a launch site.stage has no launch
+// build in dist/, or the launch build lacks the course (so a missing dist can't pass).
+test("built course pages carry every hook the router fills in", (t) => {
+  const built = builtCourse("first-year-guide", { expected: true }); // Course 1 follows site.stage
+  if (built.skip) return t.skip(built.skip);
+  const dist = built.dir;
   const read = (p) => readFileSync(join(dist, p), "utf8");
   assert.match(read("index.html"), /data-course-src/);
   for (const m of ["busy", "signin", "invalid", "unavailable"]) assert.match(read("index.html"), new RegExp(`data-msg="${m}"`));

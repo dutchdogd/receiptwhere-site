@@ -9,14 +9,17 @@ Release order (Matthijs, 2026-11-17):
    switch then, in a separate site release.
 
 ## A. Site launch with Android v1.0 (mid-December)
-- [ ] **BLOCKING before the Fri 11 Dec submission: launch Terms published.** Chat
-      drafts the §6 paid-plan edits as an edit table (week of 23 Nov); no Terms
-      edits on the site until that table arrives. Publication planned **Mon 7 Dec**,
-      together with the Cloudflare hosting paragraph (branch `legal-fonts-privacy`),
-      in one release with **one effective date** (the publish date) for both Terms
-      and Privacy. Through the protected-file process: verbatim check against the
-      approved table, `protected.sha256` updated with Chat's approval named in the
-      commit, `tools/check_live.py` on receiptwhere.com after deploy.
+- [x] **BLOCKING before the Fri 11 Dec submission: launch Terms published.**
+      Published **Tue 8 Dec 2026** with the website move: **Privacy effective
+      December 8, 2026; Terms effective December 15, 2026** (paid plans). Text:
+      Matthijs's approved launch file (5 Dec) with the approved course paragraphs
+      kept (branch `legal-fonts-privacy`, b3c2713); Chat's OK on the rendered diff
+      (2026-12-05). Through the protected-file process: verbatim check EMPTY,
+      `protected.sha256` updated, `tools/check_live.py` on receiptwhere.com exit 0;
+      live /terms/ and /privacy/ byte-identical to b3c2713 and verbatim against the
+      live pages: EMPTY (8 Dec, 1:17 PM PT).
+- [ ] User email about the updated Terms and Privacy, sent by Matthijs (Dec 8; no
+      site work). Tick when he confirms.
 - [ ] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
       without a decision).
