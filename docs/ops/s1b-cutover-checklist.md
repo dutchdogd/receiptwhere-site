@@ -59,7 +59,10 @@ Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare 
       Sun 6 Dec 9:15 AM PT: same, all green; API valid TLS.
       Final round Mon 7 Dec 4:04 PM PT (the Sun ~9 PM round did not run; this one is
       ~67 h after the switch): same, all green; API valid TLS. No DS, no DNSKEY, AD=false.
-- [ ] Then: DNSSEC on in Cloudflare and the new DS at Spaceship.
+- [x] Then: DNSSEC on in Cloudflare and the new DS at Spaceship.
+      Verified Mon 7 Dec 9:41 PM PT: one DS at .com a/b/m (key tag 2371, alg 13, digest
+      type 2), matches Cloudflare's KSK (digest recomputed): yes; AD=true on 1.1.1.1 and
+      8.8.8.8; 21/21 matched and DNS-only via both.
 
 ## Switch 2, website (Tue 8 Dec, with the legal publication; Chat's OK on the legal diff 2026-12-05)
 Trial run 5 Dec: `legal-fonts-privacy` (b3c2713) merges into `site-astro` with no
