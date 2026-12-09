@@ -18,8 +18,8 @@ Release order (Matthijs, 2026-11-17):
       `protected.sha256` updated, `tools/check_live.py` on receiptwhere.com exit 0;
       live /terms/ and /privacy/ byte-identical to b3c2713 and verbatim against the
       live pages: EMPTY (8 Dec, 1:17 PM PT).
-- [ ] User email about the updated Terms and Privacy, sent by Matthijs (Dec 8; no
-      site work). Tick when he confirms.
+- [x] User email about the updated Terms and Privacy, sent by Matthijs (Dec 8; no
+      site work). Confirmed sent.
 - [ ] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
       without a decision).
