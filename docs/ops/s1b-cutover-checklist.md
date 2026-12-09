@@ -107,8 +107,8 @@ robots.txt; GitHub Pages answers 404), as planned.
       purge. CSP blocked the beacon meanwhile. Chat: neither item a rollback trigger.
 - [x] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
       check against the live pages: EMPTY. (e61eb463…, 93c60a98…; 1052 and 1850 words.)
-- [ ] Matthijs emails the existing users (Dec 8; no site work), only after step 4
-      and the legal check pass. (All-clear given Tue 8 Dec 1:17 PM PT.)
+- [x] Matthijs emails the existing users (Dec 8; no site work), only after step 4
+      and the legal check pass. (All-clear given Tue 8 Dec 1:17 PM PT; sent, confirmed.)
 
 ### Step-3 rollback (Chat, 2026-12-05)
 **Trigger:** any step-4 live check fails and cannot be fixed within 30 minutes.

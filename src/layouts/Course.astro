@@ -19,7 +19,8 @@ interface Props {
 const { title, description, path, eyebrow, heading, lead, noindex = true, jsonLd, course = C1 } = Astro.props;
 const guide = await getGuide(course);
 ---
-<Base title={title} description={description} path={path} noindex={noindex} jsonLd={jsonLd} footerNote={guide.data.disclaimer}>
+<Base title={title} description={description} path={path} noindex={noindex} jsonLd={jsonLd} footerNote={guide.data.disclaimer}
+  current={course === C1 ? "course" : undefined}>
   <section class="page-hero course-hero">
     <div class="wrap stack">
       {eyebrow && <p class="eyebrow eyebrow-amber">{eyebrow}</p>}
