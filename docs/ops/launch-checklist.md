@@ -67,9 +67,15 @@ Release order (Matthijs, 2026-11-17):
 - [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
-      Terms/Privacy dates, the 404 page, Delete account and Sign in. Sign-up forms:
-      look, don't submit (403 until the course API is deployed). Result: page → change,
-      or "all fine".
+      Terms/Privacy dates, the 404 page, Delete account and Sign in, and the new
+      "Free course" menu item + the home card on the phone (does the menu wrap
+      tidily on a narrow screen?). Sign-up forms: look, don't submit (403 until the
+      course API is deployed). Result: page → change, or "all fine".
+- [ ] **`course-findable` (0a4db2f, approved by Chat 2026-12-08 incl. "See the free
+      course"):** menu item and footer link "Free course" → /first-year-guide/, and a
+      home card. Merge into `site-astro` only after the launch review confirms the
+      mobile menu looks fine; if it wraps untidily, propose the smallest fix (e.g.
+      label "Course", or a compact mobile menu) on `launch-preview` first.
 
 ## B. Web app release (early January)
 - [ ] app.receiptwhere.com is live (DNS record exists, TLS OK).
