@@ -64,12 +64,26 @@ Release order (Matthijs, 2026-11-17):
       release once its course API part is deployed (planned by **Mon 21 Dec**), on
       Chat's OK. Course sign-up answers 403 on previews until the course API is
       deployed and configured: expected.
+- [x] **Course Functions configured on Cloudflare Pages** (Matthijs, 9 Dec; Production
+      and Preview): `COURSE_PROXY_SECRET` (Secret, exact name; the same 64-hex value as
+      Railway rw-api's `COURSE_PROXY_SECRET`; value never in chat or repo) and
+      `COURSE_API_BASE` = `https://api.receiptwhere.com` (Text). The router sends the
+      secret as `X-Course-Proxy-Key` to `/v1/course/{slug}/…` (contract v0.6). Effective
+      from the next deployment only.
+- [ ] **Course sign-up end to end on a fresh `launch-preview` build**, after the API's
+      course part is deployed (planned Sun 13): sign-up → email → verify link → course.
 - [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
-      Terms/Privacy dates, the 404 page, Delete account and Sign in. Sign-up forms:
-      look, don't submit (403 until the course API is deployed). Result: page → change,
-      or "all fine".
+      Terms/Privacy dates, the 404 page, Delete account and Sign in, and the new
+      "Free course" menu item + the home card on the phone (does the menu wrap
+      tidily on a narrow screen?). Sign-up forms: look, don't submit (403 until the
+      course API is deployed). Result: page → change, or "all fine".
+- [ ] **`course-findable` (0a4db2f, approved by Chat 2026-12-08 incl. "See the free
+      course"):** menu item and footer link "Free course" → /first-year-guide/, and a
+      home card. Merge into `site-astro` only after the launch review confirms the
+      mobile menu looks fine; if it wraps untidily, propose the smallest fix (e.g.
+      label "Course", or a compact mobile menu) on `launch-preview` first.
 
 ## B. Web app release (early January)
 - [ ] app.receiptwhere.com is live (DNS record exists, TLS OK).
