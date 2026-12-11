@@ -272,7 +272,23 @@ test("opening a verify link consumes nothing (scanner-safe)", async () => {
   assert.equal(res.status, 200);
   assert.ok(html.includes(`value="${TOKEN}"`));
   assert.equal(res.headers.get("Cache-Control"), "private, no-store");
-  assert.equal(res.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(res.headers.get("Referrer-Policy"), "same-origin");
+});
+
+// Regression (2026-12-11, first real sign-up): under Referrer-Policy no-referrer a
+// browser sends "Origin: null" on a same-origin form POST, so the CSRF check refused
+// every sign-up with 403. The policy on course pages must let the real Origin through
+// on same-origin POSTs while sending no referrer to other sites.
+test("course pages' referrer policy keeps Origin on our own form POSTs", () => {
+  const policy = SECURITY_HEADERS["Referrer-Policy"];
+  assert.notEqual(policy, "no-referrer");
+  assert.ok(["same-origin", "strict-origin", "strict-origin-when-cross-origin"].includes(policy), policy);
+});
+
+test("a POST with Origin: null (what no-referrer pages send) is refused", async () => {
+  const { res, calls } = await run("POST", `${PROD}/first-year-guide/signup`, { form: { email: "learner@example.com", send_course: "1" }, origin: "null" });
+  assert.equal(res.status, 403);
+  assert.equal(calls.length, 0);
 });
 
 test("verify POST sets the course cookie and opens the course", async () => {
