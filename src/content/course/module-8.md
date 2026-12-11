@@ -4,7 +4,7 @@ title: "Maintaining records"
 summary: "Build a routine small enough to keep for years: daily capture, a weekly check, a monthly match and a yearly close."
 article_title: "Fifteen minutes a week beats a lost weekend in March"
 video: "/course/module-8.mp4"
-video_seconds: 60
+video_seconds: 48
 ---
 
 ## Learning goal
