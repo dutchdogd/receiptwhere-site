@@ -4,7 +4,7 @@ title: "Understanding expenses"
 summary: "How a transaction document describes business spending: what was bought, what kind of cost it is, and how it was paid."
 article_title: "Every receipt tells a small accounting story"
 video: "/course/module-4.mp4"
-video_seconds: 90
+video_seconds: 51
 ---
 
 ## Learning goal

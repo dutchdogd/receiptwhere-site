@@ -4,7 +4,7 @@ title: "Paper and digital records"
 summary: "Capture every transaction document, paper or digital, into one organized place the day it arrives."
 article_title: "One door in, one place to find it"
 video: "/course/module-3.mp4"
-video_seconds: 60
+video_seconds: 71
 ---
 
 ## Learning goal

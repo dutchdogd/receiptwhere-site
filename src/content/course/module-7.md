@@ -4,7 +4,7 @@ title: "Preparing for taxes"
 summary: "How organized records make tax preparation faster, cheaper and more accurate, and what to hand your tax preparer."
 article_title: "Tax season is a records test"
 video: "/course/module-7.mp4"
-video_seconds: 75
+video_seconds: 54
 ---
 
 ## Learning goal
