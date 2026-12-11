@@ -70,6 +70,15 @@ Release order (Matthijs, 2026-11-17):
       `COURSE_API_BASE` = `https://api.receiptwhere.com` (Text). The router sends the
       secret as `X-Course-Proxy-Key` to `/v1/course/{slug}/…` (contract v0.6). Effective
       from the next deployment only.
+- [ ] **Course pages: Referrer-Policy `same-origin` instead of `no-referrer`** (Chat's
+      OK 2026-12-11; replaces the 29 Nov rule; cross-site still gets no referrer, so its
+      intent holds). Reason: under `no-referrer` browsers send `Origin: null` on the
+      course's own form POSTs, and the Function's same-origin check refused the first
+      real sign-up with 403 "Forbidden" (11 Dec, before any API call). Branch
+      `course-origin-fix` (2fb8561), with two regression tests (policy is never
+      `no-referrer`; an `Origin: null` POST is refused without an API call), both kept.
+      Merge into `site-astro` after Matthijs's retry passes steps 1–2 (sign-up, verify
+      email); **must be in the 15 Dec production build.**
 - [ ] **Course sign-up end to end on a fresh `launch-preview` build**, after the API's
       course part is deployed (planned Sun 13): sign-up → email → verify link → course.
 - [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
