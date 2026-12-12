@@ -1,0 +1,21 @@
+---
+// Shown by the Function, with an error status, whenever a call to the course API fails
+// or is refused unexpectedly (Chat, 2026-12-12): a request never ends on a page that
+// looks like success. Wording proposed, pending Chat's OK.
+import Course from "../../layouts/Course.astro";
+import { getGuide, course as courseOf, type CourseSlug } from "../../lib/course";
+interface Props { course: CourseSlug }
+const { course } = Astro.props;
+const base = courseOf(course).base;
+const guide = await getGuide(course);
+---
+<Course title="That didn't work: ReceiptWhere" description="We couldn't complete your request."
+  path={`${base}/error/`} eyebrow={guide.data.title} heading="That didn't work" course={course}>
+  <section class="section section-tight">
+    <div class="wrap course-narrow stack">
+      <p>We couldn't complete your request, so nothing was changed. Please try again in a few minutes.</p>
+      <p>If it keeps happening, email <a href="mailto:receipt@receiptwhere.com">receipt@receiptwhere.com</a>.</p>
+      <p><a href={`${base}/learn/`}>← Your course</a></p>
+    </div>
+  </section>
+</Course>

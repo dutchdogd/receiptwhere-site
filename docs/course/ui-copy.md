@@ -181,6 +181,18 @@ Plain-text answers from the edge layer (rarely seen):
 | Certificate can't be loaded (API down) | This certificate can't be shown right now. Please try again later. |
 | One-click unsubscribe from a mail app | Unsubscribed |
 | Cross-site form post | Forbidden |
+| Error page can't be loaded (fallback) | We couldn't complete your request, so nothing was changed. Please try again in a few minutes. |
+
+`/first-year-guide/error/` (and `/beyond-the-receipt/error/`), shown when an API call
+fails (Chat, 2026-12-12). **Proposed wording, pending Chat's OK:**
+
+| Where | Text |
+|---|---|
+| Heading | That didn't work |
+| Text | We couldn't complete your request, so nothing was changed. Please try again in a few minutes. |
+| Text | If it keeps happening, email receipt@receiptwhere.com. |
+| Link | ← Your course |
+| Browser tab | That didn't work: ReceiptWhere |
 
 ## 11. The three course emails (approved; built from api-contract.md, appendix A)
 
