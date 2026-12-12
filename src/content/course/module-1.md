@@ -4,7 +4,7 @@ title: "Starting right"
 summary: "Why financial records matter from the first day, not the first tax deadline."
 article_title: "Your business starts keeping score on day one"
 video: "/course/module-1.mp4"
-video_seconds: 60
+video_seconds: 67
 ---
 
 ## Learning goal

@@ -25,7 +25,7 @@ const isProject = (e?: ModuleEntry) => Boolean(e && e.data.module === c.projectI
       {video ? (
         <figure class="course-video">
           <video controls preload="metadata" playsinline src={d.video} aria-label={`Video: ${d.title} (${minutes} min)`}></video>
-          <figcaption>Video, about {minutes} min. Captions are in the video.</figcaption>
+          <figcaption>Video with voiceover, about {minutes} min. Captions are in the video.</figcaption>
         </figure>
       ) : (
         <div class="course-video course-video-soon" role="img" aria-label="Video coming soon">

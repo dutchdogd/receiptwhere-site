@@ -122,7 +122,7 @@ The same page for every address (no enumeration).
 |---|---|
 | Eyebrow | Module `{module}` of `{n}` |
 | Back link | ← Your course |
-| Under the video | Video, about `{minutes}` min. Captions are in the video. |
+| Under the video | Video with voiceover, about `{minutes}` min. Captions are in the video. (Chat, 2026-12-11: all eight videos have voiceover and burned-in captions in sync with it.) |
 | Video's accessible name | Video: `{module title}` (`{minutes}` min) |
 | Placeholder (no video yet) | Video coming soon (wording from the content brief) |
 | Under "How ReceiptWhere helps" | no course copy: the site's own app-store component (`src/components/PlayComingSoon.astro`, the same one Home and the CTA use), so it switches with the rest of the site when the app is live |
