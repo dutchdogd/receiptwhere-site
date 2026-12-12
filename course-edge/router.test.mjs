@@ -88,6 +88,7 @@ const PAGES = {
   "/first-year-guide/learn/delete/": `<form>delete?</form>`,
   "/first-year-guide/certificate/": `<p data-cert-name>Name</p><span data-cert-date>date</span><span data-cert-url>url</span>`,
   "/first-year-guide/check-inbox/": `<p>check</p>`,
+  "/first-year-guide/error/": `<h1 data-error-page>That didn't work</h1>`,
 };
 const ASSETS = {
   fetch: async (req) => {
@@ -418,6 +419,28 @@ test("public certificate page: proxy key, escaped name, not-found when gone", as
   assert.equal(template.res.status, 404);
 });
 
+// Regression (C1 follow-up, 2026-12-12): real ids are token_urlsafe (22 characters,
+// may hold "-" and "_"). Every such id must reach the API, and each view must ask the
+// API again (no caching), so an unpublished certificate shows the API's 404.
+test("certificate ids with - and _ reach the API; published then unpublished, both live and uncached", async () => {
+  const id = "Ab-cd_EF0123456789xyz_";
+  assert.equal(id.length, 22);
+  let published = true;
+  const routes = { [`GET certificate/${id}`]: () => (published ? [200, { name: "Ann Lee", course_title: "x", completed_on: "2026-12-20" }] : [404, {}]) };
+  const before = await run("GET", `${PROD}/first-year-guide/certificate/${id}/`, { routes });
+  assert.equal(before.calls.length, 1);
+  assert.equal(before.res.status, 200);
+  assert.equal(before.res.headers.get("Cache-Control"), "private, no-store");
+  published = false;
+  for (const path of [`${id}/`, id]) {
+    const after = await run("GET", `${PROD}/first-year-guide/certificate/${path}`, { routes });
+    assert.equal(after.calls.length, 1, path);
+    assert.equal(after.calls[0].key, `GET certificate/${id}`, path);
+    assert.equal(after.res.status, 404, path);
+    assert.equal(after.res.headers.get("Cache-Control"), "private, no-store", path);
+  }
+});
+
 // ── Link forms (contract v0.5) ───────────────────────────────────────────────────
 test("verify and unsubscribe links work with and without the trailing slash, token kept", async () => {
   for (const path of ["verify/", "verify", "unsubscribe/", "unsubscribe"]) {
@@ -473,6 +496,73 @@ test("delete removes the data and the cookie", async () => {
   assert.equal(calls[0].key, "POST delete");
   assert.equal(loc(res), `${PROD}/first-year-guide/deleted/`);
   assert.match(setCookie(res), /Max-Age=0/);
+});
+
+// ── A failed API call is never shown as success (Chat, 2026-12-12) ───────────────
+// Regression: the 11 Dec run could not tell from the pages whether unpublish,
+// unsubscribe and delete reached the API. Every failure now ends on the error page
+// with an error status; only a 200 from the API leads to the success page.
+const isErrorPage = ({ res, html }) => res.status >= 400 && loc(res) === null && html.includes("data-error-page");
+
+test("unsubscribe form: a refused or failed call shows the error page, not /unsubscribed/", async () => {
+  for (const [status, expect] of [[400, 400], [404, 400], [410, 400], [401, 502], [403, 502], [500, 503]]) {
+    const r = await run("POST", `${PROD}/first-year-guide/unsubscribe`, { form: { token: TOKEN }, routes: { "POST unsubscribe": [status, {}] } });
+    assert.equal(r.calls.length, 1, String(status));
+    assert.ok(isErrorPage(r), String(status));
+    assert.equal(r.res.status, expect, String(status));
+  }
+  const down = await run("POST", `${PROD}/first-year-guide/unsubscribe`, { env: { ASSETS }, form: { token: TOKEN } });
+  assert.ok(isErrorPage(down));
+});
+
+test("unpublish: 200 goes to the dashboard, any other failure shows the error page", async () => {
+  const ok = await run("POST", `${PROD}/first-year-guide/learn/certificate/unpublish`, { cookie: TOKEN, form: {}, routes: { "POST certificate/unpublish": [200, {}] } });
+  assert.equal(ok.calls[0].key, "POST certificate/unpublish");
+  assert.equal(loc(ok.res), `${PROD}/first-year-guide/learn/`);
+  for (const status of [403, 404, 409, 500]) {
+    const r = await run("POST", `${PROD}/first-year-guide/learn/certificate/unpublish`, { cookie: TOKEN, form: {}, routes: { "POST certificate/unpublish": [status, {}] } });
+    assert.ok(isErrorPage(r), String(status));
+  }
+});
+
+test("delete: any failure shows the error page and keeps the cookie", async () => {
+  for (const status of [403, 404, 500]) {
+    const r = await run("POST", `${PROD}/first-year-guide/learn/delete`, { cookie: TOKEN, form: {}, routes: { "POST delete": [status, {}] } });
+    assert.ok(isErrorPage(r), String(status));
+    assert.equal(setCookie(r.res), "");
+  }
+});
+
+test("verify: only 410 means link-expired; other failures show the error page", async () => {
+  for (const status of [400, 401, 500]) {
+    const r = await run("POST", `${PROD}/first-year-guide/verify`, { form: { token: TOKEN }, routes: { "POST verify": [status, {}] } });
+    assert.ok(isErrorPage(r), String(status));
+    assert.equal(setCookie(r.res), "");
+  }
+});
+
+test("access link: a failure other than 401/410 shows the error page", async () => {
+  const r = await run("GET", `${PROD}/first-year-guide/access?token=${TOKEN}`, { routes: { "POST session": [500, {}] } });
+  assert.ok(isErrorPage(r));
+});
+
+test("a refused proxy key is an error, never 'please sign in again'", async () => {
+  const refused = { error: { code: "course_proxy_key" } };
+  for (const [method, path, key, cookie] of [
+    ["POST", "learn/delete", "POST delete", TOKEN],
+    ["POST", "learn/certificate/unpublish", "POST certificate/unpublish", TOKEN],
+    ["GET", `access?token=${TOKEN}`, "POST session", undefined],
+  ]) {
+    const r = await run(method, `${PROD}/first-year-guide/${path}`, { cookie, form: method === "POST" ? {} : undefined, routes: { [key]: [401, refused] } });
+    assert.ok(isErrorPage(r), path);
+    assert.equal(setCookie(r.res), "", path);
+  }
+});
+
+test("the error page is not cached and carries the security headers", async () => {
+  const r = await run("POST", `${PROD}/first-year-guide/learn/delete`, { cookie: TOKEN, form: {}, routes: { "POST delete": [500, {}] } });
+  assert.equal(r.res.headers.get("Cache-Control"), "private, no-store");
+  assert.match(r.res.headers.get("Content-Security-Policy"), /script-src 'none'/);
 });
 
 // ── Every response ───────────────────────────────────────────────────────────────
