@@ -80,14 +80,13 @@ Release order (Matthijs, 2026-11-17):
       Merge into `site-astro` after Matthijs's retry passes steps 1–2 (sign-up, verify
       email); **must be in the 15 Dec production build.** Retry passed (sign-up and
       verify, Matthijs, 11 Dec); merged into `site-astro` as e362ff3.
-- [x] **Course sign-up end to end on a fresh `launch-preview` build**, after the API's
-      course part is deployed (planned Sun 13): sign-up → email → verify link → course.
-      Passed 11 Dec on preview 335484b5 (Matthijs; API c14a671, live 11 Dec): sign-up,
-      verify email, course-link email (opens in a private window), 8 modules with
-      progress, completion email (no "Next" line), certificate publish/view/unpublish,
-      one-click unsubscribe (access kept), delete (course link stops working). Email
-      links on the preview's own host (X-Course-Site-Base honoured). Row counts after
-      delete: API session, read-only.
+- [ ] **Course sign-up end to end on ONE fresh `launch-preview` build**, passed only
+      when the API session confirms every step in its request log (Chat, 2026-12-12).
+      11 Dec run: NOT passed. Steps 1–5 and certificate publish/view reached the API
+      (enrollments A on 335484b5 and B on the launch-preview alias); unpublish,
+      unsubscribe and delete never reached it. My "passed" report on 11 Dec was
+      premature (sent before enrollment B signed up) and is withdrawn. Rerun after the
+      Functions show an error page whenever an API call fails.
 - [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
