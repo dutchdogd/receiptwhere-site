@@ -66,7 +66,7 @@ Questions: receipt@receiptwhere.com, DuoNex AI LLC, 2508 SW 144th Pl, Burien, WA
 
 # ReceiptWhere Privacy Policy
 
-*Effective December 8, 2026. This policy explains how DuoNex AI LLC ("DuoNex", "we") handles your information in ReceiptWhere and in our free course. We do not sell your data and we do not use it for advertising.*
+*Effective December 21, 2026. This policy explains how DuoNex AI LLC ("DuoNex", "we") handles your information in ReceiptWhere and in our free course. We do not sell your data and we do not use it for advertising.*
 
 ## 1. What we collect
 
@@ -150,13 +150,13 @@ The First-Year Business Records Guide is a free course on receiptwhere.com. You 
 
 - **What we collect:** your email address and whether you have confirmed it; whether you asked for ReceiptWhere news and tips, and when; the campaign code in the link you signed up from, if there was one; the modules you have opened and marked complete, with dates; when you last used the course; and, if you request a certificate, the name you want on it and the completion date.
 - **How we use it:** to confirm your email address, send you your course link, let you open the course on any device, keep your progress and issue your certificate. We use campaign codes only to count sign-ups per code, for example from a partner.
-- **Course emails:** we email you to confirm your address, to send your course link and when you complete the course. Every course email has a link to stop course emails; your access to the course continues.
+- **Course emails:** we email you to confirm your address, to send your course link and to send you your certificate. Every course email has a link to stop course emails; your access to the course continues.
 - **News and tips:** we send ReceiptWhere news and tips only if you tick that box when you sign up. It is separate from the course and off unless you tick it. You can withdraw it at any time with the link in any such email or by contacting us.
 - **Signing in:** when you confirm your email address, we set a cookie on receiptwhere.com that keeps you signed in to the course. It is used only for the course, never for advertising or analytics, and scripts on the page cannot read it. It expires 12 months after you last use the course. We store course links and sign-ins only in hashed form.
 - **What we do not collect:** we do not record how much of a video you watch, which page sent you to us, or anything else about your visit beyond what is listed above. To prevent abuse, we use your IP address briefly to limit sign-up attempts; we do not store it with your course data.
-- **Your certificate:** your certificate has its own web address, so you can share it, for example on LinkedIn. It shows only the name you entered, the course title and the completion date. It is hidden from search engines, and you can unpublish it from your course page at any time. When your course data is deleted, that address stops working; any copy you saved or printed stays yours.
+- **Your certificate:** your certificate has its own web address, so you can share it, for example on LinkedIn. It shows only the name you entered, the course title and the completion date. It is hidden from search engines, and you can unpublish it from your course page at any time. When your course data is deleted, that address stops working; any copy you saved or printed stays yours. When you get your certificate, we also email it to you as a PDF.
 - **Kept apart from the app:** your course data is not combined with a ReceiptWhere account, even if you use the same email address.
-- **How long we keep it:** sign-ups that are never confirmed are deleted after 7 days. Course data, including your certificate, is deleted 24 months after you last use the course, or sooner if you ask. We keep no record of it afterwards. Copies in our backups expire within 35 days. Our email provider, Mailgun, keeps its own delivery logs, with your email address and the email's subject, for a limited time.
+- **How long we keep it:** sign-ups that are never confirmed are deleted after 7 days. Course data, including your certificate, is deleted 24 months after you last use the course, or sooner if you ask. We keep no record of it afterwards. Copies in our backups expire within 35 days. Our email provider, Mailgun, keeps copies of the emails it sends, including your certificate, and its delivery logs, for a limited time.
 - **Deleting your course data:** use "Delete my course data" on your course page, or email receipt@receiptwhere.com. We then remove your sign-up, progress and certificate.
 - The course is not intended for anyone under 18.
 
