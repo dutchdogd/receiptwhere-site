@@ -51,7 +51,7 @@ export async function handle(request, env, rt, course = COURSE1) {
 /** The course's error page (`<base>/error/`) with an error status. */
 async function errorPage(c, status) {
   const res = await c.env.ASSETS.fetch(new Request(new URL(`${c.B}/error/`, c.url).toString(), { method: "GET" }));
-  if (!res.ok) return text("We couldn't complete your request, so nothing was changed. Please try again in a few minutes.", status);
+  if (!res.ok) return text("We couldn't complete your request. Please try again in a few minutes.", status);
   return noStore(new Response(res.body, { status, headers: res.headers }));
 }
 

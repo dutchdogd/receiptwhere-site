@@ -111,7 +111,7 @@ only exception (case b above); it changes nothing but email status.
 
 **Failures (Chat, 2026-12-12):** a Function sends the learner to a success page
 only when the API answered `200` (or `202` for sign-up). In every other case it serves
-`/{slug}/error/` ("That didn't work … nothing was changed") with an error status and
+`/{slug}/error/` ("That didn't work") with an error status and
 `Cache-Control: private, no-store`, and never a redirect to a success page. Only these
 answers have their own page: `401` with a session error code → sign-in, `410` on
 verify → `/{slug}/link-expired/`, `401`/`410` on access → the landing page. A `401`
