@@ -10,7 +10,7 @@ const base = courseOf(course).base;
   path={`${base}/learn/delete/`} eyebrow="Your course" heading="Delete your course data?" course={course}>
   <section class="section section-tight">
     <div class="wrap course-narrow stack">
-      <p>This deletes your sign-up, your progress and your certificate. Your certificate's address will show "not found"; any copy you saved or printed stays yours. This can't be undone.</p>
+      <p>This deletes your sign-up, your progress and your certificate. Your certificate's address will show "not found"; any copy you downloaded, printed or received by email stays yours. This can't be undone.</p>
       <form method="post" action={`${base}/learn/delete`} class="course-actions">
         <button class="btn btn-navy" type="submit">Delete my course data</button>
         <a href={`${base}/learn/`}>Cancel</a>
