@@ -419,6 +419,28 @@ test("public certificate page: proxy key, escaped name, not-found when gone", as
   assert.equal(template.res.status, 404);
 });
 
+// Regression (C1 follow-up, 2026-12-12): real ids are token_urlsafe (22 characters,
+// may hold "-" and "_"). Every such id must reach the API, and each view must ask the
+// API again (no caching), so an unpublished certificate shows the API's 404.
+test("certificate ids with - and _ reach the API; published then unpublished, both live and uncached", async () => {
+  const id = "Ab-cd_EF0123456789xyz_";
+  assert.equal(id.length, 22);
+  let published = true;
+  const routes = { [`GET certificate/${id}`]: () => (published ? [200, { name: "Ann Lee", course_title: "x", completed_on: "2026-12-20" }] : [404, {}]) };
+  const before = await run("GET", `${PROD}/first-year-guide/certificate/${id}/`, { routes });
+  assert.equal(before.calls.length, 1);
+  assert.equal(before.res.status, 200);
+  assert.equal(before.res.headers.get("Cache-Control"), "private, no-store");
+  published = false;
+  for (const path of [`${id}/`, id]) {
+    const after = await run("GET", `${PROD}/first-year-guide/certificate/${path}`, { routes });
+    assert.equal(after.calls.length, 1, path);
+    assert.equal(after.calls[0].key, `GET certificate/${id}`, path);
+    assert.equal(after.res.status, 404, path);
+    assert.equal(after.res.headers.get("Cache-Control"), "private, no-store", path);
+  }
+});
+
 // ── Link forms (contract v0.5) ───────────────────────────────────────────────────
 test("verify and unsubscribe links work with and without the trailing slash, token kept", async () => {
   for (const path of ["verify/", "verify", "unsubscribe/", "unsubscribe"]) {
