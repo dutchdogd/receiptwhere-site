@@ -7,7 +7,7 @@ import Wordmark from "../components/Wordmark.astro";
 import { ldJson } from "../lib/site";
 import { color } from "../lib/brand";
 
-type Page = "home" | "features" | "pricing" | "about" | "blog" | "faq" | "course";
+type Page = "home" | "features" | "pricing" | "about" | "blog" | "faq" | "resources" | "course";
 interface Props {
   title: string;
   description: string;
@@ -112,6 +112,7 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
     <a href="/first-year-guide/">Free course</a>
     <a href="/blog/">Blog</a>
     <a href="/faq/">FAQ</a>
+    <a href="/resources/">Resources</a>
     <a href="/terms/">Terms</a>
     <a href="/privacy/">Privacy</a>
     <a href="/delete-account/">Delete account</a>

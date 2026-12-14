@@ -305,6 +305,18 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .faq-answer { padding: 0 0 20px; display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.6; color: var(--body); }
 .faq-answer ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 
+/* ── Resources page (/resources/): text links, one sentence each ──────── */
+.resources-page .wrap { max-width: 860px; }
+.resource-group + .resource-group { margin-top: 48px; }
+.resource-group h2 { font-size: clamp(26px, 3.2vw, 32px); margin-bottom: 8px; }
+.resource-intro { font-size: 16px; line-height: 1.6; color: var(--body); margin-bottom: 8px; }
+.resource-list { list-style: none; padding: 0; margin: 0; }
+.resource-list li { padding: 16px 0; border-bottom: 1px solid var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.resource-list li:first-child { border-top: 1px solid var(--muted); }
+.resource-list a { font-size: 18px; font-weight: 700; }
+.resource-list p { font-size: 16px; line-height: 1.6; color: var(--body); }
+.resources-page .resource-note { margin-top: 48px; }
+
 /* ── About ────────────────────────────────────────────────────────────── */
 .story { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
 .section .wrap.story > * + * { margin-top: 0; }

@@ -7,7 +7,7 @@ import { SITE } from "../lib/site";
 // The courses: only their landing pages are public; the rest is personal or gated
 // (noindex). Course 2 is listed only when it is live in this build.
 import { courseLive } from "../lib/course-switch.mjs";
-const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/faq/", "/first-year-guide/",
+const STATIC = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/faq/", "/resources/", "/first-year-guide/",
   ...(courseLive("beyond-the-receipt") ? ["/beyond-the-receipt/"] : []), "/terms/", "/privacy/", "/delete-account/"];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
