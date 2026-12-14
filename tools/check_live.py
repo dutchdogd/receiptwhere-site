@@ -233,7 +233,12 @@ def main() -> int:
                    | {"/first-year-guide/"})
     soon = []
     for path in paths:
-        text = re.sub(r"<[^>]+>", " ", fetch(base + path)[0].decode("utf-8"))
+        try:
+            page = fetch(base + path)[0]
+        except urllib.error.HTTPError as e:
+            check(False, f"{path} (in the sitemap) answers {e.code}")
+            continue
+        text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
         if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
             soon.append(path)
     check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
