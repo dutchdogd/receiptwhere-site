@@ -1,0 +1,27 @@
+# ReceiptWhere
+
+> ReceiptWhere is an Android app that keeps your receipts, invoices and bills in one place. It reads the merchant, date, total, tax and payment method from each document, checks its own reading against the receipt, and shows what needs a look. It is made by DuoNex AI LLC in Seattle, Washington.
+
+Availability: Android phones in the United States, coming soon to Google Play. An iPhone app is coming after Android, and your account will work on both. A desktop web app is planned.
+
+Plans (prices in US dollars; subscriptions are billed through Google Play):
+
+- Free: up to 50 documents a month. Documents received more than six months ago are archived: kept, not deleted, and visible again when you upgrade.
+- ReceiptWhere: $2.99 a month or $24.99 a year, with up to 300 documents a month and your full history.
+
+Prices shown in the app or store before you buy are the ones that apply. ReceiptWhere organizes records; it does not give tax advice.
+
+## Pages
+
+- [Features](https://receiptwhere.com/features/): how receipts get in (scan, share, email forwarding), how they are read and checked, and how to find and total them.
+- [Pricing](https://receiptwhere.com/pricing/): the plans and what each includes.
+- [FAQ](https://receiptwhere.com/faq/): answers about the app, scanning, how long to keep receipts, and privacy.
+- [Resources](https://receiptwhere.com/resources/): free, official help for small businesses: mentoring, IRS guides on taxes and records, and free tax help.
+- [The First-Year Business Records Guide](https://receiptwhere.com/first-year-guide/): a free email course in 8 short modules on keeping business records from day one.
+- [Blog](https://receiptwhere.com/blog/): articles on receipts, record keeping and taxes.
+
+## Optional
+
+- [Terms](https://receiptwhere.com/terms/)
+- [Privacy Policy](https://receiptwhere.com/privacy/)
+- Contact: receipt@receiptwhere.com
