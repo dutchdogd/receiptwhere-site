@@ -9,6 +9,17 @@ Release order (Matthijs, 2026-11-17):
    switch then, in a separate site release.
 
 ## A. Site launch with Android v1.0 (mid-December)
+- [x] **Flip done: Mon 14 Dec 2026** (moved from Tue 15: the app went live on Google
+      Play on 14 Dec, 04:26 PT). Chat's OK and Matthijs's approval. `main` **a3e45ef**
+      (`--no-ff` merge of `site-astro` a2bd324, `site.stage` = launch); production
+      deployment **2cce8ecb** (run 49361099582: checks, course-gates, production all
+      green; Functions: first-year-guide only). Cache purged by Matthijs.
+      `tools/check_live.py https://receiptwhere.com --stage=launch`: no failures
+      (protected bytes, no cookies, no NEL, no beacon, robots.txt and sitemap, the
+      Google Play link in #get, no "coming soon" for the Android app). Course sign-up
+      page /first-year-guide/ loads (200, form, indexable, canonical). Rollback, if
+      ever needed: Pages deployment 7f997256, purge, `check_live --stage=prelaunch`,
+      then revert on `main`.
 - [x] **BLOCKING before the Fri 11 Dec submission: launch Terms published.**
       Published **Tue 8 Dec 2026** with the website move: **Privacy effective
       December 8, 2026; Terms effective December 15, 2026** (paid plans). Text:
@@ -66,13 +77,17 @@ Release order (Matthijs, 2026-11-17):
 - [ ] S4 SEO basics done (robots.txt, sitemap, 404).
 - [ ] S1b cutover done (docs/ops/s1b-cutover-checklist.md). Website move done
       Tue 8 Dec; the clean period and GitHub Pages off / repo private remain.
-- [ ] **Courses at the 15 Dec flip (Chat, 2026-12-08):** only the First-Year Business
+- [x] **Courses at the 15 Dec flip (Chat, 2026-12-08):** only the First-Year Business
       Records Guide goes live (it follows `site.stage`). **Course 2 (Beyond the
       Receipt) stays preview-only:** `courses.enabled` on `site-astro` / `main` keeps
       it unlisted (it is listed only on `launch-preview`). It goes live in a separate
       release once its course API part is deployed (planned by **Mon 21 Dec**), on
       Chat's OK. Course sign-up answers 403 on previews until the course API is
-      deployed and configured: expected.
+      deployed and configured: expected. **At the flip (14 Dec): only the First-Year
+      guide went live; Course 2 off (no Function, not in the sitemap).**
+      **Open for Mon 21, before Course 2 goes live:** right after some deploys a course
+      landing page (`/first-year-guide/`, `/beyond-the-receipt/`) answered 404 for a
+      few seconds, then 200 (CI check_live, 14 Dec). Find the cause.
 - [x] **Course Functions configured on Cloudflare Pages** (Matthijs, 9 Dec; Production
       and Preview): `COURSE_PROXY_SECRET` (Secret, exact name; the same 64-hex value as
       Railway rw-api's `COURSE_PROXY_SECRET`; value never in chat or repo) and
@@ -116,6 +131,8 @@ Release order (Matthijs, 2026-11-17):
       - Not one single build: the certificate 404 was proven on 0ae4e69e, which has
         the same router as a7875bca.
       - Two older src=test enrollments remain; the launch purge removes them.
+        **Done: the API session purged all 3 src=test enrollments at 17:46 UTC,
+        14 Dec, before the flip (all 8 course tables at 0).**
 - [x] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
