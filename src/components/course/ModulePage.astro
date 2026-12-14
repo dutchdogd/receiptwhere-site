@@ -3,7 +3,7 @@
 // (src/lib/course.ts moduleParts). "Mark module complete" is a plain form POST; the
 // Function shows the completed state. No script runs in the page.
 import Course from "../../layouts/Course.astro";
-import PlayComingSoon from "../PlayComingSoon.astro";
+import GetOnPlay from "../GetOnPlay.astro";
 import { hasVideo, moduleParts, moduleSlug, moduleUrl, course as courseOf, type CourseSlug, type ModuleEntry } from "../../lib/course";
 
 interface Props { course: CourseSlug; m: ModuleEntry; prev?: ModuleEntry; next?: ModuleEntry; total: number }
@@ -72,7 +72,7 @@ const isProject = (e?: ModuleEntry) => Boolean(e && e.data.module === c.projectI
       <aside class="course-box course-helps" aria-labelledby="c-helps">
         <h2 id="c-helps" set:html={p.helps!.heading} />
         <div class="prose" set:html={p.helps!.html} />
-        <PlayComingSoon />
+        <GetOnPlay />
       </aside>
 
       {p.sources && (

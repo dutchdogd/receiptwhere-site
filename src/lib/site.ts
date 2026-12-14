@@ -2,6 +2,9 @@
 // (Chat, 2026-11-12); tools/check_names.py enforces it.
 export const SITE = "https://receiptwhere.com";
 export const ORG_ID = `${SITE}/#organization`;
+// The one source for the Google Play listing (live since 14 Dec 2026), exactly as given:
+// no tracking parameters. tools/check_live.py checks the Home #get link against it.
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=com.receiptwhere.app";
 
 export const organization = {
   "@type": "Organization",

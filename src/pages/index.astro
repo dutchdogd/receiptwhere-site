@@ -1,7 +1,7 @@
 ---
 // Home, from docs/design/project/Main.dc.html. The receipt is a synthetic example.
 import Base from "../layouts/Base.astro";
-import PlayComingSoon from "../components/PlayComingSoon.astro";
+import GetOnPlay from "../components/GetOnPlay.astro";
 import { organization, ORG_ID, SITE } from "../lib/site";
 import { getGuide, COURSE_BASE } from "../lib/course";
 
@@ -65,8 +65,8 @@ const who = [
         <p class="intro">Snap it, share it or forward it. ReceiptWhere reads the store, date, total, tax and how you paid, checks its own reading against the receipt, and tells you when something needs a look.</p>
         <p class="reads-line">Store receipts, online orders, utility bills, subscriptions and invoices — almost any expense with a document behind it.</p>
         <div class="actions">
-          <PlayComingSoon />
-          <span class="soon">iPhone version coming soon</span>
+          <GetOnPlay />
+          <span class="soon">iPhone app coming after Android</span>
         </div>
         <p class="note">Free for up to 50 receipts a month. No card needed.</p>
       </div>
@@ -213,7 +213,7 @@ const who = [
         <p class="sub">Free for up to 50 receipts a month. Upgrade when you need more.</p>
       </div>
       <div class="actions">
-        <PlayComingSoon />
+        <GetOnPlay />
         <a class="btn btn-ghost-light" href="/pricing/">See pricing</a>
       </div>
     </div>

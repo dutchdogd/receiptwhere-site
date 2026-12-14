@@ -23,9 +23,11 @@ Release order (Matthijs, 2026-11-17):
 - [ ] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
       without a decision).
-- [ ] **Verify before launch:** Pricing FAQ "Deleting your account also stops the
+- [x] **Verify before launch:** Pricing FAQ "Deleting your account also stops the
       renewal." Keep it only if billing cancels the Google Play subscription on
       account deletion; otherwise remove it (needs Chat's OK on the wording).
+      **Verified true (Chat, 14 Dec: B3, 0029, tested end to end, RevenueCat
+      `renewal_canceled`). Kept.**
 - [ ] Launch facts kept from S2 (#1, #5, #8): paid plan and prices, Google Play
       billing, 50 / 300 receipts a month: confirm each matches the launch Terms and
       the app. **#5, CSV export: paid plan, January (not at launch)** (decision
@@ -48,7 +50,12 @@ Release order (Matthijs, 2026-11-17):
       decision). No bill due dates or reminders anywhere on the site (v1.1).
 - [ ] Business / Personal (v1.0, Features → Organise and use): confirm the app ships
       it as described (one-tap mark, set before scanning, totals split).
-- [ ] Google Play: replace "Coming soon to Google Play" with the real Play link.
+- [x] Google Play: replace "Coming soon to Google Play" with the real Play link.
+      App live on Google Play 14 Dec 2026, 04:26 PT; the site flip moved to Mon 14 Dec
+      (Chat). "Get it on Google Play" → `PLAY_URL` (src/lib/site.ts, the one source),
+      a text button, no badge; iPhone line "iPhone app coming after Android".
+      `tools/check_live.py` checks the Home #get link and that no page says the
+      Android app is coming soon.
 - [ ] Web app stays "coming": Features "On your computer — coming in January"; no
       Sign in link in the nav.
 - [ ] About: founder photo per Matthijs (src/data/about.ts). The co-founder is not
