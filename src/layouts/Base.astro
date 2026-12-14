@@ -7,7 +7,7 @@ import Wordmark from "../components/Wordmark.astro";
 import { ldJson } from "../lib/site";
 import { color } from "../lib/brand";
 
-type Page = "home" | "features" | "pricing" | "about" | "blog" | "course";
+type Page = "home" | "features" | "pricing" | "about" | "blog" | "faq" | "course";
 interface Props {
   title: string;
   description: string;
@@ -44,6 +44,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
   { href: "/pricing/", label: "Pricing", page: "pricing" },
   { href: "/about/", label: "About", page: "about" },
   { href: "/blog/", label: "Blog", page: "blog" },
+  { href: "/faq/", label: "FAQ", page: "faq" },
   // The First-Year guide only. Course 2 stays unlisted until it goes live (Chat, 2026-12-08).
   { href: "/first-year-guide/", label: "Free course", page: "course" },
 ];
@@ -108,6 +109,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
     <span class="owner">© {year} DuoNex AI LLC · Seattle, Washington</span>
     <a href="/first-year-guide/">Free course</a>
     <a href="/blog/">Blog</a>
+    <a href="/faq/">FAQ</a>
     <a href="/terms/">Terms</a>
     <a href="/privacy/">Privacy</a>
     <a href="/delete-account/">Delete account</a>
