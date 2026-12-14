@@ -18,6 +18,27 @@ export const organization = {
   brand: { "@type": "Brand", name: "ReceiptWhere" },
 };
 
+/** The app (Chat, 2026-12-13): plans and prices as on /pricing/ and in the Terms.
+    No ratings or reviews. */
+export const mobileApplication = {
+  "@type": "MobileApplication",
+  "@id": `${SITE}/#app`,
+  name: "ReceiptWhere",
+  url: `${SITE}/`,
+  operatingSystem: "Android",
+  applicationCategory: "BusinessApplication",
+  publisher: { "@id": ORG_ID },
+  offers: [
+    { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+    { "@type": "Offer", name: "ReceiptWhere, monthly", price: "2.99", priceCurrency: "USD",
+      priceSpecification: { "@type": "UnitPriceSpecification", price: "2.99", priceCurrency: "USD", billingDuration: "P1M" } },
+    { "@type": "Offer", name: "ReceiptWhere, yearly", price: "24.99", priceCurrency: "USD",
+      priceSpecification: { "@type": "UnitPriceSpecification", price: "24.99", priceCurrency: "USD", billingDuration: "P1Y" } },
+  ],
+  installUrl: PLAY_URL,
+  sameAs: [PLAY_URL],
+};
+
 /** JSON for a <script type="application/ld+json"> data block, safe inside HTML. */
 export function ldJson(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");

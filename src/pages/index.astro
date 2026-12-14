@@ -2,7 +2,7 @@
 // Home, from docs/design/project/Main.dc.html. The receipt is a synthetic example.
 import Base from "../layouts/Base.astro";
 import GetOnPlay from "../components/GetOnPlay.astro";
-import { organization, ORG_ID, SITE } from "../lib/site";
+import { organization, mobileApplication, ORG_ID, SITE } from "../lib/site";
 import { getGuide, COURSE_BASE } from "../lib/course";
 
 // The free course block: title and tagline from the course's own index.md.
@@ -13,6 +13,7 @@ const jsonLd = {
   "@graph": [
     organization,
     { "@type": "WebSite", "@id": `${SITE}/#website`, name: "ReceiptWhere", url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en-US" },
+    mobileApplication,
   ],
 };
 
