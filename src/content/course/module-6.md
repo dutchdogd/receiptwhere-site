@@ -4,7 +4,7 @@ title: "Matching transactions"
 summary: "How receipts relate to bank and credit-card statements, and how matching finds what is missing."
 article_title: "Two records of the same moment"
 video: "/course/module-6.mp4"
-video_seconds: 75
+video_seconds: 47
 ---
 
 ## Learning goal

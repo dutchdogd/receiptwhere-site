@@ -122,7 +122,7 @@ The same page for every address (no enumeration).
 |---|---|
 | Eyebrow | Module `{module}` of `{n}` |
 | Back link | ← Your course |
-| Under the video | Video, about `{minutes}` min. Captions are in the video. |
+| Under the video | Video with voiceover, about `{minutes}` min. Captions are in the video. (Chat, 2026-12-11: all eight videos have voiceover and burned-in captions in sync with it.) |
 | Video's accessible name | Video: `{module title}` (`{minutes}` min) |
 | Placeholder (no video yet) | Video coming soon (wording from the content brief) |
 | Under "How ReceiptWhere helps" | no course copy: the site's own app-store component (`src/components/PlayComingSoon.astro`, the same one Home and the CTA use), so it switches with the rest of the site when the app is live |
@@ -181,6 +181,17 @@ Plain-text answers from the edge layer (rarely seen):
 | Certificate can't be loaded (API down) | This certificate can't be shown right now. Please try again later. |
 | One-click unsubscribe from a mail app | Unsubscribed |
 | Cross-site form post | Forbidden |
+| Error page can't be loaded (fallback) | We couldn't complete your request. Please try again in a few minutes. |
+
+`/first-year-guide/error/` (and `/beyond-the-receipt/error/`), shown when an API call
+fails (approved by Chat, 2026-12-12):
+
+| Where | Text |
+|---|---|
+| Heading | That didn't work |
+| Text | We couldn't complete your request. Please try again in a few minutes. If it keeps happening, email receipt@receiptwhere.com. |
+| Link | ← Your course |
+| Browser tab | That didn't work: ReceiptWhere |
 
 ## 11. The three course emails (approved; built from api-contract.md, appendix A)
 

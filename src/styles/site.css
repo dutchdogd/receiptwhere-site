@@ -109,13 +109,6 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .btn-navy { background: var(--navy); color: var(--white); padding: 14px 20px; font-size: 16px; }
 .btn-navy:hover, .btn-navy:focus-visible { background: var(--navy-hover); color: var(--white); }
 
-/* Google Play is not live: a label, deliberately not shaped like a button. */
-.play-soon {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 14px 20px; border-radius: 12px; border: 2px dashed var(--amber);
-  color: var(--white); font-size: 18px; font-weight: 700;
-}
-
 .eyebrow {
   font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
   color: var(--link);
@@ -144,6 +137,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .card-white { background: var(--white); }
 .card h3 { font-size: 22px; line-height: 1.25; }
 .card p { color: var(--body); }
+/* Home: the free course block under "Made for people who keep their own records". */
+.course-callout { max-width: 720px; align-items: flex-start; }
+.course-callout .btn { margin-top: 6px; }
 
 .cols { display: flex; flex-wrap: wrap; gap: 24px; }
 .col { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -481,7 +477,7 @@ button.btn:not(.btn-outline) { border: 0; }
 .course-today { background: var(--highlight); }
 .course-helps { background: var(--navy); color: var(--white); }
 .course-helps h2, .course-helps .prose { color: var(--white); }
-.course-helps .play-soon { margin-top: 18px; }
+.course-helps .play-get { margin-top: 18px; }
 .course-sources { font-size: 16px; }
 .course-complete { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 24px; border-top: 1px solid var(--muted); }
 

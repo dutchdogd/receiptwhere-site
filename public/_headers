@@ -21,14 +21,16 @@
   Referrer-Policy: no-referrer
 
 # The course (Chat, 2026-11-29): forms may POST to the same origin; still no script.
-# Email links carry tokens in the URL, so no referrer leaves these pages. The
-# Functions (course-edge/headers.js) send the same two values on their own responses;
-# course-edge/router.test.mjs checks they match this file.
+# Email links carry tokens in the URL, so no referrer leaves for another site:
+# same-origin, not no-referrer. Under no-referrer browsers send "Origin: null" on the
+# course's own form POSTs, which the Functions' same-origin check refuses (found in the
+# first real sign-up, 2026-12-11). The Functions (course-edge/headers.js) send the same
+# two values on their own responses; course-edge/router.test.mjs checks they match.
 /first-year-guide/*
   ! Content-Security-Policy
   ! Referrer-Policy
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'none'; object-src 'none'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
-  Referrer-Policy: no-referrer
+  Referrer-Policy: same-origin
 
 # The production *.pages.dev alias duplicates receiptwhere.com: keep it out of search.
 # (Preview deployments get X-Robots-Tag: noindex from Cloudflare by default.)

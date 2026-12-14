@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { learnerState } from "./router.js";
 import { COURSE1, COURSE2, COURSES, isOn, itemSlug, parseEnabled } from "./courses.js";
-import { makeRun } from "./test-helpers.mjs";
+import { builtCourse, makeRun } from "./test-helpers.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PROD = "https://receiptwhere.com";
@@ -170,10 +170,15 @@ test("Course 2 certificate page reads Course 2's certificate", async () => {
   assert.ok(html.includes("January 10, 2027"));
 });
 
-// ── Built pages (when a launch build with Course 2 on is in dist/) ───────────────
+// ── Built pages (a launch build in dist/) ─────────────────────────────────────────
+// Skips only for a plain pre-launch build. In a launch build Course 2 must be built
+// when courses.enabled lists it and absent when it doesn't; anything else fails.
 test("built Course 2 pages carry every hook the router fills in", (t) => {
-  const dist = join(ROOT, "dist/beyond-the-receipt");
-  if (!existsSync(dist)) return t.skip("Course 2 not in dist/ (switched off, or no launch build)");
+  const on = isOn(COURSE2, parseEnabled(readFileSync(join(ROOT, "courses.enabled"), "utf8")));
+  const built = builtCourse("beyond-the-receipt", { expected: on });
+  if (built.skip) return t.skip(built.skip);
+  if (built.absent) return; // switched off and correctly not built
+  const dist = built.dir;
   const read = (p) => readFileSync(join(dist, p), "utf8");
   assert.match(read("index.html"), /data-course-src/);
   assert.match(read("index.html"), /action="\/beyond-the-receipt\/signup"/);

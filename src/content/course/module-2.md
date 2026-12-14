@@ -4,7 +4,7 @@ title: "Every receipt matters"
 summary: "What to keep, why each document matters, and how long to keep it."
 article_title: "The $4 receipt is not the point"
 video: "/course/module-2.mp4"
-video_seconds: 75
+video_seconds: 70
 ---
 
 ## Learning goal

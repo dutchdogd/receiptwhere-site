@@ -10,11 +10,18 @@ exactly one CSP (no comma-joined duplicates); / and /terms/ forbid all scripts;
 /signin/ allows only its own script hash and sends Referrer-Policy: no-referrer.
 No page sets a cookie (no Set-Cookie header, e.g. from Bot Fight Mode).
 With --preview: X-Robots-Tag contains noindex.
-Reports (without failing) whether Cloudflare's NEL / Report-To headers are present.
+No served HTML page (the five pages and the 404 page, fetched with browser-like
+request headers) contains an injected Cloudflare Insights / Web Analytics beacon
+("cloudflareinsights" or "beacon.min.js").
+NEL / Report-To headers: must be absent on receiptwhere.com (the zone's "remove NEL"
+Transform Rule); on other hosts (*.pages.dev, where Pages adds them and the zone's
+rules don't apply) reported without failing.
 
 The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check a
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
-icons, the styled 404, trailing-slash redirects. prelaunch: / and /robots.txt are
+icons, the styled 404, trailing-slash redirects, Home's #get section links to
+PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap or the
+course landing page says the Android app is "coming soon". prelaunch: / and /robots.txt are
 prelaunch/ byte for byte, the full-site paths (S2 pages, blog, sitemap) answer 404,
 and a missing page answers 404 with the pre-launch 404 page.
 
@@ -23,11 +30,15 @@ Standard library only.
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import pathlib
+import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
+import zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from check_protected import manifest, signin_script_hash  # noqa: E402
@@ -37,11 +48,64 @@ SHOW = ["Content-Type", "Content-Security-Policy", "Strict-Transport-Security",
         "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy",
         "X-Frame-Options", "X-Robots-Tag"]
 UA = {"User-Agent": "site-deploy-check/1.0"}
+# What a browser sends for a page view: Cloudflare injects scripts (the Web Analytics
+# beacon) into HTML for such requests even with every Web Analytics switch off
+# (8 Dec 2026; fixed by the zone's "no RUM" Configuration Rule).
+BROWSER = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "gzip, deflate",
+}
+BEACON_MARKERS = (b"cloudflareinsights", b"beacon.min.js")
+# The production domain, whose zone removes NEL / Report-To with a Transform Rule.
+OWN_DOMAINS = {"receiptwhere.com", "www.receiptwhere.com"}
+
+
+SITE_TS = pathlib.Path(__file__).resolve().parent.parent / "src" / "lib" / "site.ts"
+# Wording that says the Android app is not out yet (Google Play live since 14 Dec 2026).
+# Match ("Coming soon") and Allocate ("Coming later") are other products and stay.
+ANDROID_SOON = re.compile(
+    r"coming soon to (google play|android)|android (app |version )?(is )?coming soon"
+    r"|not yet (available|on google play)", re.I)
+
+
+def play_url() -> str:
+    """PLAY_URL from src/lib/site.ts, the one source of the Google Play link."""
+    m = re.search(r'export const PLAY_URL = "([^"]+)";', SITE_TS.read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(f"PLAY_URL not found in {SITE_TS}")
+    return m.group(1)
 
 
 def fetch(url: str):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
         return r.read(), r.headers
+
+
+def fetch_as_browser(url: str) -> tuple[int, bytes]:
+    """Status and decoded body of url as a browser gets it (404 bodies included)."""
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=BROWSER), timeout=30)
+    except urllib.error.HTTPError as e:
+        r = e
+    body = r.read()
+    enc = (r.headers.get("Content-Encoding") or "").lower()
+    if enc == "gzip":
+        body = gzip.decompress(body)
+    elif enc == "deflate":
+        try:
+            body = zlib.decompress(body)
+        except zlib.error:
+            body = zlib.decompress(body, -zlib.MAX_WBITS)
+    return r.status, body
+
+
+def beacons_in(url: str) -> tuple[int, list[str]]:
+    """Status of url fetched as a browser, and the beacon markers found in its body."""
+    status, body = fetch_as_browser(url)
+    return status, [m.decode() for m in BEACON_MARKERS if m in body]
 
 
 def main() -> int:
@@ -92,9 +156,22 @@ def main() -> int:
         if preview:
             check("noindex" in (headers.get("X-Robots-Tag") or ""), f"{path} X-Robots-Tag noindex")
 
-    # Cloudflare's Network Error Logging headers. Reported, not failed: whether the
-    # zone can turn them off is recorded in docs/ops/s1b-dns-plan.md.
-    print(f"info NEL / Report-To headers present: {'yes on ' + ' '.join(nel_paths) if nel_paths else 'no'}")
+    # Cloudflare's Network Error Logging headers. Pages adds them on every host; the
+    # receiptwhere.com zone removes them (Transform Rule "remove NEL", required).
+    host = (urllib.parse.urlsplit(base).hostname or "").lower()
+    nel_seen = "yes on " + " ".join(nel_paths) if nel_paths else "no"
+    if host in OWN_DOMAINS:
+        check(not nel_paths, f"no NEL / Report-To headers (present: {nel_seen})")
+    else:
+        print(f"info NEL / Report-To headers present: {nel_seen} (not {host}'s zone; not failed)")
+
+    # Injected scripts: Cloudflare Web Analytics / RUM (zone rule "no RUM", required).
+    print("-- injected scripts (browser-like requests)")
+    for path in ["/", "/terms/", "/privacy/", "/delete-account/", "/signin/",
+                 "/this-page-does-not-exist/"]:
+        status, found = beacons_in(base + path)
+        check(not found, f"{path} ({status}) no analytics beacon"
+                         + (f": found {', '.join(found)}" if found else ""))
 
     if current == "prelaunch":
         print("-- pre-launch build")
@@ -139,6 +216,33 @@ def main() -> int:
     for path in ["/features", "/blog"]:
         with urllib.request.urlopen(urllib.request.Request(base + path, headers=UA), timeout=30) as r:
             check(r.geturl().endswith(path + "/"), f"{path} redirects to {path}/")
+
+    # Google Play (live since 14 Dec 2026): Home #get links to PLAY_URL; no page in the
+    # sitemap (nor the course landing page) says the Android app is coming soon.
+    print("-- Google Play")
+    want_href = f'href="{play_url()}"'
+    home = fetch(base + "/")[0].decode("utf-8")
+    m = re.search(r'<section[^>]*\bid="get"[^>]*>(.*?)</section>', home, re.S)
+    get = m.group(1) if m else ""
+    link = re.search(r"<a\b[^>]*" + re.escape(want_href) + r"[^>]*>", get)
+    check(bool(link), f"/ #get links to {play_url()}")
+    check(bool(link) and 'rel="noopener"' in link.group(0), "/ #get Play link has rel=\"noopener\"")
+    body, _ = fetch(base + "/sitemap.xml")
+    paths = sorted({urllib.parse.urlsplit(u).path
+                    for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
+                   | {"/first-year-guide/"})
+    soon = []
+    for path in paths:
+        try:
+            page = fetch(base + path)[0]
+        except urllib.error.HTTPError as e:
+            check(False, f"{path} (in the sitemap) answers {e.code}")
+            continue
+        text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
+        if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
+            soon.append(path)
+    check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
+                    + (f"; found on {' '.join(soon)})" if soon else ")"))
     return 1 if failed else 0
 
 

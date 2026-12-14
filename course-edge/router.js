@@ -40,8 +40,19 @@ export async function handle(request, env, rt, course = COURSE1) {
   } catch (e) {
     if (!(e instanceof Unavailable)) throw e;
     if (sub.startsWith("/certificate/")) return secure(text("This certificate can't be shown right now. Please try again later.", 503), true);
-    return secure(redirect(url, `${B}/?unavailable=1#signup`), true);
+    // Sign-up and the landing page show "unavailable" next to the form.
+    if (sub === "" || sub === "/signup") return secure(redirect(url, `${B}/?unavailable=1#signup`), true);
+    // Everything else: an error page with an error status, never a page that looks
+    // like success (Chat, 2026-12-12).
+    return secure(await errorPage(c, 503), true);
   }
+}
+
+/** The course's error page (`<base>/error/`) with an error status. */
+async function errorPage(c, status) {
+  const res = await c.env.ASSETS.fetch(new Request(new URL(`${c.B}/error/`, c.url).toString(), { method: "GET" }));
+  if (!res.ok) return text("We couldn't complete your request. Please try again in a few minutes.", status);
+  return noStore(new Response(res.body, { status, headers: res.headers }));
 }
 
 /** Item number for a /learn/<slug> path segment ("module-3", "final-project"), or 0. */
@@ -68,7 +79,8 @@ async function get(c, sub) {
     if (r.status === 200 && r.data?.access_token) {
       return setCookie(c, redirect(c.url, `${B}/learn/`), r.data.access_token, r.data.max_age);
     }
-    return redirect(c.url, `${B}/?signin=1#signup`);
+    if (r.status === 401 || r.status === 410) return redirect(c.url, `${B}/?signin=1#signup`);
+    throw new Unavailable(`session ${r.status}`);
   }
   if (sub === "/learn" || sub.startsWith("/learn/")) return learn(c, sub.slice("/learn".length));
   if (sub === "/certificate") return notFound(c);
@@ -205,7 +217,9 @@ async function post(c, sub) {
     if (r.status === 200 && r.data?.access_token) {
       return setCookie(c, redirect(c.url, `${B}/learn/`), r.data.access_token, r.data.max_age);
     }
-    return redirect(c.url, `${B}/link-expired/`);
+    // 410: expired, used or invalid (contract section 4). Anything else is a failure.
+    if (r.status === 410) return redirect(c.url, `${B}/link-expired/`);
+    throw new Unavailable(`verify ${r.status}`);
   }
   if (sub === "/unsubscribe") {
     const token = String(form.get("token") ?? c.url.searchParams.get("token") ?? "");
@@ -220,7 +234,9 @@ async function post(c, sub) {
       throw e;
     }
     if (oneClick) return r.status === 200 ? text("Unsubscribed", 200) : text("Bad request", 400);
-    return redirect(c.url, r.status === 200 ? `${B}/unsubscribed/` : `${B}/`);
+    if (r.status === 200) return redirect(c.url, `${B}/unsubscribed/`);
+    // A bad or unknown token, or any other refusal: the error page, never "unsubscribed".
+    return errorPage(c, r.status === 400 || r.status === 404 || r.status === 410 ? 400 : 502);
   }
   if (sub.startsWith("/learn/")) return learnPost(c, sub.slice("/learn".length), form);
   return text("Not found", 404);
@@ -273,6 +289,7 @@ async function learnPost(c, rest, form) {
   if (rest === "/certificate/unpublish") {
     const r = await c.api("POST", "certificate/unpublish", { bearer: token });
     if (r.status === 401) return signin();
+    if (r.status !== 200) throw new Unavailable(`unpublish ${r.status}`);
     return redirect(c.url, `${B}/learn/`);
   }
   if (rest === "/delete") {
@@ -309,11 +326,19 @@ function apiClient(request, env, rt, url, course) {
     if (res.status >= 500) throw new Unavailable(`course API ${res.status}`);
     let data = null;
     try { data = await res.json(); } catch { /* no body */ }
+    // A refused proxy key is a configuration fault, not a signed-out learner: never
+    // answer it with the sign-in page (the API's error code tells the two 401s apart).
+    if (res.status === 401 && errorCode(data) === "course_proxy_key") throw new Unavailable("course API refused the proxy key");
     return { status: res.status, data };
   };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────
+/** The API error's `code`, wherever the error shape puts it. */
+function errorCode(data) {
+  return data?.code ?? data?.error?.code ?? data?.detail?.code ?? null;
+}
+
 async function asset(c, path) {
   const res = await c.env.ASSETS.fetch(new Request(new URL(path, c.url).toString(), { method: "GET" }));
   if (!res.ok) throw new Error(`course asset ${path}: ${res.status}`);

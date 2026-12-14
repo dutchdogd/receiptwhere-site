@@ -182,6 +182,24 @@ Cloudflare. They do not come from `_headers`.
   turned Off. Headers gone on receiptwhere.com: to check with `tools/check_live.py`
   after the website switch (Tue 8 Dec). Web Analytics: receiptwhere.com not listed
   (zone pending); check again after the switch.
+- **After the website switch (2026-12-08):** with the zone's NEL toggle off, Pages
+  still sent `NEL` / `Report-To` on receiptwhere.com, and Cloudflare injected the Web
+  Analytics beacon (`static.cloudflareinsights.com/beacon.min.js`) into every HTML
+  page, although no Web Analytics / RUM switch was on anywhere. Both fixed with zone
+  rules (below). `tools/check_live.py` now fails on receiptwhere.com if NEL /
+  Report-To are present, and on any host if served HTML contains the beacon.
+
+### Required zone rules on receiptwhere.com: never remove
+Chat, 2026-12-08. These two rules keep the site within the Privacy Policy ("no ads or
+analytics") and must never be removed, disabled or narrowed:
+1. **Rules → Transform Rules → Modify Response Header: "remove NEL"**. All incoming
+   requests; remove `NEL` and `Report-To`.
+2. **Rules → Configuration Rules: "no RUM"**. All incoming requests; Disable Real
+   User Monitoring (RUM): on.
+
+Any change to the zone's rules is followed by `python tools/check_live.py
+https://receiptwhere.com` (must exit 0). If either rule is ever missing, restore it
+before anything else.
 
 ## 7. Full-site preview
 Branch `launch-preview`: `site-astro` with `site.stage` = `launch`, preview only

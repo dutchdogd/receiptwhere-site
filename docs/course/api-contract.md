@@ -89,7 +89,7 @@ the same values in one config per course.
 |---|---|
 | `POST /{slug}/signup` | Form fields: `email`, `send_course` (required), `marketing` (optional), `src`, `website` (honeypot). If the honeypot is filled, it forwards nothing and answers as if it succeeded. Otherwise it calls `POST /v1/course/{slug}/signup`, then sends **303 → `/{slug}/check-inbox/`** for every outcome except a rate limit, which goes to 303 → `/{slug}/?busy=1`. That response doesn't reveal whether the address exists either. On any host other than `receiptwhere.com`, the Function sends `src: "test"` whatever the form says (section 7). |
 | `GET /{slug}/verify/?token=` (also without the slash) | **Consumes nothing.** It returns a small page with a "Start the course" button that POSTs the token. This stops email link scanners from using up the single-use link. |
-| `POST /{slug}/verify` | Calls `POST /v1/course/{slug}/verify`. On success it sets the cookie (below) and sends 303 → `/{slug}/learn/`. If the link is invalid, expired or used, it sends 303 → `/{slug}/link-expired/` (a static page with the sign-up form, to get a new link). |
+| `POST /{slug}/verify` | Calls `POST /v1/course/{slug}/verify`. On success it sets the cookie (below) and sends 303 → `/{slug}/learn/`. If the link is invalid, expired or used (`410`), it sends 303 → `/{slug}/link-expired/` (a static page with the sign-up form, to get a new link). Any other failure: the error page (see "Failures" below). |
 | `GET /{slug}/access?token=` (also with the slash) | The personal course link from the email. It isn't single-use, so a GET is safe. It calls `POST /v1/course/{slug}/session` to validate, sets the cookie, and sends 303 → `/{slug}/learn/`. If the token is invalid, it sends 303 → the landing page. |
 | `/{slug}/learn/*` (middleware) | Calls `GET /v1/course/{slug}/me`. On 401 it sends 303 → `/{slug}/?signin=1`. Otherwise it serves the static page and rewrites it with the learner's state. On a module page it also sends `POST /v1/course/{slug}/progress {module, event:"viewed"}` (fire and forget). |
 | `POST /{slug}/learn/module-{n}/complete` | Calls `POST /v1/course/{slug}/progress {module:n, event:"completed"}`, then sends 303 → the next item (module 8 of Course 2 → `/{slug}/learn/final-project/`), or → `/{slug}/learn/` after Course 1's last module. |
@@ -108,6 +108,16 @@ the same values in one config per course.
 SameSite=Lax; Max-Age=<from API>`. SameSite=Lax together with a check that `Origin`
 is the site's own origin on every POST covers CSRF. The one-click unsubscribe is the
 only exception (case b above); it changes nothing but email status.
+
+**Failures (Chat, 2026-12-12):** a Function sends the learner to a success page
+only when the API answered `200` (or `202` for sign-up). In every other case it serves
+`/{slug}/error/` ("That didn't work") with an error status and
+`Cache-Control: private, no-store`, and never a redirect to a success page. Only these
+answers have their own page: `401` with a session error code → sign-in, `410` on
+verify → `/{slug}/link-expired/`, `401`/`410` on access → the landing page. A `401`
+with error code `course_proxy_key` is a configuration error, never "please sign in
+again". Sign-up failures stay on the landing page (`?unavailable=1`), and one-click
+unsubscribe keeps its plain `200`/`400`/`503` answers (case b).
 
 ## 4. API endpoints (`/v1/course/{slug}/*`, receiptwhere-api)
 

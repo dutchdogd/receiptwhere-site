@@ -2,6 +2,13 @@
 
 Status: plan approved (docs/ops/s1b-dns-plan.md, option B; dates there). No DNS
 change without Matthijs relaying Chat's OK for that step.
+Website move done Tue 8 Dec 2026 (step 4 and the legal check accepted by Chat).
+
+**Required zone rules on receiptwhere.com, never remove (Chat, 2026-12-08):** the
+Transform Rule "remove NEL" (removes `NEL` and `Report-To`, all requests) and the
+Configuration Rule "no RUM" (Disable RUM, all requests). Without them Cloudflare
+sends NEL and injects its analytics beacon. Details: docs/ops/s1b-dns-plan.md §6.
+After any zone rule change: `tools/check_live.py https://receiptwhere.com` exits 0.
 
 ## Requirement
 Cloudflare Pages serves an apex custom domain only from a full-setup Cloudflare zone
@@ -74,16 +81,34 @@ robots.txt; GitHub Pages answers 404), as planned.
       Done Tue 8 Dec: 38e1aa5 (4 files: Terms, Privacy, source, manifest); CI run
       48144573633 green; preview c69d7400 serves the build byte for byte, check_live
       --preview all yes; Terms e61eb463…, Privacy 93c60a98… = b3c2713.
-- [ ] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
+- [x] Merge `site-astro` into `main` (`site.stage` = `prelaunch`), with
       `GITHUB_PAGES_SERVES_MAIN` = `false` in the same change. GitHub Pages keeps
       serving `pages-frozen`. Production deploy after the `production` approval.
-- [ ] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
-- [ ] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
+      Done Tue 8 Dec: PR #6 merged (41d2448); Matthijs approved production; run
+      48145836999 green; deployment 7f997256, check_live all yes on it and on the
+      production alias. receiptwhere.com unchanged (livehash 12/12 = pages-frozen).
+- [x] Add `receiptwhere.com` (and `www` → apex redirect) as Pages custom domains.
+      Done Tue 8 Dec ~12:15 PM PT (Matthijs): GitHub's 4 A records and www CNAME
+      deleted, both custom domains Active, www → apex 301 rule.
+      **Next time (Chat, 2026-12-08):** Pages custom-domain setup can turn on Cloudflare
+      Web Analytics by itself. It injected the `static.cloudflareinsights.com` beacon into
+      every HTML page on the domain (not on pages.dev). After adding a custom domain,
+      check Workers & Pages → project → Metrics, account Web Analytics and the zone's
+      RUM setting, and grep the served HTML for `cloudflareinsights`. Cloudflare Pages also
+      sends NEL / Report-To whatever the zone's NEL toggle says: a Response Header
+      Transform Rule on the zone removes them (added 8 Dec).
+- [x] Purge the cache; `tools/check_live.py` on the deployment URL and on the domain;
       `tools/dns_diff.py --web-switched`; NEL headers gone yes/no.
-- [ ] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
-      check against the live pages: EMPTY.
-- [ ] Matthijs emails the existing users (Dec 8; no site work), only after step 4
-      and the legal check pass.
+      Passed Tue 8 Dec 1:17 PM PT: check_live exit 0 on receiptwhere.com (37 yes, no
+      X-Robots-Tag) and on 7f997256; dns_diff 16/16 matched and DNS-only on bart and
+      gina; NEL gone: yes (Transform Rule). Fixed on the way: the Cloudflare Insights
+      beacon was injected into all HTML although no Web Analytics/RUM switch was on;
+      gone after a zone Configuration Rule "no RUM" (all requests → Disable RUM) and a
+      purge. CSP blocked the beacon meanwhile. Chat: neither item a rollback trigger.
+- [x] Live /terms/ and /privacy/ byte-identical to b3c2713's pages, and the verbatim
+      check against the live pages: EMPTY. (e61eb463…, 93c60a98…; 1052 and 1850 words.)
+- [x] Matthijs emails the existing users (Dec 8; no site work), only after step 4
+      and the legal check pass. (All-clear given Tue 8 Dec 1:17 PM PT; sent, confirmed.)
 
 ### Step-3 rollback (Chat, 2026-12-05)
 **Trigger:** any step-4 live check fails and cannot be fixed within 30 minutes.
