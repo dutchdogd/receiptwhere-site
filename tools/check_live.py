@@ -16,6 +16,10 @@ request headers) contains an injected Cloudflare Insights / Web Analytics beacon
 NEL / Report-To headers: must be absent on receiptwhere.com (the zone's "remove NEL"
 Transform Rule); on other hosts (*.pages.dev, where Pages adds them and the zone's
 rules don't apply) reported without failing.
+robots.txt (both stages): no Cloudflare Managed Content block, "Allow: /", no
+Disallow rule; launch also the Sitemap line. Launch: a course token page
+(/first-year-guide/verify/?token=…) answers X-Robots-Tag noindex; the course landing
+page has none on receiptwhere.com.
 
 The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check a
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
@@ -189,12 +193,20 @@ def main() -> int:
         check(not found, f"{path} ({status}) no analytics beacon"
                          + (f": found {', '.join(found)}" if found else ""))
 
+    # robots.txt, both stages (Chat, 2026-12-13): ours, not Cloudflare's managed one;
+    # everything allowed, no Disallow for anyone (AI crawlers included).
+    robots, _ = fetch(base + "/robots.txt")
+    robots_text = robots.decode("utf-8", "replace")
+    check("Cloudflare Managed Content" not in robots_text, "/robots.txt has no Cloudflare Managed Content block")
+    check(any(l.strip() == "Allow: /" for l in robots_text.splitlines()), "/robots.txt keeps Allow: /")
+    check(not [l for l in robots_text.splitlines() if l.strip().lower().startswith("disallow:") and l.split(":", 1)[1].strip()],
+          "/robots.txt has no Disallow rule")
+
     if current == "prelaunch":
         print("-- pre-launch build")
         body, _ = fetch(base + "/")
         check(body == (PRELAUNCH / "index.html").read_bytes(), "/ is the holding page, byte for byte")
-        body, _ = fetch(base + "/robots.txt")
-        check(body == (PRELAUNCH / "robots.txt").read_bytes(),
+        check(robots == (PRELAUNCH / "robots.txt").read_bytes(),
               "/robots.txt is prelaunch/robots.txt (not a Cloudflare-managed one)")
         for path in ["/features/", "/pricing/", "/about/", "/blog/", "/blog/rss.xml",
                      "/sitemap.xml", "/site.webmanifest", "/og/default.png",
@@ -288,6 +300,19 @@ def main() -> int:
     check(served == [want], f"/faq/ serves exactly that one script (found {len(served)})")
     if preview:
         check("noindex" in (headers.get("X-Robots-Tag") or ""), "/faq/ X-Robots-Tag noindex")
+
+    # Course search rule (Chat, 2026-12-13): a token page is noindex; the landing page
+    # is indexable on receiptwhere.com. Opening a verify link consumes nothing, and this
+    # token matches no sign-up.
+    print("-- course pages and search")
+    _, headers = fetch(base + "/first-year-guide/verify/?token=live-check-not-a-real-token-0000")
+    check("noindex" in (headers.get("X-Robots-Tag") or ""),
+          f"/first-year-guide/verify/?token=… X-Robots-Tag: {headers.get('X-Robots-Tag')}")
+    _, headers = fetch(base + "/first-year-guide/")
+    if preview or ".pages.dev" in base:
+        check("noindex" in (headers.get("X-Robots-Tag") or ""), "/first-year-guide/ noindex on a pages.dev host")
+    else:
+        check(headers.get("X-Robots-Tag") is None, "/first-year-guide/ landing page has no X-Robots-Tag")
     return 1 if failed else 0
 
 
