@@ -62,7 +62,7 @@ For US federal income tax, the IRS generally says to keep records that support y
 
 Beyond taxes, keep receipts for warranties, returns, insurance claims and expense reports as long as those may matter. Your state, your insurer or your lender may ask for longer. When in doubt, ask your tax preparer.
 
-Source: IRS, "How long should I keep records?" ([irs.gov/recordkeeping](https://www.irs.gov/recordkeeping))
+Source: [IRS: How long should I keep records?](https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records)
 
 ### How long does ReceiptWhere keep my receipts?
 As long as your account is open. Paid plans show your full history. On the Free plan, documents received more than six months ago are archived, not deleted, and come back into view when you upgrade. If you switch from a paid plan back to Free, nothing is deleted.
