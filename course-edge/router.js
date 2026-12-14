@@ -9,7 +9,7 @@
 //
 // Runtime pieces come in through `rt` so the tests can run under Node:
 //   rt.fetch, rt.HTMLRewriter, rt.waitUntil
-import { SECURITY_HEADERS } from "./headers.js";
+import { SECURITY_HEADERS, robotsTag } from "./headers.js";
 import { COURSE1, itemSlug } from "./courses.js";
 
 // Course 1's values, kept as exports (tests and older callers).
@@ -28,12 +28,23 @@ export class Unavailable extends Error {}
 
 export async function handle(request, env, rt, course = COURSE1) {
   const url = new URL(request.url);
+  const B = course.base;
+  const sub = url.pathname.slice(B.length).replace(/\/+$/, "");
+  return robots(await respond(request, env, rt, course, url, B, sub), sub, url.hostname);
+}
+
+/** Only the landing page may be indexed (course-edge/headers.js, robotsTag). */
+function robots(res, sub, hostname) {
+  const tag = robotsTag(sub, hostname);
+  if (tag) res.headers.set("X-Robots-Tag", tag);
+  return res;
+}
+
+async function respond(request, env, rt, course, url, B, sub) {
   const method = request.method === "HEAD" ? "GET" : request.method;
   if (method !== "GET" && method !== "POST") {
     return secure(new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD, POST" } }));
   }
-  const B = course.base;
-  const sub = url.pathname.slice(B.length).replace(/\/+$/, "");
   const c = { request, env, rt, url, course, B, api: apiClient(request, env, rt, url, course) };
   try {
     return secure(method === "POST" ? await post(c, sub) : await get(c, sub));
