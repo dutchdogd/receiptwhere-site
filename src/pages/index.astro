@@ -3,6 +3,10 @@
 import Base from "../layouts/Base.astro";
 import PlayComingSoon from "../components/PlayComingSoon.astro";
 import { organization, ORG_ID, SITE } from "../lib/site";
+import { getGuide, COURSE_BASE } from "../lib/course";
+
+// The free course block: title and tagline from the course's own index.md.
+const course = (await getGuide()).data;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -165,6 +169,12 @@ const who = [
       <h2 id="who">Made for people who keep their own records</h2>
       <div class="cols">
         {who.map((c) => (<div class="col"><h3>{c.title}</h3><p>{c.text}</p></div>))}
+      </div>
+      <div class="card course-callout">
+        <p class="eyebrow">Free course</p>
+        <h3>{course.title}</h3>
+        <p>{course.tagline}</p>
+        <a class="btn btn-outline" href={`${COURSE_BASE}/`}>See the free course</a>
       </div>
     </div>
   </section>
