@@ -11,13 +11,13 @@ ReceiptWhere keeps your receipts, invoices and bills in one place. Scan a paper 
 Anyone who has to show a receipt later: sole proprietors, freelancers, landlords, small businesses, and households that want their returns, warranties and expenses in order. You mark each receipt as Business or Personal, so one account can hold both.
 
 ### Which devices does it work on?
-ReceiptWhere is available for Android phones in the United States. An iPhone app and a desktop web app are planned.
+ReceiptWhere is available for Android phones in the United States. An iPhone app is coming after Android, and your account will work on both. A desktop web app is planned.
 
 ### Where is ReceiptWhere available?
 In the United States. We plan to offer it in other countries later.
 
 ### How much does it cost?
-- **Free:** up to 50 documents a month. Receipts older than six months are archived: kept, not deleted, and visible again when you upgrade.
+- **Free:** up to 50 documents a month. Documents received more than six months ago are archived: kept, not deleted, and visible again when you upgrade.
 - **ReceiptWhere:** USD 2.99 a month or USD 24.99 a year, up to 300 documents a month and your full history.
 
 Prices shown in the app store before you buy are the ones that apply. You can cancel at any time in your store's subscription settings.
@@ -65,7 +65,7 @@ Beyond taxes, keep receipts for warranties, returns, insurance claims and expens
 Source: IRS, "How long should I keep records?" ([irs.gov/recordkeeping](https://www.irs.gov/recordkeeping))
 
 ### How long does ReceiptWhere keep my receipts?
-As long as your account is open. Paid plans show your full history. On the Free plan, receipts older than six months are archived, not deleted, and come back into view when you upgrade. If you switch from a paid plan back to Free, nothing is deleted.
+As long as your account is open. Paid plans show your full history. On the Free plan, documents received more than six months ago are archived, not deleted, and come back into view when you upgrade. If you switch from a paid plan back to Free, nothing is deleted.
 
 ### Can I throw away the paper receipt after scanning?
 The IRS accepts electronic copies of records when they are complete, accurate and readable. Keep the paper for anything where a store, insurer or warranty may ask for the original, and for large purchases. Check with your tax preparer for your situation.
@@ -84,7 +84,7 @@ Free accounts can store up to 2 GB of documents, paid plans 10 GB. That is many 
 - **Keep the proof behind big purchases**, such as appliances, equipment or home improvements.
 
 ### Can I export my receipts?
-Yes, on request: email [receipt@receiptwhere.com](mailto:receipt@receiptwhere.com) and we send you a copy of your data, on any plan. Downloads in the app (PDF, CSV and UTEM files) come in a later version.
+Yes, on request: email [receipt@receiptwhere.com](mailto:receipt@receiptwhere.com) and we send you a copy of your data, on any plan. Accounting-ready CSV export is coming to the paid plan in January.
 
 ### What's next for ReceiptWhere?
 ReceiptWhere is one product that grows with your needs:
@@ -94,17 +94,17 @@ ReceiptWhere is one product that grows with your needs:
 ReceiptWhere doesn't replace your accounting software. It fills it.
 
 ### Do you have a free course?
-Yes. Our free email course, [*Your first year in business*](/first-year-guide/), walks you through keeping your records in order.
+Yes. Our free email course, [*The First-Year Business Records Guide*](/first-year-guide/), walks you through keeping your records in order.
 
 ---
 
 ## Privacy and security
 
 ### Is my data safe?
-Your documents are stored in the United States and North America, only to provide the service to you. You keep ownership of everything you upload. Full card and account numbers are masked to the last four digits in the text we store and search; your original image stays unchanged as your record.
+Your documents are stored in North America, only to provide the service to you. You keep ownership of everything you upload. Full card and account numbers are masked to the last four digits in the text we store and search; your original image stays unchanged as your record.
 
 ### Do you sell my data or show ads?
-No. We don't sell your data, show ads, or send marketing email without your consent. Our website sets no cookies and uses no analytics.
+No. We don't sell your data, show ads, or send marketing email without your consent. Our website uses no ads or analytics, and sets no cookies except one that keeps you signed in to our free course.
 
 ### Does ReceiptWhere give tax advice?
 No. ReceiptWhere organizes your records and shows what it read. You are responsible for checking details before relying on them for taxes or bookkeeping, and for tax questions please ask a tax professional.
