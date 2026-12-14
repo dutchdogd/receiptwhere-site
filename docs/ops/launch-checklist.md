@@ -23,9 +23,11 @@ Release order (Matthijs, 2026-11-17):
 - [ ] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
       without a decision).
-- [ ] **Verify before launch:** Pricing FAQ "Deleting your account also stops the
+- [x] **Verify before launch:** Pricing FAQ "Deleting your account also stops the
       renewal." Keep it only if billing cancels the Google Play subscription on
       account deletion; otherwise remove it (needs Chat's OK on the wording).
+      **Verified true (Chat, 14 Dec: B3, 0029, tested end to end, RevenueCat
+      `renewal_canceled`). Kept.**
 - [ ] Launch facts kept from S2 (#1, #5, #8): paid plan and prices, Google Play
       billing, 50 / 300 receipts a month: confirm each matches the launch Terms and
       the app. **#5, CSV export: paid plan, January (not at launch)** (decision
@@ -48,7 +50,12 @@ Release order (Matthijs, 2026-11-17):
       decision). No bill due dates or reminders anywhere on the site (v1.1).
 - [ ] Business / Personal (v1.0, Features → Organise and use): confirm the app ships
       it as described (one-tap mark, set before scanning, totals split).
-- [ ] Google Play: replace "Coming soon to Google Play" with the real Play link.
+- [x] Google Play: replace "Coming soon to Google Play" with the real Play link.
+      App live on Google Play 14 Dec 2026, 04:26 PT; the site flip moved to Mon 14 Dec
+      (Chat). "Get it on Google Play" → `PLAY_URL` (src/lib/site.ts, the one source),
+      a text button, no badge; iPhone line "iPhone app coming after Android".
+      `tools/check_live.py` checks the Home #get link and that no page says the
+      Android app is coming soon.
 - [ ] Web app stays "coming": Features "On your computer — coming in January"; no
       Sign in link in the nav.
 - [ ] About: founder photo per Matthijs (src/data/about.ts). The co-founder is not
@@ -80,13 +87,33 @@ Release order (Matthijs, 2026-11-17):
       Merge into `site-astro` after Matthijs's retry passes steps 1–2 (sign-up, verify
       email); **must be in the 15 Dec production build.** Retry passed (sign-up and
       verify, Matthijs, 11 Dec); merged into `site-astro` as e362ff3.
-- [ ] **Course sign-up end to end on ONE fresh `launch-preview` build**, passed only
+- [x] **Course sign-up end to end on ONE fresh `launch-preview` build**, passed only
       when the API session confirms every step in its request log (Chat, 2026-12-12).
       11 Dec run: NOT passed. Steps 1–5 and certificate publish/view reached the API
       (enrollments A on 335484b5 and B on the launch-preview alias); unpublish,
       unsubscribe and delete never reached it. My "passed" report on 11 Dec was
       premature (sent before enrollment B signed up) and is withdrawn. Rerun after the
       Functions show an error page whenever an API call fails.
+      **12 Dec: passed, every step confirmed in the API log; Chat: "C1 passed
+      (API-confirmed on 0ae4e69e)"** (UTC, 12 Dec):
+      - a7875bca (launch-preview a4e8eed, error-page fix), run C: sign-up, verify,
+        me, 8 × progress, publish, public read, unpublish, page-form unsubscribe,
+        delete, 04:47–04:52.
+      - a7875bca, run D: emailed course link in a private window (POST session
+        200, 05:30:48 and 05:31:40); RFC 8058 one-click unsubscribe 200 at 05:24:50
+        (Gmail offered no button, so the POST went to the List-Unsubscribe URL);
+        delete 05:32:22. Its "not found" after the unpublish never reached the API:
+        the address was not the certificate's (no history in the private window).
+      - 0ae4e69e (launch-preview 1460c21: same router, plus the approved error-page
+        wording and a certificate-id test), run E, driven by the API session through
+        the site: verify, 8 modules, publish, public read 200, unpublish, public read
+        **404 from the API**, delete, 05:54:42–05:54:53.
+      - Zero rows remain for C, D and E. The certificate id pattern accepts `-` and
+        `_` (probes 05:35:11 reached the API), and certificate pages are
+        `private, no-store`, never cached.
+      - Not one single build: the certificate 404 was proven on 0ae4e69e, which has
+        the same router as a7875bca.
+      - Two older src=test enrollments remain; the launch purge removes them.
 - [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,

@@ -19,7 +19,9 @@ rules don't apply) reported without failing.
 
 The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check a
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
-icons, the styled 404, trailing-slash redirects. prelaunch: / and /robots.txt are
+icons, the styled 404, trailing-slash redirects, Home's #get section links to
+PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap or the
+course landing page says the Android app is "coming soon". prelaunch: / and /robots.txt are
 prelaunch/ byte for byte, the full-site paths (S2 pages, blog, sitemap) answer 404,
 and a missing page answers 404 with the pre-launch 404 page.
 
@@ -31,6 +33,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import pathlib
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -58,6 +61,22 @@ BROWSER = {
 BEACON_MARKERS = (b"cloudflareinsights", b"beacon.min.js")
 # The production domain, whose zone removes NEL / Report-To with a Transform Rule.
 OWN_DOMAINS = {"receiptwhere.com", "www.receiptwhere.com"}
+
+
+SITE_TS = pathlib.Path(__file__).resolve().parent.parent / "src" / "lib" / "site.ts"
+# Wording that says the Android app is not out yet (Google Play live since 14 Dec 2026).
+# Match ("Coming soon") and Allocate ("Coming later") are other products and stay.
+ANDROID_SOON = re.compile(
+    r"coming soon to (google play|android)|android (app |version )?(is )?coming soon"
+    r"|not yet (available|on google play)", re.I)
+
+
+def play_url() -> str:
+    """PLAY_URL from src/lib/site.ts, the one source of the Google Play link."""
+    m = re.search(r'export const PLAY_URL = "([^"]+)";', SITE_TS.read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(f"PLAY_URL not found in {SITE_TS}")
+    return m.group(1)
 
 
 def fetch(url: str):
@@ -197,6 +216,28 @@ def main() -> int:
     for path in ["/features", "/blog"]:
         with urllib.request.urlopen(urllib.request.Request(base + path, headers=UA), timeout=30) as r:
             check(r.geturl().endswith(path + "/"), f"{path} redirects to {path}/")
+
+    # Google Play (live since 14 Dec 2026): Home #get links to PLAY_URL; no page in the
+    # sitemap (nor the course landing page) says the Android app is coming soon.
+    print("-- Google Play")
+    want_href = f'href="{play_url()}"'
+    home = fetch(base + "/")[0].decode("utf-8")
+    m = re.search(r'<section[^>]*\bid="get"[^>]*>(.*?)</section>', home, re.S)
+    get = m.group(1) if m else ""
+    link = re.search(r"<a\b[^>]*" + re.escape(want_href) + r"[^>]*>", get)
+    check(bool(link), f"/ #get links to {play_url()}")
+    check(bool(link) and 'rel="noopener"' in link.group(0), "/ #get Play link has rel=\"noopener\"")
+    body, _ = fetch(base + "/sitemap.xml")
+    paths = sorted({urllib.parse.urlsplit(u).path
+                    for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
+                   | {"/first-year-guide/"})
+    soon = []
+    for path in paths:
+        text = re.sub(r"<[^>]+>", " ", fetch(base + path)[0].decode("utf-8"))
+        if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
+            soon.append(path)
+    check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
+                    + (f"; found on {' '.join(soon)})" if soon else ")"))
     return 1 if failed else 0
 
 

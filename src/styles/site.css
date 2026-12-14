@@ -109,13 +109,6 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .btn-navy { background: var(--navy); color: var(--white); padding: 14px 20px; font-size: 16px; }
 .btn-navy:hover, .btn-navy:focus-visible { background: var(--navy-hover); color: var(--white); }
 
-/* Google Play is not live: a label, deliberately not shaped like a button. */
-.play-soon {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 14px 20px; border-radius: 12px; border: 2px dashed var(--amber);
-  color: var(--white); font-size: 18px; font-weight: 700;
-}
-
 .eyebrow {
   font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
   color: var(--link);
@@ -484,7 +477,7 @@ button.btn:not(.btn-outline) { border: 0; }
 .course-today { background: var(--highlight); }
 .course-helps { background: var(--navy); color: var(--white); }
 .course-helps h2, .course-helps .prose { color: var(--white); }
-.course-helps .play-soon { margin-top: 18px; }
+.course-helps .play-get { margin-top: 18px; }
 .course-sources { font-size: 16px; }
 .course-complete { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 24px; border-top: 1px solid var(--muted); }
 
