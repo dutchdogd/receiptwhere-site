@@ -20,15 +20,17 @@ Release order (Matthijs, 2026-11-17):
       live pages: EMPTY (8 Dec, 1:17 PM PT).
 - [x] User email about the updated Terms and Privacy, sent by Matthijs (Dec 8; no
       site work). Confirmed sent.
-- [ ] Rerun the copy conflict check of every page against the **launch** version of
+- [x] Rerun the copy conflict check of every page against the **launch** version of
       the Terms and Privacy; report each line that conflicts (do not change copy
-      without a decision).
+      without a decision). **Done with Matthijs's 11-item review, "all fine" (14 Dec).**
 - [x] **Verify before launch:** Pricing FAQ "Deleting your account also stops the
       renewal." Keep it only if billing cancels the Google Play subscription on
       account deletion; otherwise remove it (needs Chat's OK on the wording).
       **Verified true (Chat, 14 Dec: B3, 0029, tested end to end, RevenueCat
-      `renewal_canceled`). Kept.**
-- [ ] Launch facts kept from S2 (#1, #5, #8): paid plan and prices, Google Play
+      `renewal_canceled`). Kept.** Sentence per Chat (14 Dec): "Deleting your account
+      also stops the renewal, but it doesn't refund the current period, and your
+      access ends when you delete it."
+- [x] Launch facts kept from S2 (#1, #5, #8): paid plan and prices, Google Play
       billing, 50 / 300 receipts a month: confirm each matches the launch Terms and
       the app. **#5, CSV export: paid plan, January (not at launch)** (decision
       2026-11-25): the site says "coming in January" everywhere and the paid card
@@ -114,18 +116,20 @@ Release order (Matthijs, 2026-11-17):
       - Not one single build: the certificate 404 was proven on 0ae4e69e, which has
         the same router as a7875bca.
       - Two older src=test enrollments remain; the launch purge removes them.
-- [ ] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
+- [x] **Launch review by Matthijs, Thu 10 or Fri 11 Dec** (~15 min on the phone, on
       https://launch-preview.receiptwhere-site.pages.dev): Home, Features, Pricing
       (wording against Terms §6), About, Blog, First-Year guide, Beyond the Receipt,
       Terms/Privacy dates, the 404 page, Delete account and Sign in, and the new
       "Free course" menu item + the home card on the phone (does the menu wrap
       tidily on a narrow screen?). Sign-up forms: look, don't submit (403 until the
       course API is deployed). Result: page → change, or "all fine".
-- [ ] **`course-findable` (0a4db2f, approved by Chat 2026-12-08 incl. "See the free
+      **Done 14 Dec (11 items): "all fine"; the menu is 2 lines on Matthijs's phone.**
+- [x] **`course-findable` (0a4db2f, approved by Chat 2026-12-08 incl. "See the free
       course"):** menu item and footer link "Free course" → /first-year-guide/, and a
       home card. Merge into `site-astro` only after the launch review confirms the
       mobile menu looks fine; if it wraps untidily, propose the smallest fix (e.g.
       label "Course", or a compact mobile menu) on `launch-preview` first.
+      **Merged into `site-astro` as 31c088a (14 Dec, flip step 1).**
 
 ## B. Web app release (early January)
 - [ ] app.receiptwhere.com is live (DNS record exists, TLS OK).
