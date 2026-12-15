@@ -90,6 +90,8 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .site-header .wordmark .wm-where, .site-footer .wordmark .wm-where { color: var(--amber); }
 @media (max-width: 560px) {
   .site-header .brand { flex-basis: 100%; }
+  /* FAQ: footer only on phones (the top menu stays at its launch size). */
+  .site-header nav a.nav-desktop-only { display: none; }
 }
 
 /* ── Buttons and labels ───────────────────────────────────────────────── */
