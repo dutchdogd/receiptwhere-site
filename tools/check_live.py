@@ -91,6 +91,39 @@ def faq_script_hash() -> str:
     return m.group(1)
 
 
+# Reachability retries for the sitemap page scan only (Chat, 2026-12-15). Right after a
+# deploy, some Cloudflare locations answered a page with Cloudflare's own 404 for 15-20 s
+# before the new deployment served it (14-15 Dec; cause note due Mon 21). Only an HTTP
+# error status (404/5xx) is retried; a timeout fails at once, and so does every header,
+# CSP, cookie, beacon/NEL, robots and protected-file check.
+RETRY_DELAYS = (15, 45)  # seconds before the 1st and 2nd retry: about 60 s in all
+
+
+def _answered(path: str, e: urllib.error.HTTPError, attempt: str) -> None:
+    ray = e.headers.get("CF-Ray") or "-"
+    where = ray.rsplit("-", 1)[-1] if "-" in ray else "?"
+    snippet = e.read()[:120].decode("utf-8", "replace").replace("\n", " ")
+    print(f"info {path} answered {e.code} on {attempt} (CF-Ray {ray}, location {where}, "
+          f"X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
+
+
+def fetch_page_with_retries(base: str, path: str) -> bytes | None:
+    """Body of base+path; on an HTTP error status, retry after each RETRY_DELAYS step.
+    None if it still answers an error after the last retry. Timeouts are not caught."""
+    attempts = ["the first request"] +[f"retry {i} (after {d} s)" for i, d in enumerate(RETRY_DELAYS, 1)]
+    for i, attempt in enumerate(attempts):
+        if i:
+            time.sleep(RETRY_DELAYS[i - 1])
+        try:
+            body = fetch(base + path)[0]
+            if i:
+                print(f"info {path} answers 200 on {attempt}")
+            return body
+        except urllib.error.HTTPError as e:
+            _answered(path, e, attempt)
+    return None
+
+
 def play_url() -> str:
     """PLAY_URL from src/lib/site.ts, the one source of the Google Play link."""
     m = re.search(r'export const PLAY_URL = "([^"]+)";', SITE_TS.read_text(encoding="utf-8"))
@@ -261,23 +294,10 @@ def main() -> int:
                    | {"/first-year-guide/", "/llms.txt"})
     soon = []
     for path in paths:
-        try:
-            page = fetch(base + path)[0]
-        except urllib.error.HTTPError as e:
-            # Seen in CI right after a deploy (14-15 Dec): a course landing page answered
-            # 404 once, then 200. Log what answered, retry once after 15 s; only a page
-            # that still fails is a failed check. Cause under investigation (Mon 21).
-            snippet = e.read()[:200].decode("utf-8", "replace").replace("\n", " ")
-            print(f"info {path} answered {e.code} (CF-Ray {e.headers.get('CF-Ray')}, "
-                  f"Content-Type {e.headers.get('Content-Type')}, Cache-Control "
-                  f"{e.headers.get('Cache-Control')}, X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
-            time.sleep(15)
-            try:
-                page = fetch(base + path)[0]
-                print(f"info {path} answers 200 on the retry after {e.code}")
-            except urllib.error.HTTPError as e2:
-                check(False, f"{path} (in the sitemap) answers {e2.code} (also on the retry)")
-                continue
+        page = fetch_page_with_retries(base, path)
+        if page is None:
+            check(False, f"{path} (in the sitemap) still answers an error after {sum(RETRY_DELAYS)} s of retries")
+            continue
         text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
         if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
             soon.append(path)
