@@ -1,0 +1,37 @@
+---
+// /resources/: "Help for small businesses". Content in src/data/resources.ts. Text
+// links only; external links rel="noopener", no tracking. No script on this page.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { RESOURCES, LINKS_CHECKED } from "../data/resources";
+
+const external = (href: string) => /^https?:\/\//.test(href);
+for (const s of RESOURCES) for (const l of s.links) {
+  if (external(l.href) && /[?&](utm_|fbclid|gclid|mc_)/i.test(l.href)) throw new Error(`resources: tracking parameter in ${l.href}`);
+  if (!external(l.href) && !l.href.startsWith("/")) throw new Error(`resources: link must be root-relative or https: ${l.href}`);
+}
+---
+<Base title="Help for small businesses: ReceiptWhere" description="Free, official help for small businesses: mentoring, IRS guides on taxes and records, free tax help and state registration."
+  path="/resources/" current="resources">
+  <PageHero eyebrow="Resources" title="Help for small businesses" />
+
+  <section class="section section-tight resources-page">
+    <div class="wrap">
+      {RESOURCES.map((s) => (
+        <section class="resource-group" aria-labelledby={s.id}>
+          <h2 id={s.id}>{s.title}</h2>
+          {s.intro && <p class="resource-intro">{s.intro}</p>}
+          <ul class="resource-list">
+            {s.links.map((l) => (
+              <li>
+                {external(l.href) ? <a href={l.href} rel="noopener">{l.label}</a> : <a href={l.href}>{l.label}</a>}
+                <p>{l.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="fineprint resource-note">We are not affiliated with these organizations. Links checked {LINKS_CHECKED}.</p>
+    </div>
+  </section>
+</Base>

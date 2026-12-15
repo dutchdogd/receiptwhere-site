@@ -7,7 +7,7 @@ import Wordmark from "../components/Wordmark.astro";
 import { ldJson } from "../lib/site";
 import { color } from "../lib/brand";
 
-type Page = "home" | "features" | "pricing" | "about" | "blog" | "course";
+type Page = "home" | "features" | "pricing" | "about" | "blog" | "faq" | "resources" | "course";
 interface Props {
   title: string;
   description: string;
@@ -38,12 +38,15 @@ const image = new URL(ogImage, Astro.site).href;
 const year = new Date().getFullYear();
 
 // No "Sign in" until app.receiptwhere.com exists (Chat, S2).
-const nav: { href: string; label: string; page?: Page }[] = [
+// desktopOnly: not in the phone menu (FAQ, Chat 2026-12-14: on 390–412 px phones it
+// pushed "Get the app" to a third line); it stays in the footer on every screen.
+const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[] = [
   { href: "/#how", label: "How it works" },
   { href: "/features/", label: "Features", page: "features" },
   { href: "/pricing/", label: "Pricing", page: "pricing" },
   { href: "/about/", label: "About", page: "about" },
   { href: "/blog/", label: "Blog", page: "blog" },
+  { href: "/faq/", label: "FAQ", page: "faq", desktopOnly: true },
   // The First-Year guide only. Course 2 stays unlisted until it goes live (Chat, 2026-12-08).
   { href: "/first-year-guide/", label: "Free course", page: "course" },
 ];
@@ -93,7 +96,7 @@ const nav: { href: string; label: string; page?: Page }[] = [
   <nav class="wrap" aria-label="Main">
     <a class="brand" href="/" aria-current={current === "home" ? "page" : undefined}><Mark size={32} /><Wordmark /></a>
     {nav.map((item) => (
-      <a href={item.href} aria-current={item.page && item.page === current ? "page" : undefined}>{item.label}</a>
+      <a href={item.href} class={item.desktopOnly ? "nav-desktop-only" : undefined} aria-current={item.page && item.page === current ? "page" : undefined}>{item.label}</a>
     ))}
     <a class="btn btn-amber btn-small" href="/#get">Get the app</a>
   </nav>
@@ -108,6 +111,8 @@ const nav: { href: string; label: string; page?: Page }[] = [
     <span class="owner">© {year} DuoNex AI LLC · Seattle, Washington</span>
     <a href="/first-year-guide/">Free course</a>
     <a href="/blog/">Blog</a>
+    <a href="/faq/">FAQ</a>
+    <a href="/resources/">Resources</a>
     <a href="/terms/">Terms</a>
     <a href="/privacy/">Privacy</a>
     <a href="/delete-account/">Delete account</a>
