@@ -38,6 +38,7 @@ import hashlib
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -251,8 +252,20 @@ def main() -> int:
         try:
             page = fetch(base + path)[0]
         except urllib.error.HTTPError as e:
-            check(False, f"{path} (in the sitemap) answers {e.code}")
-            continue
+            # Seen in CI right after a deploy (14-15 Dec): a course landing page answered
+            # 404 once, then 200. Log what answered, retry once after 15 s; only a page
+            # that still fails is a failed check. Cause under investigation (Mon 21).
+            snippet = e.read()[:200].decode("utf-8", "replace").replace("\n", " ")
+            print(f"info {path} answered {e.code} (CF-Ray {e.headers.get('CF-Ray')}, "
+                  f"Content-Type {e.headers.get('Content-Type')}, Cache-Control "
+                  f"{e.headers.get('Cache-Control')}, X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
+            time.sleep(15)
+            try:
+                page = fetch(base + path)[0]
+                print(f"info {path} answers 200 on the retry after {e.code}")
+            except urllib.error.HTTPError as e2:
+                check(False, f"{path} (in the sitemap) answers {e2.code} (also on the retry)")
+                continue
         text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
         if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
             soon.append(path)
