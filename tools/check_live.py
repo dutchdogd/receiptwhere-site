@@ -21,7 +21,9 @@ The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check 
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
 icons, the styled 404, trailing-slash redirects, Home's #get section links to
 PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap or the
-course landing page says the Android app is "coming soon". prelaunch: / and /robots.txt are
+course landing page says the Android app is "coming soon"; /faq/ has one CSP whose
+script-src is only the hash from public/_headers /faq/*, serves exactly that one
+script and sets no cookie. prelaunch: / and /robots.txt are
 prelaunch/ byte for byte, the full-site paths (S2 pages, blog, sitemap) answer 404,
 and a missing page answers 404 with the pre-launch 404 page.
 
@@ -30,6 +32,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import pathlib
@@ -69,6 +72,18 @@ SITE_TS = pathlib.Path(__file__).resolve().parent.parent / "src" / "lib" / "site
 ANDROID_SOON = re.compile(
     r"coming soon to (google play|android)|android (app |version )?(is )?coming soon"
     r"|not yet (available|on google play)", re.I)
+
+
+HEADERS_FILE = pathlib.Path(__file__).resolve().parent.parent / "public" / "_headers"
+
+
+def faq_script_hash() -> str:
+    """The script hash public/_headers allows on /faq/* ("sha256-...")."""
+    block = re.search(r"^/faq/\*\n((?:[ \t]+.*\n?)+)", HEADERS_FILE.read_text(encoding="utf-8"), re.M)
+    m = re.search(r"script-src '(sha256-[A-Za-z0-9+/=]+)'", block.group(1) if block else "")
+    if not m:
+        raise SystemExit("no /faq/* script hash in public/_headers")
+    return m.group(1)
 
 
 def play_url() -> str:
@@ -243,6 +258,23 @@ def main() -> int:
             soon.append(path)
     check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
                     + (f"; found on {' '.join(soon)})" if soon else ")"))
+
+    # /faq/: its one inline script (open the question in the URL hash) is allowed by
+    # its exact hash (public/_headers /faq/*); nothing else runs, no cookie.
+    print("-- FAQ")
+    want = faq_script_hash()
+    body, headers = fetch(base + "/faq/")
+    csps = headers.get_all("Content-Security-Policy") or []
+    check(len(csps) == 1 and "," not in csps[0], "/faq/ one CSP, not merged")
+    check(bool(csps) and f"script-src '{want}';" in csps[0], f"/faq/ script-src is only its own hash ({want})")
+    check(not headers.get_all("Set-Cookie"), "/faq/ sets no cookie")
+    scripts = re.findall(r"<script(?![^>]*application/ld\+json)[^>]*>(.*?)</script>",
+                         body.decode("utf-8"), re.S)
+    served = ["sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode()
+              for s in scripts]
+    check(served == [want], f"/faq/ serves exactly that one script (found {len(served)})")
+    if preview:
+        check("noindex" in (headers.get("X-Robots-Tag") or ""), "/faq/ X-Robots-Tag noindex")
     return 1 if failed else 0
 
 
