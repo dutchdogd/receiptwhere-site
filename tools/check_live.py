@@ -24,8 +24,8 @@ page has none on receiptwhere.com.
 The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check a
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
 icons, the styled 404, trailing-slash redirects, Home's #get section links to
-PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap or the
-course landing page says the Android app is "coming soon"; /faq/ has one CSP whose
+PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap, the
+course landing page or /llms.txt says the Android app is "coming soon"; /faq/ has one CSP whose
 script-src is only the hash from public/_headers /faq/*, serves exactly that one
 script and sets no cookie. prelaunch: / and /robots.txt are
 prelaunch/ byte for byte, the full-site paths (S2 pages, blog, sitemap) answer 404,
@@ -258,7 +258,7 @@ def main() -> int:
     body, _ = fetch(base + "/sitemap.xml")
     paths = sorted({urllib.parse.urlsplit(u).path
                     for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
-                   | {"/first-year-guide/"})
+                   | {"/first-year-guide/", "/llms.txt"})
     soon = []
     for path in paths:
         try:
