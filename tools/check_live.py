@@ -124,6 +124,44 @@ def fetch_page_with_retries(base: str, path: str) -> bytes | None:
     return None
 
 
+def demo_paths() -> dict[str, str]:
+    """mp4, captions and poster paths of DEMO in src/lib/site.ts (the one source)."""
+    text = SITE_TS.read_text(encoding="utf-8")
+    out = {}
+    for key in ("mp4", "captions", "poster"):
+        m = re.search(rf'^\s*{key}: "(/media/[^"]+)",', text, re.M)
+        if not m:
+            raise SystemExit(f"DEMO.{key} not found in {SITE_TS}")
+        out[key] = m.group(1)
+    return out
+
+
+# Attributes that make a browser fetch something while loading the page (an <a href>
+# does not). Anything absolute must be this site's own origin.
+FETCHING_ATTR = re.compile(
+    r'<(?:script|img|video|audio|source|track|iframe|embed|object)\b[^>]*?\s(?:src|poster|data)="([^"]+)"'
+    r'|<link\b(?=[^>]*\brel="(?:stylesheet|preload|modulepreload|icon|apple-touch-icon|manifest|prefetch|preconnect|dns-prefetch)")[^>]*\bhref="([^"]+)"'
+    r'|\bsrcset="([^"]+)"', re.I)
+
+
+def third_party_fetches(html: str, base: str) -> list[str]:
+    own = {urllib.parse.urlsplit(base).netloc.lower(), "receiptwhere.com"}
+    found = []
+    for groups in FETCHING_ATTR.findall(html):
+        for value in groups:
+            for url in (u.strip().split(" ")[0] for u in value.split(",")) if value else []:
+                parts = urllib.parse.urlsplit(url)
+                if parts.netloc and parts.netloc.lower() not in own:
+                    found.append(url)
+    return found
+
+
+def demo_traces(html: str, demo: dict[str, str]) -> list[str]:
+    """What of the demo is on a page built without its media (should be nothing)."""
+    marks = ("<video", '"VideoObject"', "See it in action", *demo.values())
+    return [m for m in marks if m in html]
+
+
 def play_url() -> str:
     """PLAY_URL from src/lib/site.ts, the one source of the Google Play link."""
     m = re.search(r'export const PLAY_URL = "([^"]+)";', SITE_TS.read_text(encoding="utf-8"))
@@ -303,6 +341,41 @@ def main() -> int:
             soon.append(path)
     check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
                     + (f"; found on {' '.join(soon)})" if soon else ")"))
+
+    # The demo video on Home (Chat, 2026-12-15): self-hosted files with the right types,
+    # Range answered (seeking), and Home loads nothing from another origin.
+    print("-- demo video")
+    demo = demo_paths()
+    body, headers = fetch(base + "/")
+    html = body.decode("utf-8")
+    check(not headers.get_all("Set-Cookie"), "/ sets no cookie")
+    others = third_party_fetches(html, base)
+    check(not others, "/ loads nothing from another origin" + (f": {' '.join(others)}" if others else ""))
+    if "<video" not in html:
+        # Built without the media files (until the synthetic re-cut, Chat 2026-12-15):
+        # the section and its VideoObject must be absent altogether, no broken player.
+        print("info the demo media are not in this build; the demo section is hidden")
+        traces = demo_traces(html, demo)
+        check(not traces, "/ has no trace of the demo (no <video>, VideoObject or media path)"
+                          + (f": {' '.join(traces)}" if traces else ""))
+    else:
+        req = urllib.request.Request(base + demo["mp4"], headers={**UA, "Range": "bytes=0-1023"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            ctype, crange, n = r.headers.get("Content-Type", ""), r.headers.get("Content-Range", ""), len(r.read())
+            check(r.status == 206 and crange.startswith("bytes 0-1023/") and n == 1024,
+                  f"{demo['mp4']} answers a Range request with 206 ({r.status}, {crange})")
+            check(ctype.split(";")[0].strip() == "video/mp4", f"{demo['mp4']} Content-Type: {ctype}")
+        body, headers = fetch(base + demo["captions"])
+        ctype = headers.get("Content-Type", "")
+        check(ctype.split(";")[0].strip() == "text/vtt" and body.startswith(b"WEBVTT"),
+              f"{demo['captions']} is WebVTT (Content-Type: {ctype})")
+        body, headers = fetch(base + demo["poster"])
+        ctype = headers.get("Content-Type", "")
+        check(ctype.split(";")[0].strip() == "image/jpeg" and body[:3] == b"\xff\xd8\xff",
+              f"{demo['poster']} is a JPEG (Content-Type: {ctype})")
+        video = re.search(r"<video\b[^>]*>", html)
+        check('preload="none"' in video.group(0) and "autoplay" not in video.group(0),
+              '/ demo <video> has preload="none" and no autoplay')
 
     # /faq/: its one inline script (open the question in the URL hash) is allowed by
     # its exact hash (public/_headers /faq/*); nothing else runs, no cookie.
