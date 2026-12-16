@@ -76,6 +76,9 @@ jobs:
       - name: FAQ script allowed only by its hash (/faq/*)
         run: python tools/check_faq_script.py
 
+      - name: Course pages other than the landing page are noindex (_headers and build)
+        run: python tools/check_course_noindex.py
+
       - name: No draft posts in a production build
         run: python tools/check_drafts.py
 

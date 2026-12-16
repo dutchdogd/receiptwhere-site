@@ -16,12 +16,16 @@ request headers) contains an injected Cloudflare Insights / Web Analytics beacon
 NEL / Report-To headers: must be absent on receiptwhere.com (the zone's "remove NEL"
 Transform Rule); on other hosts (*.pages.dev, where Pages adds them and the zone's
 rules don't apply) reported without failing.
+robots.txt (both stages): no Cloudflare Managed Content block, "Allow: /", no
+Disallow rule; launch also the Sitemap line. Launch: a course token page
+(/first-year-guide/verify/?token=…) answers X-Robots-Tag noindex; the course landing
+page has none on receiptwhere.com.
 
 The rest depends on the stage (site.stage, or --stage=prelaunch|launch to check a
 deployment built from another commit). launch: robots.txt, sitemap, manifest,
 icons, the styled 404, trailing-slash redirects, Home's #get section links to
-PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap or the
-course landing page says the Android app is "coming soon"; /faq/ has one CSP whose
+PLAY_URL (src/lib/site.ts) with rel="noopener", and no page in the sitemap, the
+course landing page or /llms.txt says the Android app is "coming soon"; /faq/ has one CSP whose
 script-src is only the hash from public/_headers /faq/*, serves exactly that one
 script and sets no cookie. prelaunch: / and /robots.txt are
 prelaunch/ byte for byte, the full-site paths (S2 pages, blog, sitemap) answer 404,
@@ -85,6 +89,39 @@ def faq_script_hash() -> str:
     if not m:
         raise SystemExit("no /faq/* script hash in public/_headers")
     return m.group(1)
+
+
+# Reachability retries for the sitemap page scan only (Chat, 2026-12-15). Right after a
+# deploy, some Cloudflare locations answered a page with Cloudflare's own 404 for 15-20 s
+# before the new deployment served it (14-15 Dec; cause note due Mon 21). Only an HTTP
+# error status (404/5xx) is retried; a timeout fails at once, and so does every header,
+# CSP, cookie, beacon/NEL, robots and protected-file check.
+RETRY_DELAYS = (15, 45)  # seconds before the 1st and 2nd retry: about 60 s in all
+
+
+def _answered(path: str, e: urllib.error.HTTPError, attempt: str) -> None:
+    ray = e.headers.get("CF-Ray") or "-"
+    where = ray.rsplit("-", 1)[-1] if "-" in ray else "?"
+    snippet = e.read()[:120].decode("utf-8", "replace").replace("\n", " ")
+    print(f"info {path} answered {e.code} on {attempt} (CF-Ray {ray}, location {where}, "
+          f"X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
+
+
+def fetch_page_with_retries(base: str, path: str) -> bytes | None:
+    """Body of base+path; on an HTTP error status, retry after each RETRY_DELAYS step.
+    None if it still answers an error after the last retry. Timeouts are not caught."""
+    attempts = ["the first request"] +[f"retry {i} (after {d} s)" for i, d in enumerate(RETRY_DELAYS, 1)]
+    for i, attempt in enumerate(attempts):
+        if i:
+            time.sleep(RETRY_DELAYS[i - 1])
+        try:
+            body = fetch(base + path)[0]
+            if i:
+                print(f"info {path} answers 200 on {attempt}")
+            return body
+        except urllib.error.HTTPError as e:
+            _answered(path, e, attempt)
+    return None
 
 
 def play_url() -> str:
@@ -189,12 +226,20 @@ def main() -> int:
         check(not found, f"{path} ({status}) no analytics beacon"
                          + (f": found {', '.join(found)}" if found else ""))
 
+    # robots.txt, both stages (Chat, 2026-12-13): ours, not Cloudflare's managed one;
+    # everything allowed, no Disallow for anyone (AI crawlers included).
+    robots, _ = fetch(base + "/robots.txt")
+    robots_text = robots.decode("utf-8", "replace")
+    check("Cloudflare Managed Content" not in robots_text, "/robots.txt has no Cloudflare Managed Content block")
+    check(any(l.strip() == "Allow: /" for l in robots_text.splitlines()), "/robots.txt keeps Allow: /")
+    check(not [l for l in robots_text.splitlines() if l.strip().lower().startswith("disallow:") and l.split(":", 1)[1].strip()],
+          "/robots.txt has no Disallow rule")
+
     if current == "prelaunch":
         print("-- pre-launch build")
         body, _ = fetch(base + "/")
         check(body == (PRELAUNCH / "index.html").read_bytes(), "/ is the holding page, byte for byte")
-        body, _ = fetch(base + "/robots.txt")
-        check(body == (PRELAUNCH / "robots.txt").read_bytes(),
+        check(robots == (PRELAUNCH / "robots.txt").read_bytes(),
               "/robots.txt is prelaunch/robots.txt (not a Cloudflare-managed one)")
         for path in ["/features/", "/pricing/", "/about/", "/blog/", "/blog/rss.xml",
                      "/sitemap.xml", "/site.webmanifest", "/og/default.png",
@@ -246,26 +291,13 @@ def main() -> int:
     body, _ = fetch(base + "/sitemap.xml")
     paths = sorted({urllib.parse.urlsplit(u).path
                     for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
-                   | {"/first-year-guide/"})
+                   | {"/first-year-guide/", "/llms.txt"})
     soon = []
     for path in paths:
-        try:
-            page = fetch(base + path)[0]
-        except urllib.error.HTTPError as e:
-            # Seen in CI right after a deploy (14-15 Dec): a course landing page answered
-            # 404 once, then 200. Log what answered, retry once after 15 s; only a page
-            # that still fails is a failed check. Cause under investigation (Mon 21).
-            snippet = e.read()[:200].decode("utf-8", "replace").replace("\n", " ")
-            print(f"info {path} answered {e.code} (CF-Ray {e.headers.get('CF-Ray')}, "
-                  f"Content-Type {e.headers.get('Content-Type')}, Cache-Control "
-                  f"{e.headers.get('Cache-Control')}, X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
-            time.sleep(15)
-            try:
-                page = fetch(base + path)[0]
-                print(f"info {path} answers 200 on the retry after {e.code}")
-            except urllib.error.HTTPError as e2:
-                check(False, f"{path} (in the sitemap) answers {e2.code} (also on the retry)")
-                continue
+        page = fetch_page_with_retries(base, path)
+        if page is None:
+            check(False, f"{path} (in the sitemap) still answers an error after {sum(RETRY_DELAYS)} s of retries")
+            continue
         text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
         if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
             soon.append(path)
@@ -288,6 +320,19 @@ def main() -> int:
     check(served == [want], f"/faq/ serves exactly that one script (found {len(served)})")
     if preview:
         check("noindex" in (headers.get("X-Robots-Tag") or ""), "/faq/ X-Robots-Tag noindex")
+
+    # Course search rule (Chat, 2026-12-13): a token page is noindex; the landing page
+    # is indexable on receiptwhere.com. Opening a verify link consumes nothing, and this
+    # token matches no sign-up.
+    print("-- course pages and search")
+    _, headers = fetch(base + "/first-year-guide/verify/?token=live-check-not-a-real-token-0000")
+    check("noindex" in (headers.get("X-Robots-Tag") or ""),
+          f"/first-year-guide/verify/?token=… X-Robots-Tag: {headers.get('X-Robots-Tag')}")
+    _, headers = fetch(base + "/first-year-guide/")
+    if preview or ".pages.dev" in base:
+        check("noindex" in (headers.get("X-Robots-Tag") or ""), "/first-year-guide/ noindex on a pages.dev host")
+    else:
+        check(headers.get("X-Robots-Tag") is None, "/first-year-guide/ landing page has no X-Robots-Tag")
     return 1 if failed else 0
 
 

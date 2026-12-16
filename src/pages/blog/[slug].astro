@@ -7,6 +7,10 @@ import Base from "../../layouts/Base.astro";
 import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
 import { organization, SITE } from "../../lib/site";
 
+// Author pages for the BlogPosting author (Chat, 2026-12-13). /about/ is the founder's
+// story; another author gets no url until they have a page of their own.
+const AUTHOR_URL: Record<string, string> = { "Matthijs van Leeuwen": "/about/" };
+
 export const getStaticPaths = (async () => {
   const posts = await getPosts(); // newest first
   return posts.map((post, i) => ({
@@ -37,8 +41,10 @@ const jsonLd = {
   url,
   mainEntityOfPage: url,
   datePublished: d.date.toISOString(),
-  dateModified: (d.updated ?? d.date).toISOString(),
-  author: { "@type": "Person", name: d.author },
+  // Only when the post was actually updated (frontmatter `updated`); the page then
+  // shows "Updated <date>" too (Chat, 2026-12-13).
+  ...(d.updated ? { dateModified: d.updated.toISOString() } : {}),
+  author: { "@type": "Person", name: d.author, ...(AUTHOR_URL[d.author] ? { url: new URL(AUTHOR_URL[d.author], SITE).href } : {}) },
   publisher: organization,
   image,
   keywords: d.tags.join(", ") || undefined,

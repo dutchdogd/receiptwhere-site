@@ -21,7 +21,9 @@ interface Props {
   published?: Date;
   modified?: Date;
   tags?: string[];
-  /** Draft posts on previews, the 404 page: never indexable. */
+  /** Draft posts on previews, the 404 page, personal course pages: never indexable,
+      and then no canonical link either (a canonical on a noindex page is a mixed
+      signal; Chat, 2026-12-13). */
   noindex?: boolean;
   /** The 404 page has no canonical URL. */
   noCanonical?: boolean;
@@ -58,7 +60,7 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
-{!noCanonical && <link rel="canonical" href={canonical}>}
+{!noCanonical && !noindex && <link rel="canonical" href={canonical}>}
 {noindex && <meta name="robots" content="noindex,nofollow">}
 <meta name="theme-color" content={color("navy")}>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

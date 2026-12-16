@@ -7,7 +7,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handle, learnerState, sanitizeSrc, formatDate, MODULES, COOKIE } from "./router.js";
-import { SECURITY_HEADERS } from "./headers.js";
+import { SECURITY_HEADERS, PERSONAL_PATHS } from "./headers.js";
+import { COURSES } from "./courses.js";
 import { builtCourse } from "./test-helpers.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -577,6 +578,41 @@ test("every response carries the security headers (no script, same-origin forms)
     assert.match(res.headers.get("Content-Security-Policy"), /script-src 'none'/);
     assert.match(res.headers.get("Content-Security-Policy"), /form-action 'self'/);
   }
+});
+
+// ── Search (Chat, 2026-12-13): only the landing page may be indexed ─────────────
+test("every course response but the landing page carries X-Robots-Tag noindex, nofollow", async () => {
+  const personal = [
+    await run("GET", `${PROD}/first-year-guide/learn/`),                       // redirect to sign-in
+    await run("GET", `${PROD}/first-year-guide/learn/module-3/`, { cookie: TOKEN, routes: { "GET me": [200, me()], "POST progress": [200, me()] } }),
+    await run("GET", `${PROD}/first-year-guide/verify/?token=${TOKEN}`),
+    await run("GET", `${PROD}/first-year-guide/unsubscribe/?token=${TOKEN}`),
+    await run("POST", `${PROD}/first-year-guide/unsubscribe/?token=${TOKEN}`, { origin: "", form: { "List-Unsubscribe": "One-Click" }, routes: { "POST unsubscribe": [200, {}] } }), // plain text
+    await run("GET", `${PROD}/first-year-guide/check-inbox/`),
+    await run("GET", `${PROD}/first-year-guide/certificate/${CERT}/`, { routes: { [`GET certificate/${CERT}`]: [404, {}] } }),
+    await run("GET", `${PROD}/first-year-guide/access?token=${TOKEN}`, { routes: { "POST session": [401, {}] } }),
+    await run("POST", `${PROD}/first-year-guide/signup`, { form: SIGNUP, routes: { "POST signup": [202, {}] } }),
+    await run("POST", `${PROD}/first-year-guide/learn/delete`, { cookie: TOKEN, form: {}, routes: { "POST delete": [200, {}] } }),
+    await run("PUT", `${PROD}/first-year-guide/learn/`),
+  ];
+  for (const { res } of personal) assert.equal(res.headers.get("X-Robots-Tag"), "noindex, nofollow", res.url || String(res.status));
+  for (const url of [`${PROD}/first-year-guide/`, `${PROD}/first-year-guide`, `${PROD}/first-year-guide/?src=partner_1`]) {
+    const { res } = await run("GET", url);
+    assert.equal(res.headers.get("X-Robots-Tag"), null, url);
+  }
+  // On a *.pages.dev host (previews, production alias) the landing page is noindex too.
+  const alias = await run("GET", `${PREVIEW}/first-year-guide/`);
+  assert.equal(alias.res.headers.get("X-Robots-Tag"), "noindex, nofollow");
+});
+
+test("public/_headers repeats the course noindex rule for every personal path of every course", () => {
+  const text = readFileSync(join(ROOT, "public/_headers"), "utf8");
+  for (const slug of Object.keys(COURSES)) {
+    for (const p of PERSONAL_PATHS) {
+      assert.match(text, new RegExp(`^/${slug}/${p.replace(/[*/]/g, "\\$&")}\\n  X-Robots-Tag: noindex, nofollow$`, "m"), `/${slug}/${p}`);
+    }
+  }
+  assert.doesNotMatch(text, /^\s+! X-Robots-Tag/m);
 });
 
 // ── Units ────────────────────────────────────────────────────────────────────────

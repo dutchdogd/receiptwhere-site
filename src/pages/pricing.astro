@@ -5,11 +5,13 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 
+// Each question links to the matching FAQ answer (AEO 7/7). Plain links only: the
+// FAQPage markup lives on /faq/, not here. Anchors are FAQ_IDS (src/data/faq-ids.ts).
 const faq = [
-  { q: "What happens at the 51st receipt on Free?", a: "Nothing is lost. The receipt is kept and read at the start of next month, or right away when you upgrade." },
-  { q: "Does ReceiptWhere do my taxes?", a: "No. It gives you, or your tax preparer, checked records in one place. It doesn't give tax advice." },
-  { q: "How do I cancel?", a: "In Google Play's subscriptions. You keep the paid plan until the end of the period you paid for. Deleting your account also stops the renewal, but it doesn't refund the current period, and your access ends when you delete it." },
-  { q: "Is there an iPhone app?", a: "It's coming soon after Android. Your account and receipts will work on both." },
+  { q: "What happens at the 51st receipt on Free?", id: "pricing", a: "Nothing is lost. The receipt is kept and read at the start of next month, or right away when you upgrade." },
+  { q: "Does ReceiptWhere do my taxes?", id: "tax-advice", a: "No. It gives you, or your tax preparer, checked records in one place. It doesn't give tax advice." },
+  { q: "How do I cancel?", id: "pricing", a: "In Google Play's subscriptions. You keep the paid plan until the end of the period you paid for. Deleting your account also stops the renewal, but it doesn't refund the current period, and your access ends when you delete it." },
+  { q: "Is there an iPhone app?", id: "devices", a: "It's coming soon after Android. Your account and receipts will work on both." },
 ];
 ---
 <Base title="Pricing: ReceiptWhere" description="Start free with up to 50 receipts a month. Upgrade when your receipts outgrow it." path="/pricing/" current="pricing">
@@ -65,9 +67,9 @@ const faq = [
   <section class="section section-tight section-panel faq" aria-labelledby="faq">
     <div class="wrap">
       <h2 id="faq">Questions</h2>
-      {faq.slice(0, 3).map((f) => (<div class="qa"><h3>{f.q}</h3><p>{f.a}</p></div>))}
-      <div class="qa"><h3>Do you sell my data or show ads?</h3><p>No. Your receipts are only used to run ReceiptWhere for you, as the <a href="/privacy/">Privacy Policy</a> describes.</p></div>
-      {faq.slice(3).map((f) => (<div class="qa"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+      {faq.slice(0, 3).map((f) => (<div class="qa"><h3><a href={`/faq/#${f.id}`}>{f.q}</a></h3><p>{f.a}</p></div>))}
+      <div class="qa"><h3><a href="/faq/#no-selling">Do you sell my data or show ads?</a></h3><p>No. Your receipts are only used to run ReceiptWhere for you, as the <a href="/privacy/">Privacy Policy</a> describes.</p></div>
+      {faq.slice(3).map((f) => (<div class="qa"><h3><a href={`/faq/#${f.id}`}>{f.q}</a></h3><p>{f.a}</p></div>))}
     </div>
   </section>
 </Base>
