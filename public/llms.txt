@@ -1,6 +1,6 @@
 # ReceiptWhere
 
-> ReceiptWhere is an Android app that keeps your receipts, invoices and bills in one place. It reads the merchant, date, total, tax and payment method from each document, checks its own reading against the receipt, and shows what needs a look. It is made by DuoNex AI LLC in Seattle, Washington.
+> ReceiptWhere is an Android app that keeps your receipts, invoices and bills in one place, for small business owners, the self-employed, freelancers, landlords and households. It reads the merchant, date, total, tax and payment method from each document, checks its own reading against the receipt, and shows what needs a look. No ads, and your data is never sold. It is made by DuoNex AI LLC in Seattle, Washington.
 
 Availability: Android phones in the United States, on Google Play: https://play.google.com/store/apps/details?id=com.receiptwhere.app. An iPhone app is coming after Android, and your account will work on both. A desktop web app is planned.
 
