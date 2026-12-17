@@ -362,8 +362,15 @@ def main() -> int:
         req = urllib.request.Request(base + demo["mp4"], headers={**UA, "Range": "bytes=0-1023"})
         with urllib.request.urlopen(req, timeout=30) as r:
             ctype, crange, n = r.headers.get("Content-Type", ""), r.headers.get("Content-Range", ""), len(r.read())
-            check(r.status == 206 and crange.startswith("bytes 0-1023/") and n == 1024,
-                  f"{demo['mp4']} answers a Range request with 206 ({r.status}, {crange})")
+            partial = r.status == 206 and crange.startswith("bytes 0-1023/") and n == 1024
+            if urllib.parse.urlsplit(base).netloc.endswith(".pages.dev") and not partial:
+                # *.pages.dev hosts answer Range with the whole file (200), also for the
+                # course videos and on production deployments; the 206 comes from the
+                # receiptwhere.com zone, so it is required there only (17 Dec).
+                print(f"info {demo['mp4']} answers Range with {r.status} on pages.dev (206 is checked on receiptwhere.com)")
+                check(r.status == 200 and n > 1024, f"{demo['mp4']} answers 200 with the whole file on pages.dev ({n} bytes)")
+            else:
+                check(partial, f"{demo['mp4']} answers a Range request with 206 ({r.status}, {crange})")
             check(ctype.split(";")[0].strip() == "video/mp4", f"{demo['mp4']} Content-Type: {ctype}")
         body, headers = fetch(base + demo["captions"])
         ctype = headers.get("Content-Type", "")
