@@ -91,11 +91,11 @@ def faq_script_hash() -> str:
     return m.group(1)
 
 
-# Reachability retries for the sitemap page scan only (Chat, 2026-12-15). Right after a
-# deploy, some Cloudflare locations answered a page with Cloudflare's own 404 for 15-20 s
-# before the new deployment served it (14-15 Dec; cause note due Mon 21). Only an HTTP
-# error status (404/5xx) is retried; a timeout fails at once, and so does every header,
-# CSP, cookie, beacon/NEL, robots and protected-file check.
+# Reachability retries for the sitemap page scan (Chat, 2026-12-15) and the course-page
+# section (Chat, 2026-12-17). Right after a deploy, some Cloudflare locations answered a
+# page with Cloudflare's own 404 for 15-20 s before the new deployment served it (14-17
+# Dec). Only an HTTP error status (404/5xx) is retried; a timeout fails at once, and so
+# does every header, CSP, cookie, beacon/NEL, robots and protected-file check.
 RETRY_DELAYS = (15, 45)  # seconds before the 1st and 2nd retry: about 60 s in all
 
 
@@ -105,23 +105,57 @@ def _answered(path: str, e: urllib.error.HTTPError, attempt: str) -> None:
     snippet = e.read()[:120].decode("utf-8", "replace").replace("\n", " ")
     print(f"info {path} answered {e.code} on {attempt} (CF-Ray {ray}, location {where}, "
           f"X-Robots-Tag {e.headers.get('X-Robots-Tag')}): {snippet!r}")
+    print(f"info   headers: {'; '.join(f'{k}: {v}' for k, v in e.headers.items())}")
 
 
-def fetch_page_with_retries(base: str, path: str) -> bytes | None:
-    """Body of base+path; on an HTTP error status, retry after each RETRY_DELAYS step.
-    None if it still answers an error after the last retry. Timeouts are not caught."""
-    attempts = ["the first request"] +[f"retry {i} (after {d} s)" for i, d in enumerate(RETRY_DELAYS, 1)]
+def fetch_with_retries(base: str, path: str):
+    """(body, headers) of base+path; on an HTTP error status, retry after each
+    RETRY_DELAYS step. None if it still answers an error after the last retry.
+    Timeouts and network errors are not caught."""
+    attempts = ["the first request"] + [f"retry {i} (after {d} s)" for i, d in enumerate(RETRY_DELAYS, 1)]
     for i, attempt in enumerate(attempts):
         if i:
             time.sleep(RETRY_DELAYS[i - 1])
         try:
-            body = fetch(base + path)[0]
+            got = fetch(base + path)
             if i:
                 print(f"info {path} answers 200 on {attempt}")
-            return body
+            return got
         except urllib.error.HTTPError as e:
             _answered(path, e, attempt)
     return None
+
+
+def fetch_page_with_retries(base: str, path: str) -> bytes | None:
+    """Body of base+path, with fetch_with_retries; None if it still answers an error."""
+    got = fetch_with_retries(base, path)
+    return got[0] if got else None
+
+
+COURSE_VERIFY = "/first-year-guide/verify/?token=live-check-not-a-real-token-0000"
+
+
+def course_page_checks(base: str, preview: bool) -> list[tuple[bool, str]]:
+    """Course search rule (Chat, 2026-12-13): a token page is noindex; the landing page
+    is indexable on receiptwhere.com (noindex on pages.dev). Opening a verify link
+    consumes nothing, and this token matches no sign-up. Reachability is retried; the
+    X-Robots-Tag checks are not: a wrong header fails at once."""
+    results = []
+    shown = "/first-year-guide/verify/?token=…"
+    got = fetch_with_retries(base, COURSE_VERIFY)
+    if got is None:
+        results.append((False, f"{shown} still answers an error after {sum(RETRY_DELAYS)} s of retries"))
+    else:
+        tag = got[1].get("X-Robots-Tag")
+        results.append(("noindex" in (tag or ""), f"{shown} X-Robots-Tag: {tag}"))
+    got = fetch_with_retries(base, "/first-year-guide/")
+    if got is None:
+        results.append((False, f"/first-year-guide/ still answers an error after {sum(RETRY_DELAYS)} s of retries"))
+    elif preview or ".pages.dev" in base:
+        results.append(("noindex" in (got[1].get("X-Robots-Tag") or ""), "/first-year-guide/ noindex on a pages.dev host"))
+    else:
+        results.append((got[1].get("X-Robots-Tag") is None, "/first-year-guide/ landing page has no X-Robots-Tag"))
+    return results
 
 
 def demo_paths() -> dict[str, str]:
@@ -401,18 +435,9 @@ def main() -> int:
     if preview:
         check("noindex" in (headers.get("X-Robots-Tag") or ""), "/faq/ X-Robots-Tag noindex")
 
-    # Course search rule (Chat, 2026-12-13): a token page is noindex; the landing page
-    # is indexable on receiptwhere.com. Opening a verify link consumes nothing, and this
-    # token matches no sign-up.
     print("-- course pages and search")
-    _, headers = fetch(base + "/first-year-guide/verify/?token=live-check-not-a-real-token-0000")
-    check("noindex" in (headers.get("X-Robots-Tag") or ""),
-          f"/first-year-guide/verify/?token=… X-Robots-Tag: {headers.get('X-Robots-Tag')}")
-    _, headers = fetch(base + "/first-year-guide/")
-    if preview or ".pages.dev" in base:
-        check("noindex" in (headers.get("X-Robots-Tag") or ""), "/first-year-guide/ noindex on a pages.dev host")
-    else:
-        check(headers.get("X-Robots-Tag") is None, "/first-year-guide/ landing page has no X-Robots-Tag")
+    for ok, what in course_page_checks(base, preview):
+        check(ok, what)
     return 1 if failed else 0
 
 
