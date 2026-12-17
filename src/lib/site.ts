@@ -44,7 +44,7 @@ export const mobileApplication = {
     YouTube copy is only a plain link. tools/check_live.py checks the three files.
     YOUTUBE_ID: null until the synthetic cut is on YouTube (Chat, 2026-12-17); while it is
     null there is no "Watch on YouTube" link and no embedUrl/sameAs in the VideoObject. */
-const YOUTUBE_ID: string | null = null;
+const YOUTUBE_ID: string | null = "SFDngqNGkD8";
 export const DEMO = {
   mp4: "/media/receiptwhere-demo.mp4",
   captions: "/media/receiptwhere-demo.en.vtt",
