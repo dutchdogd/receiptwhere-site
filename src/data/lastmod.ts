@@ -7,7 +7,7 @@
 // with no entry is listed without <lastmod>. Blog posts take theirs from frontmatter
 // (`updated`, else `date`); /blog/ takes the newest post's.
 export const PAGE_LASTMOD: Record<string, string> = {
-  "/": "2026-12-14", // the launch flip (Mon 14 Dec), with the Google Play link
+  "/": "2026-12-17", // the demo video (site-video merge, Thu 17 Dec)
   "/features/": "2026-12-14",
   "/pricing/": "2026-12-16", // the FAQ links and the cancel answer (site-aeo merge, Wed 16 Dec)
   "/about/": "2026-12-14",

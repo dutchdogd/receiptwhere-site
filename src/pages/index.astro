@@ -1,12 +1,18 @@
 ---
 // Home, from docs/design/project/Main.dc.html. The receipt is a synthetic example.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import Base from "../layouts/Base.astro";
 import GetOnPlay from "../components/GetOnPlay.astro";
-import { organization, mobileApplication, ORG_ID, SITE } from "../lib/site";
+import { organization, mobileApplication, demoVideo, DEMO, ORG_ID, SITE } from "../lib/site";
 import { getGuide, COURSE_BASE } from "../lib/course";
 
 // The free course block: title and tagline from the course's own index.md.
 const course = (await getGuide()).data;
+
+// The demo section and its VideoObject appear only when all three media files are in
+// public/ (Chat, 2026-12-15): without them the page has no player at all, not a broken one.
+const hasDemo = [DEMO.mp4, DEMO.captions, DEMO.poster].every((p) => existsSync(join(process.cwd(), "public", p)));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -14,6 +20,7 @@ const jsonLd = {
     organization,
     { "@type": "WebSite", "@id": `${SITE}/#website`, name: "ReceiptWhere", url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en-US" },
     mobileApplication,
+    ...(hasDemo ? [demoVideo] : []),
   ],
 };
 
@@ -89,6 +96,21 @@ const who = [
       </div>
     </div>
   </section>
+
+  {/* The demo (Chat, 2026-12-15): self-hosted, native controls, nothing loads until
+      Play (preload="none"), no autoplay. Captions on by default. */}
+  {hasDemo && <section class="section section-tight demo" aria-labelledby="demo">
+    <div class="wrap">
+      <h2 id="demo">See it in action</h2>
+      <video class="demo-video" controls preload="none" playsinline poster={DEMO.poster}
+        width="1920" height="1080" aria-label={`ReceiptWhere demo video, ${DEMO.seconds} seconds, with captions`}>
+        <source src={DEMO.mp4} type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src={DEMO.captions} default>
+        <p>Your browser can't play this video. <a href={DEMO.mp4}>Download the demo (MP4)</a>.</p>
+      </video>
+      {DEMO.youtube && <p class="demo-link"><a href={DEMO.youtube} rel="noopener">Watch on YouTube</a></p>}
+    </div>
+  </section>}
 
   <section class="section" aria-labelledby="why">
     <div class="wrap">

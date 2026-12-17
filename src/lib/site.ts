@@ -39,6 +39,36 @@ export const mobileApplication = {
   sameAs: [PLAY_URL],
 };
 
+/** The product demo (Chat, 2026-12-15): self-hosted under public/media/, never an
+    embedded player (no third-party script or cookie; Privacy Policy section 8). The
+    YouTube copy is only a plain link. tools/check_live.py checks the three files.
+    YOUTUBE_ID: null until the synthetic cut is on YouTube (Chat, 2026-12-17); while it is
+    null there is no "Watch on YouTube" link and no embedUrl/sameAs in the VideoObject. */
+const YOUTUBE_ID: string | null = null;
+export const DEMO = {
+  mp4: "/media/receiptwhere-demo.mp4",
+  captions: "/media/receiptwhere-demo.en.vtt",
+  poster: "/media/receiptwhere-demo-poster.jpg",
+  youtube: YOUTUBE_ID ? `https://youtu.be/${YOUTUBE_ID}` : null,
+  youtubeEmbed: YOUTUBE_ID ? `https://www.youtube.com/embed/${YOUTUBE_ID}` : null,
+  seconds: 55,
+};
+
+/** VideoObject for the demo. Data only: no player is embedded. No ratings. */
+export const demoVideo = {
+  "@type": "VideoObject",
+  "@id": `${SITE}/#demo`,
+  name: "ReceiptWhere demo",
+  description: "ReceiptWhere reads the store, date, total, tax and card, and checks that the numbers add up.",
+  thumbnailUrl: `${SITE}${DEMO.poster}`,
+  uploadDate: "2026-12-15",
+  duration: `PT${DEMO.seconds}S`,
+  contentUrl: `${SITE}${DEMO.mp4}`,
+  ...(DEMO.youtube && DEMO.youtubeEmbed ? { embedUrl: DEMO.youtubeEmbed, sameAs: [DEMO.youtube] } : {}),
+  inLanguage: "en-US",
+  publisher: { "@id": ORG_ID },
+};
+
 /** JSON for a <script type="application/ld+json"> data block, safe inside HTML. */
 export function ldJson(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");

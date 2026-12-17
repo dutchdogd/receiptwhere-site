@@ -131,6 +131,14 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .section .wrap > * + * { margin-top: 40px; }
 .lead { font-size: 18px; line-height: 1.6; color: var(--body); }
 
+/* ── Home: the demo video (content-column width; edge to edge on phones) ── */
+.demo .wrap > * + * { margin-top: 20px; }
+.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
+.demo-link { font-size: 16px; }
+@media (max-width: 560px) {
+  .demo-video { width: calc(100% + 2 * var(--gutter)); margin-left: calc(-1 * var(--gutter)); border-radius: 0; }
+}
+
 .cards { display: flex; flex-wrap: wrap; gap: 24px; list-style: none; padding: 0; }
 .card {
   flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px;
