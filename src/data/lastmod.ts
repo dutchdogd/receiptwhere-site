@@ -11,7 +11,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/features/": "2026-12-14",
   "/pricing/": "2026-12-16", // the FAQ links and the cancel answer (site-aeo merge, Wed 16 Dec)
   "/about/": "2026-12-14",
-  "/faq/": "2026-12-15", // published Tue 15 Dec
+  "/faq/": "2026-12-19", // the cookie answer for two courses (Chat, 18 Dec; go-live day)
   "/resources/": "2026-12-15", // published Tue 15 Dec; links checked December 2026
   "/first-year-guide/": "2026-12-14",
   "/beyond-the-receipt/": "2026-12-19", // Course 2 goes live (go-live day)
