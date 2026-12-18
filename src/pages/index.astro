@@ -6,6 +6,24 @@ import Base from "../layouts/Base.astro";
 import GetOnPlay from "../components/GetOnPlay.astro";
 import { organization, founder, mobileApplication, demoVideo, DEMO, ORG_ID, SITE } from "../lib/site";
 import { getGuide, COURSE_BASE } from "../lib/course";
+import { parseFaq, faqJsonLd } from "../lib/faq";
+
+// "Common questions" (Chat, 2026-12-18): these approved FAQ pairs, in this order, taken
+// from the FAQ source as they are (no text written twice). The FAQPage covers only them.
+const HOME_QUESTIONS = [
+  "What is ReceiptWhere?",
+  "Can I forward email receipts?",
+  "Is my data safe?",
+  "How much does it cost?",
+  "Which devices does it work on?",
+];
+const faqItems = parseFaq().flatMap((g) => g.items);
+const commonQuestions = HOME_QUESTIONS.map((q) => {
+  const item = faqItems.find((i) => i.q === q);
+  if (!item) throw new Error(`Home: FAQ question not found: ${q}`);
+  return item;
+});
+const { "@context": _faqContext, ...homeFaq } = faqJsonLd([{ id: "home", title: "", items: commonQuestions }]);
 
 // The free course block: title and tagline from the course's own index.md.
 const course = (await getGuide()).data;
@@ -22,6 +40,7 @@ const jsonLd = {
     { "@type": "WebSite", "@id": `${SITE}/#website`, name: "ReceiptWhere", url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en-US" },
     mobileApplication,
     ...(hasDemo ? [demoVideo] : []),
+    homeFaq,
   ],
 };
 
@@ -227,6 +246,19 @@ const who = [
         ))}
       </ol>
       <p class="lead levels-note">ReceiptWhere doesn't replace your accounting software. It fills it, with entries you can trace back to the receipt.</p>
+    </div>
+  </section>
+
+  <section class="section section-panel common-questions" aria-labelledby="questions">
+    <div class="wrap">
+      <h2 id="questions">Common questions</h2>
+      {commonQuestions.map((i) => (
+        <div class="qa">
+          <h3>{i.q}</h3>
+          <Fragment set:html={i.html} />
+        </div>
+      ))}
+      <p><a href="/faq/">See all questions</a></p>
     </div>
   </section>
 

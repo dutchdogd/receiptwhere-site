@@ -25,7 +25,19 @@ def webpage(date="2026-12-19"):
     return {"@type": "WebPage", "@id": "x#webpage", "dateModified": date}
 
 
-HOME = page({"@graph": [ORG, PERSON]}, webpage("2026-12-17"))
+def faqpage(*qs):
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": "<p>A.</p>"}} for q in qs]}
+
+
+def questions(*qs, link=True):
+    return ('<section class="section" aria-labelledby="questions"><h2 id="questions">Common questions</h2>'
+            + "".join(f"<div><h3>{q}</h3><p>A.</p></div>" for q in qs)
+            + ('<p><a href="/faq/">See all questions</a></p>' if link else "") + "</section>")
+
+
+QS = ("What is ReceiptWhere?", "Is my data safe?")
+HOME = page({"@graph": [ORG, PERSON, faqpage(*QS)]}, webpage("2026-12-17")) + questions(*QS)
 SITEMAP = ("<urlset><url><loc>https://receiptwhere.com/</loc><lastmod>2026-12-17</lastmod></url>"
            "<url><loc>https://receiptwhere.com/about/</loc><lastmod>2026-12-19</lastmod></url>"
            "<url><loc>https://receiptwhere.com/privacy/</loc><lastmod>2026-12-19</lastmod></url></urlset>")
@@ -64,6 +76,26 @@ class Rules(unittest.TestCase):
         org = dict(ORG, founder={"@type": "Person", "name": "Someone"})
         problems = cj.page_problems(page({"@graph": [org, PERSON]}, webpage("2026-12-17")), "2026-12-17", True, True)
         self.assertTrue(any("founder is" in p for p in problems))
+
+    def home_with(self, faq_nodes, section):
+        return page({"@graph": [ORG, PERSON, *faq_nodes]}, webpage("2026-12-17")) + section
+
+    def test_home_needs_exactly_one_faqpage(self):
+        for nodes_ in ([], [faqpage(*QS), faqpage(*QS)]):
+            problems = cj.page_problems(self.home_with(nodes_, questions(*QS)), "2026-12-17", True, True)
+            self.assertTrue(any("FAQPage nodes" in p for p in problems), problems)
+
+    def test_faqpage_count_matches_visible_h3(self):
+        problems = cj.page_problems(self.home_with([faqpage(*QS)], questions(QS[0])), "2026-12-17", True, True)
+        self.assertTrue(any("2 Questions, the section shows 1" in p for p in problems), problems)
+
+    def test_faqpage_texts_match_visible_h3(self):
+        problems = cj.page_problems(self.home_with([faqpage("Other?", QS[1])], questions(*QS)), "2026-12-17", True, True)
+        self.assertTrue(any("differ" in p for p in problems), problems)
+
+    def test_section_links_to_faq(self):
+        problems = cj.page_problems(self.home_with([faqpage(*QS)], questions(*QS, link=False)), "2026-12-17", True, True)
+        self.assertTrue(any("no link to /faq/" in p for p in problems), problems)
 
     def test_broken_json(self):
         html = '<script type="application/ld+json">{"@type": </script>'

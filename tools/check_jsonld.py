@@ -20,6 +20,7 @@ import json
 import pathlib
 import re
 import sys
+from html import unescape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -97,6 +98,29 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
         if person.get("@type") != "Person" or person.get("worksFor") != {"@id": ORG_ID} \
                 or person.get("sameAs") != [FOUNDER_LINKEDIN] or person.get("jobTitle") != "Founder":
             out.append("the founder Person is missing or incomplete (Person, jobTitle Founder, worksFor, LinkedIn sameAs)")
+        out += home_faq_problems(html, data)
+    return out
+
+
+def home_faq_problems(html: str, data) -> list[str]:
+    """Home's "Common questions" (Chat, 2026-12-18): exactly one FAQPage, with as many
+    Questions as the section has visible <h3>, and the same question texts."""
+    faqs = [n for n in nodes(data) if n.get("@type") == "FAQPage"]
+    if len(faqs) != 1:
+        return [f"{len(faqs)} FAQPage nodes (want exactly 1)"]
+    m = re.search(r'<section[^>]*aria-labelledby="questions"[^>]*>(.*?)</section>', html, re.S)
+    if not m:
+        return ['no "Common questions" section (aria-labelledby="questions")']
+    visible = [unescape(re.sub(r"<[^>]+>", "", h).strip())
+               for h in re.findall(r"<h3[^>]*>(.*?)</h3>", m.group(1), re.S)]
+    named = [q.get("name") for q in faqs[0].get("mainEntity", []) if q.get("@type") == "Question"]
+    out = []
+    if len(named) != len(visible):
+        out.append(f"FAQPage has {len(named)} Questions, the section shows {len(visible)} <h3>")
+    elif named != visible:
+        out.append("FAQPage questions differ from the visible <h3> texts")
+    if 'href="/faq/"' not in m.group(1):
+        out.append('"Common questions" has no link to /faq/')
     return out
 
 

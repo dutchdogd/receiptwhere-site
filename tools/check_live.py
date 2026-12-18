@@ -199,7 +199,7 @@ def jsonld_checks(pages: dict[str, str], sitemap_xml: str) -> list[tuple[bool, s
         problems = check_jsonld.page_problems(html, lastmods.get(path), listed, path == "/")
         what = f"{path} JSON-LD" + (f" (dateModified {lastmods[path]})" if listed else "")
         if path == "/":
-            what += ", founder @id and the 3 Organization sameAs"
+            what += ", founder @id and the 3 Organization sameAs, one FAQPage matching Common questions"
         out.append((not problems, what + (": " + "; ".join(problems) if problems else "")))
     if "/" not in pages:
         out.append((False, "/ was not fetched, so its JSON-LD was not checked"))
