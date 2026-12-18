@@ -132,29 +132,58 @@ def fetch_page_with_retries(base: str, path: str) -> bytes | None:
     return got[0] if got else None
 
 
-COURSE_VERIFY = "/first-year-guide/verify/?token=live-check-not-a-real-token-0000"
+COURSE_TOKEN = "live-check-not-a-real-token-0000"
+COURSE_VERIFY = f"/first-year-guide/verify/?token={COURSE_TOKEN}"
+COURSES_ENABLED = pathlib.Path(__file__).resolve().parent.parent / "courses.enabled"
+# Files a course serves besides its pages (Chat, 2026-12-17): the final-project data.
+COURSE_FILES = {
+    "beyond-the-receipt": ["/course/beyond-the-receipt/sam-october-bank.csv",
+                           "/course/beyond-the-receipt/sam-october-documents.csv"],
+}
 
 
-def course_page_checks(base: str, preview: bool) -> list[tuple[bool, str]]:
-    """Course search rule (Chat, 2026-12-13): a token page is noindex; the landing page
-    is indexable on receiptwhere.com (noindex on pages.dev). Opening a verify link
-    consumes nothing, and this token matches no sign-up. Reachability is retried; the
-    X-Robots-Tag checks are not: a wrong header fails at once."""
+def enabled_courses() -> list[str]:
+    """Course 1 (no switch) and every course switched on in courses.enabled, as
+    course-edge/courses.js parseEnabled reads it: one slug per line, # comments ignored."""
+    lines = (l.split("#", 1)[0].strip() for l in COURSES_ENABLED.read_text(encoding="utf-8").splitlines())
+    return ["first-year-guide"] + sorted({l for l in lines if l} - {"first-year-guide"})
+
+
+def _missing(path: str) -> tuple[bool, str]:
+    return False, f"{path} still answers an error after {sum(RETRY_DELAYS)} s of retries"
+
+
+def course_page_checks(base: str, preview: bool, courses: list[str] | None = None) -> list[tuple[bool, str]]:
+    """Course search rule (Chat, 2026-12-13), for every enabled course: a token page is
+    noindex; the landing page is indexable on receiptwhere.com (noindex on pages.dev).
+    Opening a verify link consumes nothing, and this token matches no sign-up. Plus the
+    course's files (COURSE_FILES) answer 200 as CSV. Reachability is retried; the header
+    checks are not: a wrong header fails at once."""
     results = []
-    shown = "/first-year-guide/verify/?token=…"
-    got = fetch_with_retries(base, COURSE_VERIFY)
-    if got is None:
-        results.append((False, f"{shown} still answers an error after {sum(RETRY_DELAYS)} s of retries"))
-    else:
-        tag = got[1].get("X-Robots-Tag")
-        results.append(("noindex" in (tag or ""), f"{shown} X-Robots-Tag: {tag}"))
-    got = fetch_with_retries(base, "/first-year-guide/")
-    if got is None:
-        results.append((False, f"/first-year-guide/ still answers an error after {sum(RETRY_DELAYS)} s of retries"))
-    elif preview or ".pages.dev" in base:
-        results.append(("noindex" in (got[1].get("X-Robots-Tag") or ""), "/first-year-guide/ noindex on a pages.dev host"))
-    else:
-        results.append((got[1].get("X-Robots-Tag") is None, "/first-year-guide/ landing page has no X-Robots-Tag"))
+    for slug in enabled_courses() if courses is None else courses:
+        shown = f"/{slug}/verify/?token=…"
+        got = fetch_with_retries(base, f"/{slug}/verify/?token={COURSE_TOKEN}")
+        if got is None:
+            results.append(_missing(shown))
+        else:
+            tag = got[1].get("X-Robots-Tag")
+            results.append(("noindex" in (tag or ""), f"{shown} X-Robots-Tag: {tag}"))
+        landing = f"/{slug}/"
+        got = fetch_with_retries(base, landing)
+        if got is None:
+            results.append(_missing(landing))
+        elif preview or ".pages.dev" in base:
+            results.append(("noindex" in (got[1].get("X-Robots-Tag") or ""), f"{landing} noindex on a pages.dev host"))
+        else:
+            results.append((got[1].get("X-Robots-Tag") is None, f"{landing} landing page has no X-Robots-Tag"))
+        for path in COURSE_FILES.get(slug, []):
+            got = fetch_with_retries(base, path)
+            if got is None:
+                results.append(_missing(path))
+            else:
+                ctype = got[1].get("Content-Type", "")
+                results.append((ctype.split(";")[0].strip() == "text/csv" and len(got[0]) > 0,
+                                f"{path} is CSV (Content-Type: {ctype}, {len(got[0])} bytes)"))
     return results
 
 
