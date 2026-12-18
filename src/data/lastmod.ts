@@ -14,6 +14,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/faq/": "2026-12-15", // published Tue 15 Dec
   "/resources/": "2026-12-15", // published Tue 15 Dec; links checked December 2026
   "/first-year-guide/": "2026-12-14",
+  "/beyond-the-receipt/": "2026-12-19", // Course 2 goes live (go-live day)
   "/terms/": "2026-12-08", // published with the website move; effective December 15
-  "/privacy/": "2026-12-08",
+  "/privacy/": "2026-12-19", // our free courses (Course 2 changes 1-7); effective the go-live day
 };
