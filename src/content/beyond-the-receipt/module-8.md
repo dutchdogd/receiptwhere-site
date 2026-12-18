@@ -3,8 +3,8 @@ module: 8
 title: "From financial information to better decisions"
 summary: "Turn what the documents show into decisions, and keep doing it with a monthly review."
 article_title: "From knowing to doing"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-8.mp4"
+video_seconds: 41
 ---
 
 ## Learning goal

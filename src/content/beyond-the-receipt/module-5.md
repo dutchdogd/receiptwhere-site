@@ -3,8 +3,8 @@ module: 5
 title: "Understanding your business expenses"
 summary: "Move from collecting receipts to understanding what it costs to run the business: by purpose, by supplier, and over time."
 article_title: "Where the business money actually goes"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-5.mp4"
+video_seconds: 47
 ---
 
 ## Learning goal

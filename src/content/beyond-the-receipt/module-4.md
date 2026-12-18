@@ -3,8 +3,8 @@ module: 4
 title: "Matching receipts to financial transactions"
 summary: "Match a bank or card statement to its documents in both directions, and sort what is left into the right kind of exception."
 article_title: "Two lists that should agree"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-4.mp4"
+video_seconds: 54
 ---
 
 ## Learning goal
