@@ -5,6 +5,12 @@ export const ORG_ID = `${SITE}/#organization`;
 // The one source for the Google Play listing (live since 14 Dec 2026), exactly as given:
 // no tracking parameters. tools/check_live.py checks the Home #get link against it.
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=com.receiptwhere.app";
+// The launch flip: the full site and the Google Play link went live on Mon 14 Dec 2026.
+// Home's WebPage datePublished (Chat, 2026-12-18).
+export const SITE_LAUNCHED = "2026-12-14";
+export const FOUNDER_ID = `${SITE}/#founder`;
+export const FOUNDER_NAME = "Matthijs van Leeuwen";
+export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/matthysvanleeuwen/";
 
 export const organization = {
   "@type": "Organization",
@@ -14,9 +20,26 @@ export const organization = {
   logo: { "@type": "ImageObject", url: `${SITE}/icons/icon-512.png`, width: 512, height: 512 },
   email: "receipt@receiptwhere.com",
   address: { "@type": "PostalAddress", addressLocality: "Seattle", addressRegion: "WA", addressCountry: "US" },
-  founder: { "@type": "Person", name: "Matthijs van Leeuwen" },
+  founder: { "@id": FOUNDER_ID },
   brand: { "@type": "Brand", name: "ReceiptWhere" },
-  sameAs: ["https://www.youtube.com/@ReceiptWhere"],
+  // Exactly these three (Chat, 2026-12-18); tools/check_live.py checks the list.
+  sameAs: [
+    "https://www.youtube.com/@ReceiptWhere",
+    "https://www.linkedin.com/showcase/receiptwhere/",
+    PLAY_URL,
+  ],
+};
+
+/** The founder (Chat, 2026-12-18): emitted wherever the Organization is, so each page
+    has one Organization and one Person, linked by @id. */
+export const founder = {
+  "@type": "Person",
+  "@id": FOUNDER_ID,
+  name: FOUNDER_NAME,
+  url: `${SITE}/about/`,
+  jobTitle: "Founder",
+  worksFor: { "@id": ORG_ID },
+  sameAs: [FOUNDER_LINKEDIN],
 };
 
 /** The app (Chat, 2026-12-13): plans and prices as on /pricing/ and in the Terms.

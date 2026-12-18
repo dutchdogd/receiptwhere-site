@@ -51,6 +51,7 @@ import zlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from check_protected import manifest, signin_script_hash  # noqa: E402
 from check_stage import PRELAUNCH, STAGES, stage  # noqa: E402
+import check_jsonld  # noqa: E402
 
 SHOW = ["Content-Type", "Content-Security-Policy", "Strict-Transport-Security",
         "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy",
@@ -185,6 +186,24 @@ def course_page_checks(base: str, preview: bool, courses: list[str] | None = Non
                 results.append((ctype.split(";")[0].strip() == "text/csv" and len(got[0]) > 0,
                                 f"{path} is CSV (Content-Type: {ctype}, {len(got[0])} bytes)"))
     return results
+
+
+def jsonld_checks(pages: dict[str, str], sitemap_xml: str) -> list[tuple[bool, str]]:
+    """check_jsonld's rules on the fetched sitemap pages: one result per page."""
+    lastmods = check_jsonld.sitemap_lastmods(sitemap_xml)
+    out = []
+    for path, html in sorted(pages.items()):
+        if path in check_jsonld.STATIC_LEGAL or not path.endswith("/"):
+            continue
+        listed = path in lastmods and not check_jsonld.NOINDEX.search(html)
+        problems = check_jsonld.page_problems(html, lastmods.get(path), listed, path == "/")
+        what = f"{path} JSON-LD" + (f" (dateModified {lastmods[path]})" if listed else "")
+        if path == "/":
+            what += ", founder @id and the 3 Organization sameAs"
+        out.append((not problems, what + (": " + "; ".join(problems) if problems else "")))
+    if "/" not in pages:
+        out.append((False, "/ was not fetched, so its JSON-LD was not checked"))
+    return out
 
 
 def demo_paths() -> dict[str, str]:
@@ -394,16 +413,25 @@ def main() -> int:
                     for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
                    | {"/first-year-guide/", "/llms.txt"})
     soon = []
+    fetched: dict[str, str] = {}
     for path in paths:
         page = fetch_page_with_retries(base, path)
         if page is None:
             check(False, f"{path} (in the sitemap) still answers an error after {sum(RETRY_DELAYS)} s of retries")
             continue
+        fetched[path] = page.decode("utf-8")
         text = re.sub(r"<[^>]+>", " ", page.decode("utf-8"))
         if ANDROID_SOON.search(re.sub(r"\s+", " ", text)):
             soon.append(path)
     check(not soon, f"no page says the Android app is coming soon ({len(paths)} pages"
                     + (f"; found on {' '.join(soon)})" if soon else ")"))
+
+    # JSON-LD (Chat, 2026-12-18): the founder Person and the Organization's three sameAs
+    # on Home; on every indexable sitemap page exactly one dateModified, equal to its
+    # sitemap lastmod (the static protected legal pages excepted).
+    print("-- JSON-LD")
+    for ok, what in jsonld_checks(fetched, body.decode("utf-8")):
+        check(ok, what)
 
     # The demo video on Home (Chat, 2026-12-15): self-hosted files with the right types,
     # Range answered (seeking), and Home loads nothing from another origin.
