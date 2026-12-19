@@ -17,7 +17,8 @@ NEL / Report-To headers: must be absent on receiptwhere.com (the zone's "remove 
 Transform Rule); on other hosts (*.pages.dev, where Pages adds them and the zone's
 rules don't apply) reported without failing.
 robots.txt (both stages): no Cloudflare Managed Content block, "Allow: /", no
-Disallow rule; launch also the Sitemap line. Launch: a course token page
+Disallow rule; launch also the Sitemap line and an "Allow: /"-only group for each
+crawler in ROBOTS_AGENTS. Launch: a course token page
 (/first-year-guide/verify/?token=…) answers X-Robots-Tag noindex; the course landing
 page has none on receiptwhere.com.
 
@@ -57,6 +58,32 @@ SHOW = ["Content-Type", "Content-Security-Policy", "Strict-Transport-Security",
         "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy",
         "X-Frame-Options", "X-Robots-Tag"]
 UA = {"User-Agent": "site-deploy-check/1.0"}
+# Search and AI crawlers named in robots.txt, each with its own group carrying the
+# same rules as * (Chat, 2026-12-19). Tokens as their operators document them.
+ROBOTS_AGENTS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+                 "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot",
+                 "Applebot-Extended", "Amazonbot", "bingbot", "CCBot", "meta-externalagent",
+                 "meta-externalfetcher", "Bytespider", "DuckAssistBot", "MistralAI-User", "Diffbot")
+
+
+def robots_groups(text: str) -> dict:
+    """robots.txt -> {user-agent (lowercase): [rule lines, lowercased]} (RFC 9309 groups)."""
+    groups, agents, rules_started = {}, [], False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        key, value = (s.strip() for s in line.split(":", 1))
+        if key.lower() == "user-agent":
+            if rules_started:
+                agents, rules_started = [], False
+            agents.append(value.lower())
+            groups.setdefault(value.lower(), [])
+        elif key.lower() in ("allow", "disallow") and agents:
+            rules_started = True
+            for a in agents:
+                groups[a].append(f"{key.lower()}: {value}")
+    return groups
 # What a browser sends for a page view: Cloudflare injects scripts (the Web Analytics
 # beacon) into HTML for such requests even with every Web Analytics switch off
 # (8 Dec 2026; fixed by the zone's "no RUM" Configuration Rule).
@@ -442,6 +469,10 @@ def main() -> int:
     text = body.decode("utf-8")
     check("Allow: /" in text and "Sitemap: https://receiptwhere.com/sitemap.xml" in text,
           "/robots.txt allows all and points to the sitemap")
+    groups = robots_groups(text)
+    missing = [a for a in ROBOTS_AGENTS if groups.get(a.lower()) != ["allow: /"]]
+    check(not missing, f"/robots.txt has an Allow: / group, and nothing else, for each of the {len(ROBOTS_AGENTS)} named crawlers"
+                       + (f": missing or different for {', '.join(missing)}" if missing else ""))
     body, headers = fetch(base + "/sitemap.xml")
     check(body.startswith(b"<?xml") and b"<urlset" in body and b"https://receiptwhere.com/</loc>" in body,
           f"/sitemap.xml served ({headers.get('Content-Type')}), canonical apex URLs")
