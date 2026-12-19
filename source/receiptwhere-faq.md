@@ -104,7 +104,7 @@ Yes. Our free email course, [*The First-Year Business Records Guide*](/first-yea
 Your documents are stored in North America, only to provide the service to you. You keep ownership of everything you upload. Full card and account numbers are masked to the last four digits in the text we store and search; your original image stays unchanged as your record.
 
 ### Do you sell my data or show ads?
-No. We don't sell your data, show ads, or send marketing email without your consent. Our website uses no ads or analytics, and sets no cookies except one that keeps you signed in to our free course.
+No. We don't sell your data, show ads, or send marketing email without your consent. Our website uses no ads or analytics, and sets no cookies except one for each of our free courses you take, which keeps you signed in to that course.
 
 ### Does ReceiptWhere give tax advice?
 No. ReceiptWhere organizes your records and shows what it read. You are responsible for checking details before relying on them for taxes or bookkeeping, and for tax questions please ask a tax professional.

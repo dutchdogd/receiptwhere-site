@@ -43,7 +43,7 @@ INDEXABLE = headers()
 
 
 class CoursePages(unittest.TestCase):
-    def run_with(self, answers: dict):
+    def run_with(self, answers: dict, courses=("first-year-guide",)):
         """answers: url -> list of answers, one per request; 404 raises, a Message is a 200."""
         calls, sleeps = [], []
 
@@ -57,8 +57,21 @@ class CoursePages(unittest.TestCase):
         with mock.patch.object(check_live, "fetch", fake_fetch), \
              mock.patch.object(check_live.time, "sleep", sleeps.append), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
-            results = check_live.course_page_checks(BASE, preview=False)
+            results = check_live.course_page_checks(BASE, preview=False, courses=list(courses))
         return results, calls, sleeps, out.getvalue()
+
+    def test_course_2_pages_and_csvs(self):
+        c2 = BASE + "/beyond-the-receipt"
+        csv = headers(Content_Type="text/csv; charset=utf-8")
+        answers = {VERIFY: [NOINDEX], LANDING: [INDEXABLE],
+                   c2 + "/verify/?token=" + check_live.COURSE_TOKEN: [NOINDEX], c2 + "/": [404, INDEXABLE],
+                   BASE + "/course/beyond-the-receipt/sam-october-bank.csv": [csv],
+                   BASE + "/course/beyond-the-receipt/sam-october-documents.csv": [headers(Content_Type="text/html")]}
+        results, calls, sleeps, out = self.run_with(answers, courses=("first-year-guide", "beyond-the-receipt"))
+        self.assertEqual([ok for ok, _ in results], [True, True, True, True, True, False])
+        self.assertEqual(sleeps, [15])
+        self.assertIn("/beyond-the-receipt/ answers 200 on retry 1", out)
+        self.assertIn("sam-october-documents.csv is CSV (Content-Type: text/html", results[-1][1])
 
     def test_404_then_200_passes_with_info_line(self):
         results, calls, sleeps, out = self.run_with({VERIFY: [404, NOINDEX], LANDING: [INDEXABLE]})
@@ -82,6 +95,15 @@ class CoursePages(unittest.TestCase):
         self.assertEqual(calls, [VERIFY, LANDING])
         self.assertEqual([ok for ok, _ in results], [False, False])
         self.assertEqual(out, "")
+
+
+class Enabled(unittest.TestCase):
+    def test_course_1_always_plus_switched_courses(self):
+        text = "# To switch Course 2 on, add a line: beyond-the-receipt\n\nbeyond-the-receipt  # on\n"
+        with mock.patch.object(check_live.pathlib.Path, "read_text", return_value=text):
+            self.assertEqual(check_live.enabled_courses(), ["first-year-guide", "beyond-the-receipt"])
+        with mock.patch.object(check_live.pathlib.Path, "read_text", return_value="# nothing on\n"):
+            self.assertEqual(check_live.enabled_courses(), ["first-year-guide"])
 
 
 if __name__ == "__main__":
