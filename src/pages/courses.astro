@@ -11,11 +11,12 @@ import { courseLive } from "../lib/course-switch.mjs";
 import { organization, founder, ORG_ID, FOUNDER_ID, FOUNDER_BIO, PROGRAM_NAME, PROGRAM_PATH, PROGRAM_ID, SITE } from "../lib/site";
 
 // The program logo (Chat, 2026-12-18), self-hosted in public/images/sbrp/: on the dark
-// header the LIGHT wordmark (white text) from 700 px, the icon below; alt "Smart Business
-// Records Program". The navy wordmark is for light backgrounds only. Shown, and
-// logo-512.png used as the program's JSON-LD image, only when the files are there.
+// header the LIGHT no-line wordmark (white text, no "Free courses by ReceiptWhere" line)
+// from 700 px, the icon below; alt "Smart Business Records Program". The navy wordmark is
+// for light backgrounds only. Shown, and logo-512.png used as the program's JSON-LD
+// image, only when the files are there.
 const LOGO = "/images/sbrp";
-const logoFiles = ["wordmark-light-480.webp", "wordmark-light-960.webp", "wordmark-light-960.png", "icon-96.webp", "icon-192.webp", "icon-192.png", "logo-512.png"];
+const logoFiles = ["wordmark-light-noline-480.webp", "wordmark-light-noline-960.webp", "wordmark-light-noline-960.png", "icon-96.webp", "icon-192.webp", "icon-192.png", "logo-512.png"];
 const hasLogo = logoFiles.every((f) => existsSync(join(process.cwd(), "public", LOGO, f)));
 
 /** The promise: the tagline without its leading "N ... modules[...]." sentence. */
@@ -101,8 +102,8 @@ const disclaimer = "These courses are general education about recordkeeping and 
     <div class="wrap stack">
       {hasLogo && (
         <picture class="program-logo">
-          <source media="(min-width: 700px)" type="image/webp" srcset={`${LOGO}/wordmark-light-480.webp 1x, ${LOGO}/wordmark-light-960.webp 2x`} width="480" height="120">
-          <source media="(min-width: 700px)" type="image/png" srcset={`${LOGO}/wordmark-light-960.png 2x`} width="480" height="120">
+          <source media="(min-width: 700px)" type="image/webp" srcset={`${LOGO}/wordmark-light-noline-480.webp 1x, ${LOGO}/wordmark-light-noline-960.webp 2x`} width="480" height="115">
+          <source media="(min-width: 700px)" type="image/png" srcset={`${LOGO}/wordmark-light-noline-960.png 2x`} width="480" height="115">
           <source type="image/webp" srcset={`${LOGO}/icon-96.webp 1x, ${LOGO}/icon-192.webp 2x`} width="96" height="96">
           <img src={`${LOGO}/icon-192.png`} width="96" height="96" alt="Smart Business Records Program">
         </picture>
