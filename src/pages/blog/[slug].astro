@@ -6,6 +6,7 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
+import { postFaqPage } from "../../lib/post-faq";
 
 // The BlogPosting author (Chat, 2026-12-13 and 18): the founder is the site-wide Person
 // node (@id #founder, url /about/); another author is a plain Person with no url until
@@ -33,8 +34,7 @@ const ogImage = crops?.og ?? `/blog/${post.id}/og.png`;
 const image = crops
   ? crops.schema.map((c) => ({ "@type": "ImageObject", url: new URL(c.src, SITE).href, width: c.width, height: c.height }))
   : { "@type": "ImageObject", url: `${url}og.png`, width: 1200, height: 630 };
-const jsonLd = {
-  "@context": "https://schema.org",
+const posting = {
   "@type": "BlogPosting",
   "@id": `${url}#post`,
   headline: d.title,
@@ -53,6 +53,12 @@ const jsonLd = {
   inLanguage: "en-US",
   isPartOf: { "@type": "Blog", name: "ReceiptWhere blog", url: `${SITE}/blog/` },
 };
+// A "## Common questions" section in the post (Chat, 2026-12-19): its FAQPage, built
+// from the same Markdown the page shows. Only that section; posts without one get none.
+const faqPage = postFaqPage(post.body, url);
+const jsonLd = faqPage
+  ? { "@context": "https://schema.org", "@graph": [posting, faqPage] }
+  : { "@context": "https://schema.org", ...posting };
 ---
 <Base title={`${d.title}: ReceiptWhere`} description={d.description} path={`/blog/${post.id}/`} current="blog"
   ogImage={ogImage} ogImageAlt={d.cover ? d.coverAlt : undefined} ogType="article" published={d.date} modified={d.updated} tags={d.tags} noindex={d.draft}
@@ -90,8 +96,9 @@ const jsonLd = {
     </div>
     <footer class="post-foot">
       <div class="post-col">
-        {/* The standard closing line, approved by Chat (2026-12-18). */}
-        <p class="post-program">Want to go further? The free <a href={PROGRAM_PATH}>{PROGRAM_NAME}</a> has two short courses on keeping your business records and putting them to work.</p>
+        {/* The standard closing line, approved by Chat (2026-12-18); off for a post that
+            ends with its own program section (programLine: false). */}
+        {d.programLine && <p class="post-program">Want to go further? The free <a href={PROGRAM_PATH}>{PROGRAM_NAME}</a> has two short courses on keeping your business records and putting them to work.</p>}
         {d.tags.length > 0 && (
           <ul class="tags" aria-label="Tags">
             {d.tags.map((t) => <li><a href={`/blog/tags/${tagSlug(t)}/`}>{t}</a></li>)}

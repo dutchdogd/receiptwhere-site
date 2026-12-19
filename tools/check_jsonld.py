@@ -101,7 +101,32 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
                 or person.get("sameAs") != [FOUNDER_LINKEDIN] or person.get("jobTitle") != "Founder":
             out.append("the founder Person is missing or incomplete (Person, jobTitle Founder, worksFor, LinkedIn sameAs)")
         out += home_faq_problems(html, data)
+    elif any(n.get("@type") == "FAQPage" for n in nodes(data)) and 'class="post"' in html:
+        out += post_faq_problems(html, data)
     return out
+
+
+def _text(fragment: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
+
+
+def post_faq_problems(html: str, data) -> list[str]:
+    """A blog post's "Common questions" (Chat, 2026-12-19): exactly one FAQPage, whose
+    questions and answers are the section's visible bold questions and their answers,
+    word for word, in order."""
+    faqs = [n for n in nodes(data) if n.get("@type") == "FAQPage"]
+    if len(faqs) != 1:
+        return [f"{len(faqs)} FAQPage nodes (want exactly 1)"]
+    m = re.search(r"<h2[^>]*>Common questions</h2>(.*?)(?=<h2|<hr|</div>)", html, re.S)
+    if not m:
+        return ['FAQPage but no "Common questions" <h2> in the post']
+    visible = [(_text(q), _text(a)) for q, a in
+               re.findall(r"<p><strong>(.*?)</strong>(.*?)</p>", m.group(1), re.S)]
+    named = [(q.get("name"), (q.get("acceptedAnswer") or {}).get("text"))
+             for q in faqs[0].get("mainEntity", []) if q.get("@type") == "Question"]
+    if len(named) != len(visible):
+        return [f"FAQPage has {len(named)} Questions, the section shows {len(visible)}"]
+    return [f"FAQPage differs from the page at: {v[0]!r}" for v, n in zip(visible, named) if v != n]
 
 
 def home_faq_problems(html: str, data) -> list[str]:

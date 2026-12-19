@@ -28,6 +28,9 @@ const blog = defineCollection({
         // the post page then shows it once, from the body. Lists, the social card and
         // the structured data still use the cover.
         coverInBody: z.boolean().default(false),
+        // The standard program closing line under the post. false when the post ends
+        // with its own program section, so the link isn't shown twice.
+        programLine: z.boolean().default(true),
         // Drafts are built only for previews (SITE_DRAFTS=1), never for production.
         draft: z.boolean().default(false),
       })
