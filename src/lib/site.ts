@@ -11,6 +11,15 @@ export const SITE_LAUNCHED = "2026-12-14";
 export const FOUNDER_ID = `${SITE}/#founder`;
 export const FOUNDER_NAME = "Matthijs van Leeuwen";
 export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/matthysvanleeuwen/";
+// The approved founder text (Chat, 2026-12-18), verbatim: About's "Who's behind
+// ReceiptWhere" and the /courses/ founder line both use it, so they cannot drift apart.
+export const FOUNDER_BIO = "ReceiptWhere is built by Matthijs van Leeuwen, founder of DuoNex AI LLC in the Seattle area. He holds master's degrees in business economics and fiscal economics, spent eight years leading product management for financial applications at a major ERP provider, and has taught finance and taxation.";
+
+// The Smart Business Records Program (Chat, 2026-12-18): the two free courses, with
+// their hub at /courses/. Use this exact name everywhere.
+export const PROGRAM_NAME = "Smart Business Records Program";
+export const PROGRAM_PATH = "/courses/";
+export const PROGRAM_ID = `${SITE}${PROGRAM_PATH}#program`;
 
 export const organization = {
   "@type": "Organization",

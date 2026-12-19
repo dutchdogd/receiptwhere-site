@@ -8,7 +8,7 @@ import { render } from "astro:content";
 import Course from "../../layouts/Course.astro";
 import CourseSignup from "../../components/CourseSignup.astro";
 import { getGuide, getModules, course as courseOf, C1, C2 } from "../../lib/course";
-import { organization, founder, FOUNDER_ID, SITE } from "../../lib/site";
+import { organization, founder, FOUNDER_ID, PROGRAM_ID, SITE } from "../../lib/site";
 
 const guide = await getGuide(C2);
 const modules = await getModules(C2);
@@ -28,6 +28,7 @@ const jsonLd = {
   provider: organization,
   author: founder,
   creator: { "@id": FOUNDER_ID },
+  isPartOf: { "@id": PROGRAM_ID },
   isAccessibleForFree: true,
   inLanguage: "en-US",
   coursePrerequisites: `${SITE}${courseOf(C1).base}/`,
@@ -35,7 +36,7 @@ const jsonLd = {
 };
 ---
 <Course title={`${g.title}: a free course from ReceiptWhere`} description={g.subtitle} path={`${base}/`}
-  eyebrow={g.program} heading={g.title} lead={g.subtitle} noindex={false} jsonLd={jsonLd} course={C2}>
+  eyebrow={g.program} crumb={2} heading={g.title} lead={g.subtitle} noindex={false} jsonLd={jsonLd} course={C2}>
   <p slot="hero" class="course-tagline">{g.tagline}</p>
   <ul class="course-facts" slot="hero">
     <li>About {hours} hours</li>

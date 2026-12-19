@@ -13,6 +13,15 @@ export interface ResourceLink { label: string; href: string; text: string }
 export interface ResourceSection { id: string; title: string; intro?: string; links: ResourceLink[] }
 
 export const RESOURCES: ResourceSection[] = [
+  // The program first; sentence approved by Chat (2026-12-18).
+  {
+    id: "courses",
+    title: "Free courses",
+    links: [
+      { label: "Smart Business Records Program", href: "/courses/",
+        text: "Our two free courses: keep your business records right from day one, then put them to work. A free certificate for each, and no ReceiptWhere account required." },
+    ],
+  },
   {
     id: "advice",
     title: "Free advice and mentoring",
@@ -72,8 +81,6 @@ export const RESOURCES: ResourceSection[] = [
     id: "receiptwhere",
     title: "From ReceiptWhere",
     links: [
-      { label: "Free course: The First-Year Business Records Guide", href: "/first-year-guide/",
-        text: "Our free email course on keeping your business records in order in your first year." },
       { label: "FAQ", href: "/faq/",
         text: "Answers to common questions about ReceiptWhere, scanning receipts and how long to keep them." },
       { label: "Blog", href: "/blog/",

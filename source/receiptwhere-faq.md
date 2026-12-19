@@ -93,8 +93,8 @@ ReceiptWhere is one product that grows with your needs:
 
 ReceiptWhere doesn't replace your accounting software. It fills it.
 
-### Do you have a free course?
-Yes. Our free email course, [*The First-Year Business Records Guide*](/first-year-guide/), walks you through keeping your records in order.
+### Do you offer free courses?
+Yes. The [Smart Business Records Program](/courses/) has two free courses: *The First-Year Business Records Guide* teaches you to keep your business records right from day one, and *Beyond the Receipt* shows you how to put them to work. Each comes with a free certificate, and no ReceiptWhere account is required.
 
 ---
 

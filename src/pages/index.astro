@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Base from "../layouts/Base.astro";
 import GetOnPlay from "../components/GetOnPlay.astro";
-import { organization, founder, mobileApplication, demoVideo, DEMO, ORG_ID, SITE } from "../lib/site";
+import { organization, founder, mobileApplication, demoVideo, DEMO, ORG_ID, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../lib/site";
 import { getGuide, COURSE_BASE } from "../lib/course";
 import { parseFaq, faqJsonLd } from "../lib/faq";
 
@@ -249,7 +249,18 @@ const who = [
     </div>
   </section>
 
-  <section class="section section-panel common-questions" aria-labelledby="questions">
+  {/* The program block, approved by Chat (2026-12-18). */}
+  <section class="section section-panel program" aria-labelledby="program">
+    <div class="wrap">
+      <div class="card card-white course-callout">
+        <h2 id="program">Free: the {PROGRAM_NAME}</h2>
+        <p>Two short courses that teach you to keep your business records and put them to work, with a free certificate for each.</p>
+        <a class="btn btn-amber" href={PROGRAM_PATH}>See the free courses</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section common-questions" aria-labelledby="questions">
     <div class="wrap">
       <h2 id="questions">Common questions</h2>
       {commonQuestions.map((i) => (

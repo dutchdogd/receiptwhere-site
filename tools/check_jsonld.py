@@ -10,6 +10,8 @@ For every page in dist/:
   exactly one dateModified, equal to its sitemap <lastmod>.
 Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exactly
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
+/courses/: the program node and one ItemList of the live courses (program_problems);
+each course landing page's Course isPartOf the program.
 
 Usage: python tools/check_jsonld.py      (after npm run build)
 Standard library only.
@@ -124,6 +126,54 @@ def home_faq_problems(html: str, data) -> list[str]:
     return out
 
 
+PROGRAM_PATH = "/courses/"
+PROGRAM_ID = f"{SITE}{PROGRAM_PATH}#program"
+COURSE_SLUGS = ["first-year-guide", "beyond-the-receipt"]  # program order
+
+
+def program_problems(path: str, html: str, live_slugs: list[str]) -> list[str]:
+    """The Smart Business Records Program (Chat, 2026-12-18). On /courses/: the program
+    node, and one ItemList of the live courses, in order, each a Course whose author and
+    creator are the founder and which isPartOf the program. On a course landing page:
+    its Course isPartOf the program."""
+    try:
+        data = blocks(html)
+    except json.JSONDecodeError:
+        return []  # reported by page_problems
+    course_id = lambda slug: f"{SITE}/{slug}/#course"  # noqa: E731
+    if path == PROGRAM_PATH:
+        out = []
+        programs = [n for n in nodes(data) if n.get("@id") == PROGRAM_ID and len(n) > 1]
+        if len(programs) != 1:
+            out.append(f"{len(programs)} program nodes ({PROGRAM_ID}; want exactly 1)")
+        elif programs[0].get("hasCourse") != [{"@id": course_id(s)} for s in live_slugs]:
+            out.append(f"program hasCourse is {programs[0].get('hasCourse')!r}")
+        lists = [n for n in nodes(data) if n.get("@type") == "ItemList"]
+        if len(lists) != 1:
+            return out + [f"{len(lists)} ItemList nodes (want exactly 1)"]
+        items = [e.get("item", {}) for e in lists[0].get("itemListElement", [])]
+        if [i.get("@id") for i in items] != [course_id(s) for s in live_slugs]:
+            out.append(f"ItemList holds {[i.get('@id') for i in items]!r}, not the live courses {live_slugs!r} in order")
+        for i in items:
+            if i.get("@type") != "Course" or i.get("isPartOf") != {"@id": PROGRAM_ID} \
+                    or i.get("author") != {"@id": FOUNDER_ID} or i.get("creator") != {"@id": FOUNDER_ID}:
+                out.append(f"{i.get('@id')}: not a Course with isPartOf the program and the founder as author and creator")
+        return out
+    slug = path.strip("/")
+    if slug in COURSE_SLUGS:
+        courses = [n for n in nodes(data) if n.get("@type") == "Course"]
+        if len(courses) != 1 or courses[0].get("isPartOf") != {"@id": PROGRAM_ID}:
+            return [f"the Course node is not isPartOf {PROGRAM_ID}"]
+    return []
+
+
+def live_courses() -> list[str]:
+    """Course 1 always; Course 2 when courses.enabled lists it (launch builds)."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from check_stage import enabled_courses
+    return [s for s in COURSE_SLUGS if s == "first-year-guide" or s in enabled_courses()]
+
+
 def sitemap_lastmods(xml: str) -> dict[str, str | None]:
     out = {}
     for loc, lm in re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]+)</lastmod>)?", xml):
@@ -146,7 +196,11 @@ def main() -> int:
             return 0
         print("NO   dist/sitemap.xml is missing from a launch build")
         return 1
-    listed =sitemap_lastmods((DIST / "sitemap.xml").read_text(encoding="utf-8"))
+    listed = sitemap_lastmods((DIST / "sitemap.xml").read_text(encoding="utf-8"))
+    live = live_courses()
+    if PROGRAM_PATH not in listed:
+        print(f"NO   {PROGRAM_PATH} is not in the sitemap")
+        return 1
     failed = 0
     checked = 0
     for f in sorted(DIST.rglob("*.html")):
@@ -156,6 +210,7 @@ def main() -> int:
             continue
         indexable_listed = path in listed and not NOINDEX.search(html)
         problems = page_problems(html, listed.get(path), indexable_listed, path == "/")
+        problems += program_problems(path, html, live)
         checked += 1
         for p in problems:
             print(f"NO   {path}: {p}")
