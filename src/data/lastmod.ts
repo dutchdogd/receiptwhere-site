@@ -10,7 +10,7 @@
 /** The day the Smart Business Records Program pages go public (branch courses-hub,
     after the Course 2 go-live). Set it to the merge day; the blog post's `updated`
     front matter carries the same date. */
-export const PROGRAM_DAY = "2026-12-21";
+export const PROGRAM_DAY = "2026-12-19";
 
 export const PAGE_LASTMOD: Record<string, string> = {
   "/": PROGRAM_DAY, // the program block above "Common questions"
