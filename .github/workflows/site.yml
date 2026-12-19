@@ -94,6 +94,9 @@ jobs:
       - name: Brand rules (colours only as tokens, no Pin Amber text on white, mark untouched)
         run: python tools/check_brand.py
 
+      - name: JSON-LD (no duplicate @id, one Organization and founder, one dateModified = sitemap lastmod)
+        run: python tools/check_jsonld.py
+
       - name: Course edge layer (sign-up, verify, gating, progress, certificate, delete; both courses)
         run: node --test course-edge/router.test.mjs course-edge/course2.test.mjs
 

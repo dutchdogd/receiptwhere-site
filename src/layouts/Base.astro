@@ -4,7 +4,8 @@
 import "../styles/site.css";
 import Mark from "../components/Mark.astro";
 import Wordmark from "../components/Wordmark.astro";
-import { ldJson } from "../lib/site";
+import { ldJson, SITE, SITE_LAUNCHED } from "../lib/site";
+import { lastmodOf } from "../lib/lastmod";
 import { color } from "../lib/brand";
 
 type Page = "home" | "features" | "pricing" | "about" | "blog" | "faq" | "resources" | "course";
@@ -37,6 +38,20 @@ const { title, description, path, current, ogImage = "/og/default.png", ogImageA
         published, modified, tags = [], noindex = false, noCanonical = false, jsonLd, footerNote } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
+// WebPage on every indexable page (Chat, 2026-12-18): dateModified is the page's sitemap
+// lastmod (src/lib/lastmod.ts), the only dateModified on the page. Noindex pages get none.
+const lastmod = noindex ? undefined : await lastmodOf(path);
+const webPage = lastmod && {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": `${canonical}#webpage`,
+  url: canonical,
+  name: title,
+  isPartOf: { "@id": `${SITE}/#website` },
+  inLanguage: "en-US",
+  ...(path === "/" ? { datePublished: SITE_LAUNCHED } : {}),
+  dateModified: lastmod,
+};
 const year = new Date().getFullYear();
 
 // No "Sign in" until app.receiptwhere.com exists (Chat, S2).
@@ -68,6 +83,7 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 {jsonLd !== undefined && <script is:inline type="application/ld+json" set:html={ldJson(jsonLd)} />}
+{webPage && <script is:inline type="application/ld+json" set:html={ldJson(webPage)} />}
 <link rel="alternate" type="application/rss+xml" title="ReceiptWhere blog" href="/blog/rss.xml">
 <meta property="og:site_name" content="ReceiptWhere">
 <meta property="og:type" content={ogType}>

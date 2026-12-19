@@ -7,10 +7,10 @@
 // with no entry is listed without <lastmod>. Blog posts take theirs from frontmatter
 // (`updated`, else `date`); /blog/ takes the newest post's.
 export const PAGE_LASTMOD: Record<string, string> = {
-  "/": "2026-12-17", // the demo video (site-video merge, Thu 17 Dec)
+  "/": "2026-12-19", // "Common questions" (aeo-person, ships with Course 2 on the go-live day)
   "/features/": "2026-12-14",
   "/pricing/": "2026-12-16", // the FAQ links and the cancel answer (site-aeo merge, Wed 16 Dec)
-  "/about/": "2026-12-14",
+  "/about/": "2026-12-19", // "Who's behind ReceiptWhere" (ships with Course 2)
   "/faq/": "2026-12-19", // the cookie answer for two courses (Chat, 18 Dec; go-live day)
   "/resources/": "2026-12-15", // published Tue 15 Dec; links checked December 2026
   "/first-year-guide/": "2026-12-14",

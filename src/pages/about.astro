@@ -4,6 +4,7 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import { founderPhoto } from "../data/about";
+import { FOUNDER_LINKEDIN } from "../lib/site";
 
 const principles = [
   { title: "Simple", text: "You capture the receipt. ReceiptWhere does the rest. No categories to maintain, no forms to fill." },
@@ -34,6 +35,16 @@ const principles = [
       <div class="cols">
         {principles.map((c) => (<div class="col"><h3>{c.title}</h3><p>{c.text}</p></div>))}
       </div>
+    </div>
+  </section>
+
+  {/* Approved text, verbatim (Chat, 2026-12-18). A plain link only: no photo, embed,
+      badge or LinkedIn script. */}
+  <section class="section" aria-labelledby="behind">
+    <div class="wrap">
+      <h2 id="behind">Who's behind ReceiptWhere</h2>
+      <p>ReceiptWhere is built by Matthijs van Leeuwen, founder of DuoNex AI LLC in the Seattle area. He holds master's degrees in business economics and fiscal economics, spent eight years leading product management for financial applications at a major ERP provider, and has taught finance and taxation.</p>
+      <p><a href={FOUNDER_LINKEDIN} rel="noopener">Matthijs van Leeuwen on LinkedIn</a></p>
     </div>
   </section>
 

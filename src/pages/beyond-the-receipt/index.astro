@@ -8,7 +8,7 @@ import { render } from "astro:content";
 import Course from "../../layouts/Course.astro";
 import CourseSignup from "../../components/CourseSignup.astro";
 import { getGuide, getModules, course as courseOf, C1, C2 } from "../../lib/course";
-import { organization, SITE } from "../../lib/site";
+import { organization, founder, FOUNDER_ID, SITE } from "../../lib/site";
 
 const guide = await getGuide(C2);
 const modules = await getModules(C2);
@@ -26,6 +26,8 @@ const jsonLd = {
   description: g.subtitle,
   url,
   provider: organization,
+  author: founder,
+  creator: { "@id": FOUNDER_ID },
   isAccessibleForFree: true,
   inLanguage: "en-US",
   coursePrerequisites: `${SITE}${courseOf(C1).base}/`,
