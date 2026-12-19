@@ -1,12 +1,21 @@
 ---
 // /courses/: the Smart Business Records Program, the hub for the free courses
 // (Chat, 2026-12-18). Course facts and promises come from each course's index.md
-// (the approved landing-page wording); the founder text is the approved bio. Copy marked
-// DRAFT waits for Chat's approval. No script; no third-party requests.
+// (the approved landing-page wording); the founder text is the approved bio. All copy
+// approved by Chat (2026-12-18). No script; no third-party requests.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import Base from "../layouts/Base.astro";
 import { getGuide, course as courseOf, C1, C2 } from "../lib/course";
 import { courseLive } from "../lib/course-switch.mjs";
 import { organization, founder, ORG_ID, FOUNDER_ID, FOUNDER_BIO, PROGRAM_NAME, PROGRAM_PATH, PROGRAM_ID, SITE } from "../lib/site";
+
+// The program logo (Chat, 2026-12-18), self-hosted in public/images/sbrp/: the wordmark
+// on wide screens, the icon on phones, alt "Smart Business Records Program". Shown, and
+// used as the program's JSON-LD image, only when the files are there.
+const LOGO = "/images/sbrp";
+const logoFiles = ["wordmark-480.webp", "wordmark-960.webp", "wordmark-960.png", "icon-96.webp", "icon-192.webp", "icon-192.png", "logo-512.png"];
+const hasLogo = logoFiles.every((f) => existsSync(join(process.cwd(), "public", LOGO, f)));
 
 /** The promise: the tagline without its leading "N ... modules[...]." sentence. */
 const promise = (tagline: string) => {
@@ -46,6 +55,7 @@ const jsonLd = {
       description: subtitle,
       url: `${SITE}${PROGRAM_PATH}`,
       provider: { "@id": ORG_ID },
+      ...(hasLogo ? { image: { "@type": "ImageObject", url: `${SITE}${LOGO}/logo-512.png`, width: 512, height: 512 } } : {}),
       isAccessibleForFree: true,
       inLanguage: "en-US",
       hasCourse: cards.map((c) => ({ "@id": `${urlOf(c.slug)}#course` })),
@@ -76,7 +86,7 @@ const jsonLd = {
   ],
 };
 
-// DRAFT copy for Chat's approval (2026-12-18).
+// Approved by Chat (2026-12-18).
 const steps = [
   { title: "Sign up with your email", text: "Enter your email on the course page and confirm it. No ReceiptWhere account required." },
   { title: "Learn at your own pace", text: "Short modules, each with an article, a worked example and an exercise. Your progress is saved." },
@@ -88,6 +98,14 @@ const disclaimer = "These courses are general education about recordkeeping and 
   current="course" jsonLd={jsonLd} footerNote={disclaimer}>
   <section class="page-hero">
     <div class="wrap stack">
+      {hasLogo && (
+        <picture class="program-logo">
+          <source media="(min-width: 700px)" type="image/webp" srcset={`${LOGO}/wordmark-480.webp 1x, ${LOGO}/wordmark-960.webp 2x`} width="480" height="120">
+          <source media="(min-width: 700px)" type="image/png" srcset={`${LOGO}/wordmark-960.png 2x`} width="480" height="120">
+          <source type="image/webp" srcset={`${LOGO}/icon-96.webp 1x, ${LOGO}/icon-192.webp 2x`} width="96" height="96">
+          <img src={`${LOGO}/icon-192.png`} width="96" height="96" alt="Smart Business Records Program">
+        </picture>
+      )}
       <p class="eyebrow eyebrow-amber">Free courses</p>
       <h1>{PROGRAM_NAME}</h1>
       <p class="course-lead">{subtitle}</p>
