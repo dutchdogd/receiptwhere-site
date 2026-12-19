@@ -187,6 +187,13 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .hero-art img { display: block; width: 100%; height: auto; }
 /* From 700 px up the wide image takes its own row below the text, at most the content width (1160 px). */
 @media (min-width: 700px) { .hero-art { flex-basis: 100%; } .hero-art picture { max-width: var(--content); margin: 0 auto; } }
+/* From 700 px up the text block above it is centered: eyebrow, headline, both paragraphs,
+   the button row and the note share one width of at most 740 px (Chat, 2026-12-19). */
+@media (min-width: 700px) {
+  .hero-text { flex-basis: 100%; max-width: 740px; margin: 0 auto; align-items: center; text-align: center; }
+  .hero .intro, .hero .reads-line { max-width: none; }
+  .hero .actions { justify-content: center; }
+}
 
 /* "What you get": exported records as a spreadsheet (synthetic example) */
 .output .lead { color: var(--muted); }
