@@ -14,7 +14,7 @@ ReceiptWhere also runs the Smart Business Records Program: free courses that tea
 | Tagline | Every receipt, read and checked. |
 | Platform | Android, United States. iPhone app coming after Android. |
 | Pricing | Free for up to 50 receipts a month, no card needed. Paid plans: receiptwhere.com/pricing |
-| Launched | December 2026 [CONFIRM exact date of the Google Play release] |
+| Launched | December 14, 2026 |
 | Made by | DuoNex AI LLC, Seattle, Washington |
 | Founder | Matthijs van Leeuwen |
 | Free courses | Smart Business Records Program: receiptwhere.com/courses |
@@ -62,7 +62,7 @@ Across eight short modules and a final project, learners follow a fictional pain
 Beyond the Receipt follows the First-Year Business Records Guide, which teaches business owners to keep their records right from day one. Both courses are free, require only an email address, and need no app or account. They are available at receiptwhere.com/courses.
 
 ### ReceiptWhere launches on Android: every receipt, read and checked
-*December 2026 [CONFIRM date]*
+*December 14, 2026*
 
 ReceiptWhere is now available on Google Play in the United States. The app reads paper receipts and email receipts, checks that the amounts add up, and keeps every receipt findable in seconds, with the original always attached.
 
