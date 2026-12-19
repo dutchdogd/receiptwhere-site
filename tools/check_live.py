@@ -188,6 +188,32 @@ def course_page_checks(base: str, preview: bool, courses: list[str] | None = Non
     return results
 
 
+def live_course_slugs() -> list[str]:
+    """The live courses in program order (Course 1, then Course 2 when switched on)."""
+    on = enabled_courses()
+    return [s for s in check_jsonld.COURSE_SLUGS if s in on]
+
+
+def courses_hub_checks(base: str, preview: bool) -> list[tuple[bool, str]]:
+    """/courses/, the Smart Business Records Program hub (Chat, 2026-12-18): answers 200,
+    is indexable on receiptwhere.com (noindex on pages.dev, like every preview page),
+    and links to every live course's landing page."""
+    path = check_jsonld.PROGRAM_PATH
+    got = fetch_with_retries(base, path)
+    if got is None:
+        return [_missing(path)]
+    html, headers = got[0].decode("utf-8"), got[1]
+    tag = headers.get("X-Robots-Tag")
+    out = [(True, f"{path} answers 200")]
+    if preview or ".pages.dev" in base:
+        out.append(("noindex" in (tag or ""), f"{path} noindex on a pages.dev host"))
+    else:
+        out.append((tag is None and not check_jsonld.NOINDEX.search(html), f"{path} indexable (X-Robots-Tag {tag}, no robots noindex)"))
+    for slug in live_course_slugs():
+        out.append((f'href="/{slug}/"' in html, f"{path} links to /{slug}/"))
+    return out
+
+
 def jsonld_checks(pages: dict[str, str], sitemap_xml: str) -> list[tuple[bool, str]]:
     """check_jsonld's rules on the fetched sitemap pages: one result per page."""
     lastmods = check_jsonld.sitemap_lastmods(sitemap_xml)
@@ -197,6 +223,7 @@ def jsonld_checks(pages: dict[str, str], sitemap_xml: str) -> list[tuple[bool, s
             continue
         listed = path in lastmods and not check_jsonld.NOINDEX.search(html)
         problems = check_jsonld.page_problems(html, lastmods.get(path), listed, path == "/")
+        problems += check_jsonld.program_problems(path, html, live_course_slugs())
         what = f"{path} JSON-LD" + (f" (dateModified {lastmods[path]})" if listed else "")
         if path == "/":
             what += ", founder @id and the 3 Organization sameAs, one FAQPage matching Common questions"
@@ -494,6 +521,10 @@ def main() -> int:
 
     print("-- course pages and search")
     for ok, what in course_page_checks(base, preview):
+        check(ok, what)
+
+    print("-- Smart Business Records Program (/courses/)")
+    for ok, what in courses_hub_checks(base, preview):
         check(ok, what)
     return 1 if failed else 0
 

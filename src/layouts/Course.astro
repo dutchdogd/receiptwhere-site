@@ -4,6 +4,7 @@
 // noindex: they are personal, transactional or gated.
 import Base from "./Base.astro";
 import { getGuide, C1, type CourseSlug } from "../lib/course";
+import { PROGRAM_NAME, PROGRAM_PATH } from "../lib/site";
 
 interface Props {
   title: string;
@@ -15,15 +16,20 @@ interface Props {
   noindex?: boolean;
   jsonLd?: unknown;
   course?: CourseSlug;
+  /** Landing pages: "Smart Business Records Program › Course N" in place of the eyebrow
+      (Chat, 2026-12-18), linking to the program's hub. */
+  crumb?: number;
 }
-const { title, description, path, eyebrow, heading, lead, noindex = true, jsonLd, course = C1 } = Astro.props;
+const { title, description, path, eyebrow, heading, lead, noindex = true, jsonLd, course = C1, crumb } = Astro.props;
 const guide = await getGuide(course);
 ---
 <Base title={title} description={description} path={path} noindex={noindex} jsonLd={jsonLd} footerNote={guide.data.disclaimer}
   current={course === C1 ? "course" : undefined}>
   <section class="page-hero course-hero">
     <div class="wrap stack">
-      {eyebrow && <p class="eyebrow eyebrow-amber">{eyebrow}</p>}
+      {crumb
+        ? <nav class="eyebrow crumb" aria-label="Breadcrumb"><a href={PROGRAM_PATH}>{PROGRAM_NAME}</a> › <span aria-current="page">Course {crumb}</span></nav>
+        : eyebrow && <p class="eyebrow eyebrow-amber">{eyebrow}</p>}
       <h1>{heading}</h1>
       {lead && <p class="course-lead">{lead}</p>}
       <slot name="hero" />

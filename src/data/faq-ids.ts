@@ -32,7 +32,7 @@ export const FAQ_IDS: Record<string, string> = {
   "What can I do with my receipts later?": "long-term-use",
   "Can I export my receipts?": "export",
   "What's next for ReceiptWhere?": "whats-next",
-  "Do you have a free course?": "free-course",
+  "Do you offer free courses?": "free-course", // was "Do you have a free course?"; id kept (Chat, 2026-12-18)
   // Privacy and security
   "Is my data safe?": "data-safety",
   "Do you sell my data or show ads?": "no-selling",

@@ -5,6 +5,7 @@ import json
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_jsonld as cj  # noqa: E402
@@ -120,6 +121,69 @@ class Live(unittest.TestCase):
     def test_home_missing(self):
         results = check_live.jsonld_checks({"/about/": page(webpage())}, SITEMAP)
         self.assertFalse(results[-1][0])
+
+
+C1, C2 = "first-year-guide", "beyond-the-receipt"
+
+
+def course_node(slug, **over):
+    return {"@type": "Course", "@id": f"{cj.SITE}/{slug}/#course", "name": slug,
+            "author": {"@id": cj.FOUNDER_ID}, "creator": {"@id": cj.FOUNDER_ID},
+            "isPartOf": {"@id": cj.PROGRAM_ID}, **over}
+
+
+def hub(slugs, items=None):
+    program = {"@type": "EducationalOccupationalProgram", "@id": cj.PROGRAM_ID, "name": "Smart Business Records Program",
+               "hasCourse": [{"@id": f"{cj.SITE}/{s}/#course"} for s in slugs]}
+    items = items if items is not None else [course_node(s) for s in slugs]
+    lst = {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": c} for i, c in enumerate(items)]}
+    return page({"@graph": [ORG, PERSON, program, lst]})
+
+
+class Program(unittest.TestCase):
+    def test_hub_passes(self):
+        self.assertEqual(cj.program_problems("/courses/", hub([C1, C2]), [C1, C2]), [])
+
+    def test_hub_must_list_every_live_course_in_order(self):
+        self.assertTrue(cj.program_problems("/courses/", hub([C1]), [C1, C2]))
+        self.assertTrue(cj.program_problems("/courses/", hub([C2, C1]), [C1, C2]))
+
+    def test_course_needs_is_part_of_and_founder(self):
+        bad = [course_node(C1), course_node(C2, isPartOf=None)]
+        self.assertTrue(any("isPartOf" in p for p in cj.program_problems("/courses/", hub([C1, C2], items=bad), [C1, C2])))
+        bad = [course_node(C1, author={"@type": "Person", "name": "x"}), course_node(C2)]
+        self.assertTrue(cj.program_problems("/courses/", hub([C1, C2], items=bad), [C1, C2]))
+
+    def test_hub_needs_the_program_node(self):
+        html = page({"@graph": [ORG, PERSON, {"@type": "ItemList", "itemListElement": []}]})
+        self.assertTrue(any("program nodes" in p for p in cj.program_problems("/courses/", html, [C1])))
+
+    def test_landing_course_is_part_of_program(self):
+        self.assertEqual(cj.program_problems(f"/{C2}/", page(course_node(C2)), [C1, C2]), [])
+        self.assertTrue(cj.program_problems(f"/{C2}/", page(course_node(C2, isPartOf=None)), [C1, C2]))
+
+    def test_other_pages_untouched(self):
+        self.assertEqual(cj.program_problems("/about/", page(webpage()), [C1, C2]), [])
+
+
+class Hub(unittest.TestCase):
+    def run_with(self, base, html, tag=None):
+        h = {"X-Robots-Tag": tag} if tag else {}
+        with mock.patch.object(check_live, "fetch_with_retries", lambda b, p: (html.encode(), h)), \
+             mock.patch.object(check_live, "live_course_slugs", lambda: [C1, C2]):
+            return check_live.courses_hub_checks(base, preview=False)
+
+    def test_hub_passes(self):
+        html = f'<a href="/{C1}/">1</a><a href="/{C2}/">2</a>'
+        self.assertTrue(all(ok for ok, _ in self.run_with("https://receiptwhere.com", html)))
+
+    def test_missing_link_and_noindex_fail(self):
+        results = self.run_with("https://receiptwhere.com", f'<a href="/{C1}/">1</a>', tag="noindex")
+        self.assertEqual([ok for ok, _ in results], [True, False, True, False])
+
+    def test_pages_dev_expects_noindex(self):
+        html = f'<a href="/{C1}/">1</a><a href="/{C2}/">2</a>'
+        self.assertTrue(all(ok for ok, _ in self.run_with("https://abc.receiptwhere-site.pages.dev", html, tag="noindex")))
 
 
 if __name__ == "__main__":

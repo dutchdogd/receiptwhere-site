@@ -2,6 +2,7 @@
 title: "Why You Should Never Throw Away a Receipt Without Thinking Twice"
 description: "Receipts matter long after checkout: for returns, warranties, insurance and taxes. What a receipt proves, which ones to keep, and a two-second habit."
 date: 2026-12-15
+updated: 2026-12-21
 author: "Matthijs van Leeuwen"
 tags: ["keeping receipts", "returns and warranties", "taxes"]
 cover: ./images/never-throw-away-a-receipt.png
