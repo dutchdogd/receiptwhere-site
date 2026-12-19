@@ -1,6 +1,6 @@
 ---
 title: "How to digitize receipts and automate your record keeping (a guide for small business owners)"
-# Proposed (the approved description is 224 characters; the blog allows 200). Awaiting Chat.
+# Shortened to fit the blog's 200 characters (Chat, 2026-12-19).
 description: "A step-by-step guide for sole proprietors, contractors and small landlords: turn paper and email receipts into searchable, checked digital records, and learn how long to keep them."
 date: 2026-12-19
 author: "Matthijs van Leeuwen"
@@ -20,7 +20,7 @@ This guide walks through each step, for sole proprietors, freelancers, contracto
 
 Paper receipts fade, get lost in a truck or a drawer, and take hours to sort at tax time. Email receipts are spread across inboxes and are hard to find months later. Digitizing fixes three problems at once:
 
-- **Nothing gets lost.** Every receipt lives in one place, with the original image or PDF kept.
+- **Receipts stop going missing.** Every receipt lives in one place, with the original image or PDF kept.
 - **Everything is findable.** You can search by store, amount, date or card in seconds: for a return, a warranty claim, a customer question or your tax preparer.
 - **The numbers become usable.** Once receipts are data, you can see what each job really cost, where your money goes, and what you can hand to your preparer.
 
@@ -114,7 +114,7 @@ Capturing a receipt takes seconds. Matching a month of statements takes about tw
 
 ## Learn more, for free
 
-Our free **Smart Business Records Program** covers all of this in depth, with short videos, worked examples and exercises, and a free certificate. No app or account is required.
+Our free **Smart Business Records Program** covers all of this in depth, with short videos, worked examples and exercises, and a free certificate. All you need is an email address; no app or account is required.
 
 - **The First-Year Business Records Guide:** keeping your records right from day one.
 - **Beyond the Receipt:** putting your records to work: job profitability, matching, and getting ready for your tax preparer.
