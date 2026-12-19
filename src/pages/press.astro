@@ -1,0 +1,53 @@
+---
+// /press/: the press page (Matthijs and Chat, 2026-12-19). The copy is src/data/press.md,
+// the approved text verbatim (only its H1, shown by the hero, and the draft note are
+// left out; download links added). Downloads are self-hosted under /press/. Video and
+// profile links are plain links: no embeds, no scripts.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { Content, getHeadings } from "../data/press.md";
+import raw from "../data/press.md?raw";
+import { organization, founder, ORG_ID, FOUNDER_ID, SITE } from "../lib/site";
+// An open placeholder ([CONFIRM …], [SCREENSHOTS …]) may show on a preview, never live:
+// tools/check_drafts.py fails a production build (SITE_DRAFTS not 1) that has one.
+
+// Each "### " entry under "## News" is a NewsArticle (Chat, 2026-12-19): headline and
+// date as shown, author the founder, publisher the Organization, datePublished only (the
+// page's one dateModified is on its WebPage). An entry whose date line is not a full
+// date (still a placeholder) gets none until it is.
+const url = `${SITE}/press/`;
+const newsMd = raw.split(/^## News\s*$/m)[1]?.split(/^## /m)[0] ?? "";
+const entries = [...newsMd.matchAll(/^### (.+)\n\*([^*\n]+)\*/gm)].map((m) => ({ headline: m[1].trim(), date: m[2].trim() }));
+const anchors = getHeadings().filter((h) => h.depth === 3);
+if (anchors.length !== entries.length) throw new Error(`/press/: ${entries.length} news entries, ${anchors.length} h3 headings`);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const isoDate = (s: string) => {
+  const m = s.match(/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/);
+  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
+  return m && month ? `${m[3]}-${String(month).padStart(2, "0")}-${m[2].padStart(2, "0")}` : undefined;
+};
+const news = entries.flatMap((e, i) => {
+  const datePublished = isoDate(e.date);
+  return datePublished ? [{
+    "@type": "NewsArticle",
+    "@id": `${url}#${anchors[i].slug}`,
+    headline: e.headline,
+    url: `${url}#${anchors[i].slug}`,
+    datePublished,
+    author: { "@id": FOUNDER_ID },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": `${url}#webpage` },
+    inLanguage: "en-US",
+  }] : [];
+});
+const jsonLd = news.length ? { "@context": "https://schema.org", "@graph": [organization, founder, ...news] } : undefined;
+---
+<Base title="Press: ReceiptWhere" description="Press kit for ReceiptWhere: company facts, founder bio, logos, screenshots, videos and news. Contact receipt@receiptwhere.com."
+  path="/press/" jsonLd={jsonLd}>
+  <PageHero eyebrow="Press kit" title="Press" />
+  <section class="section">
+    <div class="wrap press prose">
+      <Content />
+    </div>
+  </section>
+</Base>
