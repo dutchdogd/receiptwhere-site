@@ -353,6 +353,12 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .company p { font-size: 18px; line-height: 1.65; color: var(--body); }
 .company strong { color: var(--text); }
 
+/* /press/: the approved copy as prose, at a readable width. The fact sheet's header row
+   is empty in the copy ("| | |"), so it is not shown. */
+.press { max-width: 860px; }
+.press thead { display: none; }
+.press td:first-child { font-weight: 500; white-space: nowrap; }
+
 /* ── Blog ─────────────────────────────────────────────────────────────── */
 .blog-wrap { max-width: 760px; }
 .section .wrap.blog-wrap > * + * { margin-top: 40px; }
