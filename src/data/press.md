@@ -31,7 +31,7 @@ All images are free to use in coverage of ReceiptWhere. Screenshots show sample 
 
 - [ReceiptWhere app icon (PNG)](/press/receiptwhere-app-icon-512.png)
 - Smart Business Records Program logo and wordmark (PNG, light and dark backgrounds): [logo](/press/smart-business-records-program-logo-1024.png), [wordmark for light backgrounds](/press/smart-business-records-program-wordmark-light-backgrounds-1600x400.png), [wordmark for dark backgrounds](/press/smart-business-records-program-wordmark-dark-backgrounds-1500x360.png)
-- App screenshots: scanning a receipt, a receipt read and checked, the receipt list, projects [SCREENSHOTS: files not on the site yet]
+- App screenshots: [scanning a receipt](/press/receiptwhere-screen-1-capture.jpg), [a receipt read and checked](/press/receiptwhere-screen-2-detail.jpg), [the receipt list](/press/receiptwhere-screen-3-business.jpg), [projects](/press/receiptwhere-screen-4-projects.jpg)
 - "Read and checked" illustration (wide and tall): [wide](/press/read-and-checked-wide-1600x900.png), [tall](/press/read-and-checked-tall-900x1960.png)
 
 [Download the press kit (ZIP)](/press/receiptwhere-press-kit.zip)
