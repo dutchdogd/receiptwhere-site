@@ -185,6 +185,8 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 /* The hero image (synthetic example): wide at 700 px and up, tall below. */
 .hero-art picture { display: block; width: 100%; }
 .hero-art img { display: block; width: 100%; height: auto; }
+/* From 700 px up the wide image takes its own row below the text, at most the content width (1160 px). */
+@media (min-width: 700px) { .hero-art { flex-basis: 100%; } .hero-art picture { max-width: var(--content); margin: 0 auto; } }
 
 /* "What you get": exported records as a spreadsheet (synthetic example) */
 .output .lead { color: var(--muted); }
