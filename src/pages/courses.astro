@@ -1,0 +1,147 @@
+---
+// /courses/: the Smart Business Records Program, the hub for the free courses
+// (Chat, 2026-12-18). Course facts and promises come from each course's index.md
+// (the approved landing-page wording); the founder text is the approved bio. Copy marked
+// DRAFT waits for Chat's approval. No script; no third-party requests.
+import Base from "../layouts/Base.astro";
+import { getGuide, course as courseOf, C1, C2 } from "../lib/course";
+import { courseLive } from "../lib/course-switch.mjs";
+import { organization, founder, ORG_ID, FOUNDER_ID, FOUNDER_BIO, PROGRAM_NAME, PROGRAM_PATH, PROGRAM_ID, SITE } from "../lib/site";
+
+/** The promise: the tagline without its leading "N ... modules[...]." sentence. */
+const promise = (tagline: string) => {
+  const m = tagline.match(/^\d+[^.]*modules[^.]*\.\s+(.+)$/);
+  if (!m) throw new Error(`/courses/: tagline has no module sentence: ${tagline}`);
+  return m[1];
+};
+
+const g1 = (await getGuide(C1)).data;
+const cards = [
+  {
+    n: 1, slug: C1, title: g1.title, promise: promise(g1.tagline),
+    modules: `${g1.modules} modules`, hours: Math.round((g1.minutes_per_module * g1.modules) / 60),
+  },
+];
+if (courseLive(C2)) {
+  const g2 = (await getGuide(C2)).data;
+  cards.push({
+    n: 2, slug: C2, title: g2.title, promise: promise(g2.tagline),
+    modules: `${g2.modules} modules and a final project`, hours: Math.round(g2.minutes_total / 60),
+  });
+}
+const urlOf = (slug: typeof C1) => `${SITE}${courseOf(slug).base}/`;
+
+const subtitle = "Two free courses for sole proprietors, contractors and small landlords. No accounting background needed.";
+const description = `${PROGRAM_NAME}: ${subtitle}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    organization,
+    founder,
+    {
+      "@type": "EducationalOccupationalProgram",
+      "@id": PROGRAM_ID,
+      name: PROGRAM_NAME,
+      description: subtitle,
+      url: `${SITE}${PROGRAM_PATH}`,
+      provider: { "@id": ORG_ID },
+      isAccessibleForFree: true,
+      inLanguage: "en-US",
+      hasCourse: cards.map((c) => ({ "@id": `${urlOf(c.slug)}#course` })),
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${SITE}${PROGRAM_PATH}#courses`,
+      name: `${PROGRAM_NAME} courses`,
+      numberOfItems: cards.length,
+      itemListElement: cards.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Course",
+          "@id": `${urlOf(c.slug)}#course`,
+          name: c.title,
+          description: c.promise,
+          url: urlOf(c.slug),
+          provider: { "@id": ORG_ID },
+          author: { "@id": FOUNDER_ID },
+          creator: { "@id": FOUNDER_ID },
+          isPartOf: { "@id": PROGRAM_ID },
+          isAccessibleForFree: true,
+          inLanguage: "en-US",
+        },
+      })),
+    },
+  ],
+};
+
+// DRAFT copy for Chat's approval (2026-12-18).
+const steps = [
+  { title: "Sign up with your email", text: "Enter your email on the course page and confirm it. No ReceiptWhere account required." },
+  { title: "Learn at your own pace", text: "Short modules, each with an article, a worked example and an exercise. Your progress is saved." },
+  { title: "Get your certificate", text: "Finish the course and get a free certificate of completion." },
+];
+const disclaimer = "These courses are general education about recordkeeping and financial information. They are not tax, legal or accounting advice. Rules differ by state and business type, so check the information against your own situation and confirm specifics with a tax professional before relying on it.";
+---
+<Base title={`${PROGRAM_NAME}: free courses from ReceiptWhere`} description={description} path={PROGRAM_PATH}
+  current="course" jsonLd={jsonLd} footerNote={disclaimer}>
+  <section class="page-hero">
+    <div class="wrap stack">
+      <p class="eyebrow eyebrow-amber">Free courses</p>
+      <h1>{PROGRAM_NAME}</h1>
+      <p class="course-lead">{subtitle}</p>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="p-courses">
+    <div class="wrap">
+      <h2 id="p-courses" class="visually-hidden">The courses</h2>
+      <ol class="cards program-cards">
+        {cards.map((c) => (
+          <li class="card">
+            <span class="mono-label">Course {c.n}</span>
+            <h3>{c.title}</h3>
+            <p>{c.promise}</p>
+            <ul class="course-facts">
+              <li>{c.modules}</li>
+              <li>About {c.hours} hours</li>
+            </ul>
+            <p class="program-perks">Free · Certificate included · No account required</p>
+            <a class="btn btn-amber" href={`${courseOf(c.slug).base}/`}>See {c.title}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="p-who">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="p-who">Who it's for</h2>
+        <p class="lead">Sole proprietors, freelancers, contractors and tradespeople, side businesses, small landlords, and the bookkeepers who support them. Start with Course 1 in your first year of business; take Course 2 when you want your records to tell you more.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="p-how">
+    <div class="wrap">
+      <h2 id="p-how">How it works</h2>
+      <ol class="cards steps">
+        {steps.map((s, i) => (
+          <li class="card"><span class="mono-label">Step {i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-tight section-panel" aria-labelledby="p-founder">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="p-founder">Who wrote the courses</h2>
+        <p class="lead">{FOUNDER_BIO}</p>
+        <p><a href="/about/#founder">More about who's behind ReceiptWhere</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
