@@ -186,5 +186,29 @@ class Hub(unittest.TestCase):
         self.assertTrue(all(ok for ok, _ in self.run_with("https://abc.receiptwhere-site.pages.dev", html, tag="noindex")))
 
 
+class PostFaq(unittest.TestCase):
+    """A blog post's "Common questions" FAQPage matches the visible text (Chat, 2026-12-19)."""
+    PAIRS = (("Can I scan?", "Yes, as long as it is legible."), ("How long?", "About &amp; twenty minutes."))
+
+    def post(self, pairs, faq_pairs=None):
+        faq = {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a.replace("&amp;", "&")}}
+            for q, a in (faq_pairs or pairs)]}
+        body = "".join(f"<p><strong>{q}</strong>\n{a}</p>" for q, a in pairs)
+        return (page({"@graph": [{"@type": "BlogPosting", "@id": "x#post"}, faq]}, webpage())
+                + f'<article class="post"><div class="prose"><h2>Before</h2><p><strong>Not a question</strong> x</p>'
+                  f"<h2>Common questions</h2>{body}<h2>After</h2></div></article>")
+
+    def test_matching_passes(self):
+        self.assertEqual(cj.page_problems(self.post(self.PAIRS), "2026-12-19", True, False), [])
+
+    def test_different_answer_fails(self):
+        bad = (self.PAIRS[0], ("How long?", "An hour."))
+        self.assertTrue(cj.page_problems(self.post(self.PAIRS, bad), "2026-12-19", True, False))
+
+    def test_missing_question_fails(self):
+        self.assertTrue(cj.page_problems(self.post(self.PAIRS, self.PAIRS[:1]), "2026-12-19", True, False))
+
+
 if __name__ == "__main__":
     unittest.main()
