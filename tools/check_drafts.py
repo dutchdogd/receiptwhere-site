@@ -3,7 +3,8 @@
 
 Reads the frontmatter of every post in src/content/blog/ for `draft: true`, then
 checks that dist/ has no page, OG image, cover image or RSS item for those slugs,
-and no page carrying the draft marker. Only meaningful for production-style builds; with
+and no page carrying the draft marker or an open copy placeholder ([CONFIRM …],
+[SCREENSHOTS …]). Only meaningful for production-style builds; with
 SITE_DRAFTS=1 (previews) it just reports what it would have checked.
 
 Standard library only.
@@ -18,6 +19,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BLOG = ROOT / "src" / "content" / "blog"
 DIST = ROOT / "dist"
+PLACEHOLDER = re.compile(r"\[(?:CONFIRM|SCREENSHOTS)[^\]]*\]")
 
 
 def drafts() -> list:
@@ -70,6 +72,11 @@ def main() -> int:
     failed |= bool(marked)
     print(f"{'yes' if not marked else 'NO '}  no page carries the draft marker"
           + "".join(f"\n       {p.relative_to(DIST)}" for p in marked))
+    # Open copy placeholders, e.g. on /press/ (2026-12-19): fine on a preview, never live.
+    open_ = [(p, m) for p in DIST.rglob("*.html") for m in PLACEHOLDER.findall(p.read_text("utf-8"))]
+    failed |= bool(open_)
+    print(f"{'yes' if not open_ else 'NO '}  no page has an open [CONFIRM ...] or [SCREENSHOTS ...] placeholder"
+          + "".join(f"\n       {p.relative_to(DIST)}: {m}" for p, m in open_))
     return 1 if failed else 0
 
 
