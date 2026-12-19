@@ -141,6 +141,40 @@ COURSE_FILES = {
     "beyond-the-receipt": ["/course/beyond-the-receipt/sam-october-bank.csv",
                            "/course/beyond-the-receipt/sam-october-documents.csv"],
 }
+# Module videos a course serves (Chat, 2026-12-18): self-hosted MP4s that must answer a
+# Range request with 206 on receiptwhere.com (pages.dev answers 200 with the whole file).
+COURSE_VIDEOS = {
+    "beyond-the-receipt": [f"/course/beyond-the-receipt/module-{n}.mp4" for n in range(1, 9)],
+}
+
+
+def range_check(base: str, path: str) -> list[tuple[bool, str]]:
+    """GET path with Range: bytes=0-1023. 206 with exactly those bytes on our domain;
+    on a pages.dev host the whole file with 200 (it ignores Range). Type video/mp4.
+    An HTTP error status is retried like the pages; the rest fails at once."""
+    attempts = ["the first request"] + [f"retry {i} (after {d} s)" for i, d in enumerate(RETRY_DELAYS, 1)]
+    for i, attempt in enumerate(attempts):
+        if i:
+            time.sleep(RETRY_DELAYS[i - 1])
+        req = urllib.request.Request(base + path, headers={**UA, "Range": "bytes=0-1023"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status, headers, n = r.status, r.headers, len(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            _answered(path, e, attempt)
+    else:
+        return [_missing(path)]
+    ctype, crange = headers.get("Content-Type", ""), headers.get("Content-Range", "")
+    out = []
+    if urllib.parse.urlsplit(base).netloc.endswith(".pages.dev") and status == 200:
+        out.append((n > 1024, f"{path} answers 200 with the whole file on pages.dev "
+                              f"({n} bytes; 206 is checked on receiptwhere.com)"))
+    else:
+        out.append((status == 206 and crange.startswith("bytes 0-1023/") and n == 1024,
+                    f"{path} answers a Range request with 206 ({status}, {crange})"))
+    out.append((ctype.split(";")[0].strip() == "video/mp4", f"{path} Content-Type: {ctype}"))
+    return out
 
 
 def enabled_courses() -> list[str]:
@@ -185,6 +219,8 @@ def course_page_checks(base: str, preview: bool, courses: list[str] | None = Non
                 ctype = got[1].get("Content-Type", "")
                 results.append((ctype.split(";")[0].strip() == "text/csv" and len(got[0]) > 0,
                                 f"{path} is CSV (Content-Type: {ctype}, {len(got[0])} bytes)"))
+        for path in COURSE_VIDEOS.get(slug, []):
+            results += range_check(base, path)
     return results
 
 

@@ -3,8 +3,8 @@ module: 7
 title: "Taxes, bookkeeping and financial readiness"
 summary: "Understand how organized transaction evidence makes bookkeeping and tax preparation faster and better supported, and prepare a year-end package for a preparer."
 article_title: "Evidence first, decisions second"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-7.mp4"
+video_seconds: 44
 ---
 
 ## Learning goal

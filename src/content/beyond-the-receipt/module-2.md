@@ -3,8 +3,8 @@ module: 2
 title: "From documents to usable information"
 summary: "Understand how Transaction Document Intelligence turns a document into structured data, and why extracted data must always be checkable against the original."
 article_title: "From picture to record"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-2.mp4"
+video_seconds: 55
 ---
 
 ## Learning goal

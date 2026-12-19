@@ -3,7 +3,7 @@ module: 1
 title: "Your receipts contain more information than you think"
 summary: "See a transaction document as a structured source of financial information, not a piece of paper with a total on it."
 article_title: "Read the whole receipt"
-video: ""
+video: "/course/beyond-the-receipt/module-1.mp4"
 video_seconds: 60
 ---
 

@@ -3,8 +3,8 @@ module: 3
 title: "Understanding your personal spending"
 summary: "Use transaction documents to see where household money goes, find recurring costs, and keep the documents that protect you later."
 article_title: "You cannot manage what you cannot see"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-3.mp4"
+video_seconds: 50
 ---
 
 ## Learning goal

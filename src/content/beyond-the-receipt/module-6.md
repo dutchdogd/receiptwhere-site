@@ -3,8 +3,8 @@ module: 6
 title: "Understanding projects, customers and profitability"
 summary: "Connect expense and revenue documents to individual jobs, calculate each job's gross profit and gross margin, and use the results to price the next job."
 article_title: "Which work actually pays?"
-video: ""
-video_seconds: 60
+video: "/course/beyond-the-receipt/module-6.mp4"
+video_seconds: 48
 ---
 
 ## Learning goal

@@ -55,6 +55,7 @@ class CoursePages(unittest.TestCase):
             return b"page", a
 
         with mock.patch.object(check_live, "fetch", fake_fetch), \
+             mock.patch.object(check_live, "range_check", lambda base, path: []), \
              mock.patch.object(check_live.time, "sleep", sleeps.append), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             results = check_live.course_page_checks(BASE, preview=False, courses=list(courses))
@@ -95,6 +96,68 @@ class CoursePages(unittest.TestCase):
         self.assertEqual(calls, [VERIFY, LANDING])
         self.assertEqual([ok for ok, _ in results], [False, False])
         self.assertEqual(out, "")
+
+
+class FakeResponse:
+    def __init__(self, status, body, **fields):
+        self.status, self.body, self.headers = status, body, headers(**fields)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return self.body
+
+
+class CourseVideos(unittest.TestCase):
+    PATH = "/course/beyond-the-receipt/module-1.mp4"
+
+    def run_with(self, base, answers):
+        sleeps = []
+
+        def fake_urlopen(req, timeout=None):
+            self.assertEqual(req.get_header("Range"), "bytes=0-1023")
+            a = answers.pop(0)
+            if a == 404:
+                raise http_404(req.full_url)
+            return a
+
+        with mock.patch.object(check_live.urllib.request, "urlopen", fake_urlopen), \
+             mock.patch.object(check_live.time, "sleep", sleeps.append), \
+             mock.patch("sys.stdout", new_callable=io.StringIO):
+            return check_live.range_check(base, self.PATH), sleeps
+
+    def test_eight_course_2_videos_listed(self):
+        self.assertEqual(len(check_live.COURSE_VIDEOS["beyond-the-receipt"]), 8)
+
+    def test_206_on_our_domain(self):
+        ok = FakeResponse(206, b"x" * 1024, Content_Type="video/mp4", Content_Range="bytes 0-1023/2000000")
+        results, _ = self.run_with(BASE, [ok])
+        self.assertEqual([r[0] for r in results], [True, True])
+
+    def test_200_fails_on_our_domain(self):
+        whole = FakeResponse(200, b"x" * 5000, Content_Type="video/mp4")
+        results, _ = self.run_with(BASE, [whole])
+        self.assertEqual([r[0] for r in results], [False, True])
+
+    def test_200_whole_file_passes_on_pages_dev(self):
+        whole = FakeResponse(200, b"x" * 5000, Content_Type="video/mp4")
+        results, _ = self.run_with("https://abc12345.receiptwhere-site.pages.dev", [whole])
+        self.assertEqual([r[0] for r in results], [True, True])
+        self.assertIn("pages.dev", results[0][1])
+
+    def test_wrong_type_fails(self):
+        ok = FakeResponse(206, b"x" * 1024, Content_Type="text/html", Content_Range="bytes 0-1023/2000000")
+        results, _ = self.run_with(BASE, [ok])
+        self.assertEqual([r[0] for r in results], [True, False])
+
+    def test_404_retried_then_failed_check(self):
+        results, sleeps = self.run_with(BASE, [404, 404, 404])
+        self.assertEqual(sleeps, [15, 45])
+        self.assertEqual(results, [(False, f"{self.PATH} still answers an error after 60 s of retries")])
 
 
 class Enabled(unittest.TestCase):
