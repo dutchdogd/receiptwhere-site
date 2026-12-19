@@ -13,7 +13,7 @@ export interface ResourceLink { label: string; href: string; text: string }
 export interface ResourceSection { id: string; title: string; intro?: string; links: ResourceLink[] }
 
 export const RESOURCES: ResourceSection[] = [
-  // The program first (Chat, 2026-12-18). DRAFT sentence for Chat's approval.
+  // The program first; sentence approved by Chat (2026-12-18).
   {
     id: "courses",
     title: "Free courses",

@@ -155,6 +155,8 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .program-cards .course-facts { color: var(--text); }
 .program-cards .program-perks { font-size: 15px; }
 .program-cards .btn { margin-top: auto; }
+.program-logo img { display: block; width: 96px; height: 96px; }
+@media (min-width: 700px) { .program-logo img { width: 480px; height: 120px; } }
 /* Course landing pages: "Smart Business Records Program › Course N". */
 .page-hero .crumb { font-size: 15px; color: var(--amber); }
 .page-hero .crumb a { color: var(--amber); }
