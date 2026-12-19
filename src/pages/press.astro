@@ -1,0 +1,25 @@
+---
+// /press/: the press page (Matthijs and Chat, 2026-12-19). The copy is src/data/press.md,
+// the approved text verbatim (only its H1, shown by the hero, and the draft note are
+// left out; download links added). Downloads are self-hosted under /press/. Video and
+// profile links are plain links: no embeds, no scripts.
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { Content } from "../data/press.md";
+import raw from "../data/press.md?raw";
+import { SHOW_DRAFTS } from "../lib/blog";
+
+// An open placeholder ([CONFIRM …], [SCREENSHOTS …]) may show on a preview, never in a
+// production build: the build fails until it is resolved.
+const open = raw.match(/\[(CONFIRM|SCREENSHOTS)[^\]]*\]/g) ?? [];
+if (open.length && !SHOW_DRAFTS) throw new Error(`/press/: unresolved ${open.join(", ")}`);
+---
+<Base title="Press: ReceiptWhere" description="Press kit for ReceiptWhere: company facts, founder bio, logos, screenshots, videos and news. Contact receipt@receiptwhere.com."
+  path="/press/">
+  <PageHero eyebrow="Press kit" title="Press" />
+  <section class="section">
+    <div class="wrap press prose">
+      <Content />
+    </div>
+  </section>
+</Base>

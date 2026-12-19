@@ -11,7 +11,7 @@ import { courseLive } from "./course-switch.mjs";
 // The courses: only their landing pages are public; the rest is personal or gated
 // (noindex). Course 2 is listed only when it is live in this build.
 export const STATIC_PAGES = ["/", "/features/", "/pricing/", "/about/", "/blog/", "/faq/", "/resources/", "/courses/", "/first-year-guide/",
-  ...(courseLive("beyond-the-receipt") ? ["/beyond-the-receipt/"] : []), "/terms/", "/privacy/", "/delete-account/"];
+  ...(courseLive("beyond-the-receipt") ? ["/beyond-the-receipt/"] : []), "/press/", "/terms/", "/privacy/", "/delete-account/"];
 
 export const day = (d: Date) => d.toISOString().slice(0, 10);
 
