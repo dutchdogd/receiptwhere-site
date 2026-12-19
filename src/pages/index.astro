@@ -99,20 +99,13 @@ const who = [
         <p class="note">Free for up to 50 receipts a month. No card needed.</p>
       </div>
       <div class="hero-art">
-        <div class="receipt" role="img" aria-label="A receipt as ReceiptWhere reads it, with the total checked against the card payment">
-          <div class="center store">HARDWARE CO. #214</div>
-          <div class="center when">11/06/2026 10:04 AM</div>
-          <div class="rule"></div>
-          <div class="row"><span>WOOD SCREWS</span><span>8.97</span></div>
-          <div class="row"><span>PAINT ROLLER</span><span>12.49</span></div>
-          <div class="row"><span>DROP CLOTH</span><span>6.99</span></div>
-          <div class="rule"></div>
-          <div class="row"><span>SUBTOTAL</span><span>28.45</span></div>
-          <div class="row"><span>TAX</span><span>2.96</span></div>
-          <div class="row hl total"><span>TOTAL</span><span>31.41</span></div>
-          <div class="row hl"><span>VISA ••4242</span><span>31.41</span></div>
-          <div class="checked">Checked: subtotal + tax and the card payment both match the total.</div>
-        </div>
+        <!-- Synthetic example (Chat, 2026-12-19): wide at 700 px and up, tall below. -->
+        <picture>
+          <source media="(min-width: 700px)" type="image/webp" srcset="/images/hero/hero-wide-800.webp 1x, /images/hero/hero-wide-1600.webp 2x" width="1600" height="900" />
+          <source media="(min-width: 700px)" srcset="/images/hero/hero-wide-1600.png" width="1600" height="900" />
+          <source type="image/webp" srcset="/images/hero/hero-tall-450.webp 1x, /images/hero/hero-tall-900.webp 2x" width="900" height="1960" />
+          <img src="/images/hero/hero-tall-900.png" width="900" height="1960" fetchpriority="high" decoding="async" alt="A receipt with every field read and checked in the ReceiptWhere app: store, date, items, subtotal, sales tax, total and card, with a check that the amounts add up." />
+        </picture>
       </div>
     </div>
   </section>

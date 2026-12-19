@@ -182,24 +182,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .hero .note, .hero .soon { color: var(--muted); font-size: 16px; }
 .hero .note { font-size: 15px; }
 .hero-art { flex: 1 1 340px; min-width: 0; display: flex; justify-content: center; }
-
-/* The receipt (synthetic example) */
-.receipt {
-  width: 340px; max-width: 100%; background: var(--white); color: var(--text);
-  border-radius: 6px; padding: 28px 26px; font-family: var(--mono); font-size: 15px;
-  display: flex; flex-direction: column; gap: 6px;
-}
-.receipt .center { text-align: center; }
-.receipt .store { font-weight: 500; }
-.receipt .when { color: var(--body); }
-.receipt .rule { border-top: 1px dashed var(--muted); margin: 10px 0; }
-.receipt .row { display: flex; justify-content: space-between; gap: 12px; }
-.receipt .hl { background: var(--highlight); padding: 4px 6px; margin: 0 -6px; }
-.receipt .total { font-weight: 500; }
-.receipt .checked {
-  margin-top: 14px; font-family: var(--font); font-size: 14px; line-height: 1.45;
-  background: var(--success-bg); color: var(--success); border-radius: 8px; padding: 10px 12px;
-}
+/* The hero image (synthetic example): wide at 700 px and up, tall below. */
+.hero-art picture { display: block; width: 100%; }
+.hero-art img { display: block; width: 100%; height: auto; }
 
 /* "What you get": exported records as a spreadsheet (synthetic example) */
 .output .lead { color: var(--muted); }
