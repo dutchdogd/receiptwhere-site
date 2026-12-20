@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://receiptwhere.com";
-export const PAGES = ["/", "/features/", "/pricing/", "/faq/", "/courses/", "/first-year-guide/",
+export const PAGES = ["/", "/features/", "/pricing/", "/faq/", "/resources/", "/courses/", "/first-year-guide/",
   "/beyond-the-receipt/", "/about/", "/press/"];
 // May be missing from a build where courses.enabled switches the course off.
 const OPTIONAL = new Set(["/beyond-the-receipt/"]);
