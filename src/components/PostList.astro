@@ -17,6 +17,9 @@ const { posts } = Astro.props;
             fit="cover" position="center" sizes="(max-width: 800px) 100vw, 760px"
             formats={["webp"]} fallbackFormat="jpg" loading="lazy" />
         )}
+        {!p.data.cover && p.data.coverCard && (
+          <img class="post-thumb" src={`/blog/${p.id}/og.png`} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+        )}
         <p class="post-meta">
           <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
           <span aria-hidden="true">·</span>
