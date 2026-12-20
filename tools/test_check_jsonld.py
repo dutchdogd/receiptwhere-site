@@ -284,6 +284,16 @@ class Breadcrumbs(unittest.TestCase):
     def test_elsewhere_fails(self):
         self.assertTrue(cj.breadcrumb_problems("/pricing/", self.BRAND, self.bl(("Home", "/"), ("Pricing", "/pricing/"))))
 
+    def test_guide_home_guides_title_passes(self):
+        html = (self.BRAND + '<article class="post guide"><p class="eyebrow"><a href="/guides/">Guides</a></p>'
+                '<h1>The complete guide</h1></article>')
+        crumbs = (("Home", "/"), ("Guides", "/guides/"), ("The complete guide", "/guides/receipts/"))
+        self.assertEqual(cj.breadcrumb_problems("/guides/receipts/", html, self.bl(*crumbs)), [])
+
+    def test_guide_without_breadcrumb_fails(self):
+        html = self.BRAND + '<article class="post guide"><h1>The complete guide</h1></article>'
+        self.assertTrue(cj.breadcrumb_problems("/guides/receipts/", html, []))
+
 
 if __name__ == "__main__":
     unittest.main()

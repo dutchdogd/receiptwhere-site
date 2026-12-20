@@ -2,6 +2,39 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+// The generated cover (src/lib/og.ts), for blog posts and guides.
+const coverCard = z
+  .object({
+    accent: z.string().min(1).optional(),
+    motif: z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("timeline"), labels: z.array(z.string().min(1).max(16)).min(2).max(6) }).strict(),
+      ])
+      .optional(),
+  })
+  .strict();
+
+// Guides (Chat, 2026-12-20): standalone pillar pages at /guides/<slug>/, from
+// src/content/guides/<slug>.md, wording as approved. Each has a generated cover.
+const guides = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/guides" }),
+  schema: z
+    .object({
+      title: z.string().min(1).max(110),
+      description: z.string().min(1).max(200),
+      date: z.coerce.date(),
+      // Set whenever a "Read more" link (or other content) is added: dateModified.
+      updated: z.coerce.date().optional(),
+      author: z.string().default("Matthijs van Leeuwen"),
+      coverCard,
+    })
+    .strict()
+    .refine((d) => !d.coverCard.accent || d.title.includes(d.coverCard.accent), {
+      message: "coverCard.accent must be words from the title, as written",
+      path: ["coverCard", "accent"],
+    }),
+});
+
 // Blog posts: src/content/blog/<slug>.md or .mdx. The file name is the URL slug.
 // Cover images live in src/content/blog/images/, named after the post's slug
 // (e.g. images/<slug>.jpg); see docs/blog-authoring.md.
@@ -33,17 +66,10 @@ const blog = defineCollection({
         // (src/lib/og.ts) and used on the post, in lists and as the social card.
         // accent: words of the title shown in amber. motif: an optional simple
         // drawing under the title, e.g. { kind: timeline, labels: [...] }.
-        coverCard: z
-          .object({
-            accent: z.string().min(1).optional(),
-            motif: z
-              .discriminatedUnion("kind", [
-                z.object({ kind: z.literal("timeline"), labels: z.array(z.string().min(1).max(16)).min(2).max(6) }).strict(),
-              ])
-              .optional(),
-          })
-          .strict()
-          .optional(),
+        coverCard: coverCard.optional(),
+        // The guide this post belongs to (Chat, 2026-12-20): the slug of a page in
+        // src/content/guides/, e.g. "receipts". The post then links back to it.
+        guide: z.string().min(1).optional(),
         // The standard program closing line under the post. false when the post ends
         // with its own program section, so the link isn't shown twice.
         programLine: z.boolean().default(true),
@@ -165,4 +191,4 @@ const btrProject = defineCollection({
   ]),
 });
 
-export const collections = { blog, courseGuide, courseModules, btrGuide, btrModules, btrProject };
+export const collections = { blog, guides, courseGuide, courseModules, btrGuide, btrModules, btrProject };

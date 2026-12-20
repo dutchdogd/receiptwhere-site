@@ -7,6 +7,7 @@ import Base from "../../layouts/Base.astro";
 import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
 import { postFaqPage, postHowTo } from "../../lib/post-faq";
+import { getGuides, guidePath } from "../../lib/guides";
 
 // The BlogPosting author (Chat, 2026-12-13 and 18): the founder is the site-wide Person
 // node (@id #founder, url /about/); another author is a plain Person with no url until
@@ -27,6 +28,9 @@ const { Content } = await render(post);
 const d = post.data;
 const minutes = readingMinutes(post.body);
 const url = `${SITE}/blog/${post.id}/`;
+// The guide this post belongs to (Chat, 2026-12-20): the standard line back to it.
+const guide = d.guide ? (await getGuides()).find((g) => g.id === d.guide) : undefined;
+if (d.guide && !guide) throw new Error(`blog/${post.id}: guide "${d.guide}" does not exist`);
 // With a cover: the social card and the structured-data images are crops of it.
 // Without one (drafts only): the generated title card at /blog/<slug>/og.png.
 const crops = await coverCrops(post);
@@ -109,6 +113,8 @@ const jsonLd = extra.length
     </div>
     <footer class="post-foot">
       <div class="post-col">
+        {/* The standard line back to the post's guide (approved by Chat, 2026-12-20). */}
+        {guide && <p class="post-program">This article is part of <a href={guidePath(guide.id)}>{guide.data.title}</a>.</p>}
         {/* The standard closing line, approved by Chat (2026-12-18); off for a post that
             ends with its own program section (programLine: false). */}
         {d.programLine && <p class="post-program">Want to go further? The free <a href={PROGRAM_PATH}>{PROGRAM_NAME}</a> has two short courses on keeping your business records and putting them to work.</p>}

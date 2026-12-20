@@ -43,6 +43,8 @@ STATIC_LEGAL = {"/terms/", "/privacy/", "/delete-account/"}
 
 LD = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 NOINDEX = re.compile(r'<meta name="robots" content="[^"]*noindex', re.I)
+# A blog post or a guide (Chat, 2026-12-20): <article class="post"> or "post guide".
+ARTICLE = re.compile(r'class="post(?: [^"]*)?"')
 
 
 def blocks(html: str) -> list:
@@ -103,7 +105,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
                 or person.get("sameAs") != [FOUNDER_LINKEDIN] or person.get("jobTitle") != "Founder":
             out.append("the founder Person is missing or incomplete (Person, jobTitle Founder, worksFor, LinkedIn sameAs)")
         out += home_faq_problems(html, data)
-    elif 'class="post"' in html:
+    elif ARTICLE.search(html):
         if any(n.get("@type") == "FAQPage" for n in nodes(data)):
             out += post_faq_problems(html, data)
         if any(n.get("@type") == "HowTo" for n in nodes(data)):
@@ -115,15 +117,15 @@ BREADCRUMB_PAGES = {"/courses/", "/first-year-guide/", "/beyond-the-receipt/"}  
 
 
 def breadcrumb_problems(path: str, html: str, data) -> list[str]:
-    """BreadcrumbList (Chat, 2026-12-20) only on the course landing pages, /courses/ and
-    blog posts, exactly one there, with names as shown and the page itself last:
+    """BreadcrumbList (Chat, 2026-12-20) only on the course landing pages, /courses/,
+    blog posts and guides, exactly one there, with names as shown and the page itself last:
     - a page with a visible breadcrumb (nav aria-label="Breadcrumb"): the same entries,
       names and links;
     - otherwise: "Home" (the brand link to /) first; each middle entry a visible link
       with that text to that page; the last entry named as the page's <h1> or as its
       current navigation link (aria-current="page")."""
     lists = [n for n in nodes(data) if n.get("@type") == "BreadcrumbList"]
-    want = path in BREADCRUMB_PAGES or 'class="post"' in html
+    want = path in BREADCRUMB_PAGES or bool(ARTICLE.search(html))
     if not want:
         return ["BreadcrumbList on a page without a breadcrumb or hierarchy"] if lists else []
     if len(lists) != 1:

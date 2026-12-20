@@ -12,6 +12,8 @@ coverAlt: "A receipt with every field read and checked in the ReceiptWhere app: 
 programLine: false
 # HowTo structured data from the seven "## Step N:" sections (Chat, 2026-12-19).
 howTo: true
+# Links back to /guides/receipts/ (Chat, 2026-12-20).
+guide: receipts
 draft: false
 ---
 

@@ -3,7 +3,8 @@
 // built HTML itself, so it can never drift from what the pages show. There is no
 // hand-maintained copy.
 //
-// Pages: PAGES below, then every published blog post (newest first). Never a noindex
+// Pages: PAGES below, then every guide (/guides/<slug>/), then every published blog
+// post (newest first). Never a noindex
 // page (draft posts, personal course pages). The Terms, the Privacy Policy and the
 // account-deletion page are not copied in: the file links to them instead.
 //
@@ -206,6 +207,17 @@ export default function llmsFull() {
           const html = fs.readFileSync(file(p), "utf8");
           if (NOINDEX.test(html)) throw new Error(`llms-full: ${p} is noindex`);
           sections.push([p, html]);
+        }
+        // Every guide (Chat, 2026-12-20), by slug, before the blog posts.
+        const guidesDir = path.join(out, "guides");
+        const guides = fs.existsSync(guidesDir)
+          ? fs.readdirSync(guidesDir, { withFileTypes: true })
+            .filter((e) => e.isDirectory() && fs.existsSync(file(`/guides/${e.name}/`)))
+            .map((e) => e.name).sort()
+          : [];
+        for (const g of guides) {
+          const html = fs.readFileSync(file(`/guides/${g}/`), "utf8");
+          if (!NOINDEX.test(html)) sections.push([`/guides/${g}/`, html]);
         }
         for (const x of posts) sections.push([x.p, x.html]);
         const body = sections.map(([p, html]) => `## ${SITE}${p}\n\n${pageMarkdown(html, SITE + p)}`);

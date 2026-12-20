@@ -4,7 +4,9 @@
 //
 // Static pages: src/data/lastmod.ts (never the build date). /blog/ and its numbered
 // pages: the newest post. A post: `updated`, else `date`. A tag page: its newest post.
+// A guide: `updated`, else `date`; /guides/: the newest guide.
 import { getPosts, PAGE_SIZE, pageUrl, tagIndex } from "./blog";
+import { getGuides, guidePath, GUIDES_PATH } from "./guides";
 import { PAGE_LASTMOD } from "../data/lastmod";
 import { courseLive } from "./course-switch.mjs";
 
@@ -35,6 +37,14 @@ export function sitemapEntries(): Promise<SitemapEntry[]> {
       const page = posts.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE);
       const d = newestOf(page);
       urls.push({ loc: pageUrl(n), lastmod: d ? day(d) : undefined });
+    }
+    // Guides (Chat, 2026-12-20): each guide `updated`, else `date`; /guides/ the newest.
+    const guides = await getGuides();
+    const guideWhen = (g: (typeof guides)[number]) => g.data.updated ?? g.data.date;
+    if (guides.length) {
+      const newestGuide = guides.map(guideWhen).sort((a, b) => b.getTime() - a.getTime())[0];
+      urls.push({ loc: GUIDES_PATH, lastmod: day(newestGuide) });
+      for (const g of guides) urls.push({ loc: guidePath(g.id), lastmod: day(guideWhen(g)) });
     }
     for (const p of posts) urls.push({ loc: `/blog/${p.id}/`, lastmod: day(when(p)) });
     for (const [slug, tag] of tagIndex(posts)) {
