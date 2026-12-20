@@ -112,15 +112,25 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
 def post_howto_problems(html: str, data) -> list[str]:
     """A blog post's HowTo (Chat, 2026-12-19): one HowTo whose steps are the visible
     "Step N: …" <h2> headings, in order, each with the first sentence of the first
-    paragraph under it, as shown."""
+    paragraph under it, as shown. A lead sentence ending in a colon is followed by a
+    list: then the text is the lead with a period for the colon, plus the list items as
+    shown, joined by spaces."""
     howtos = [n for n in nodes(data) if n.get("@type") == "HowTo"]
     if len(howtos) != 1:
         return [f"{len(howtos)} HowTo nodes (want exactly 1)"]
     visible = []
-    for head, after in re.findall(r"<h2[^>]*>(Step \d+:.*?)</h2>\s*<p>(.*?)</p>", html, re.S):
+    for head, after, rest in re.findall(
+            r"<h2[^>]*>(Step \d+:.*?)</h2>\s*<p>(.*?)</p>(.*?)(?=<h2|$)", html, re.S):
         para = _text(after)
         first = re.match(r"(.+?[.!?])(?=\s|$)", para)
-        visible.append((_text(head), first.group(1) if first else para))
+        step = first.group(1) if first else para
+        if step.endswith(":"):
+            lst = re.match(r"\s*<(ul|ol)[^>]*>(.*?)</\1>", rest, re.S)
+            if not lst:
+                return [f"{_text(head)!r}: lead ends in ':' but no list follows"]
+            items = [_text(li) for li in re.findall(r"<li[^>]*>(.*?)</li>", lst.group(2), re.S)]
+            step = " ".join([step[:-1] + "."] + items)
+        visible.append((_text(head), step))
     steps = [(s.get("name"), s.get("text")) for s in howtos[0].get("step", []) if s.get("@type") == "HowToStep"]
     if len(steps) != len(visible):
         return [f"HowTo has {len(steps)} steps, the post shows {len(visible)} \"Step N:\" headings"]

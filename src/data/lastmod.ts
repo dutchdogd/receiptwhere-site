@@ -13,7 +13,7 @@
 export const PROGRAM_DAY = "2026-12-19";
 
 export const PAGE_LASTMOD: Record<string, string> = {
-  "/": "2026-12-19", // the new hero image; set to the day it merges
+  "/": "2026-12-20", // AEO intro, description and note; set to the day it merges
   "/features/": "2026-12-14",
   "/pricing/": "2026-12-16", // the FAQ links and the cancel answer (site-aeo merge, Wed 16 Dec)
   "/about/": PROGRAM_DAY, // the program sentence under "Who's behind ReceiptWhere"

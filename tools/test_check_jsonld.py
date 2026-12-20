@@ -212,13 +212,17 @@ class PostFaq(unittest.TestCase):
 
 class PostHowTo(unittest.TestCase):
     """A blog post's HowTo matches the visible "Step N:" headings and first sentences (Chat, 2026-12-19)."""
-    STEPS = (("Step 1: Choose one home", "Pick one place. Then more."), ("Step 2: Capture", "Make it a habit:"))
+    # (heading, lead paragraph, list items) as shown; the HowTo texts they should give.
+    SHOWN = (("Step 1: Choose one home", "Pick one place. Then more.", ["x"]),
+             ("Step 2: Capture", "Make it a habit:", ["<strong>Paper.</strong> Photo it;", "Email it."]))
+    STEPS = (("Step 1: Choose one home", "Pick one place."),
+             ("Step 2: Capture", "Make it a habit. Paper. Photo it; Email it."))
 
-    def post(self, shown, steps=None):
+    def post(self, steps):
         howto = {"@type": "HowTo", "step": [
-            {"@type": "HowToStep", "position": i + 1, "name": n, "text": t.split(". ")[0] + ("." if ". " in t else "")}
-            for i, (n, t) in enumerate(steps or shown)]}
-        body = "".join(f"<h2>{n}</h2><p>{t}</p><ul><li>x</li></ul>" for n, t in shown)
+            {"@type": "HowToStep", "position": i + 1, "name": n, "text": t} for i, (n, t) in enumerate(steps)]}
+        body = "".join(f"<h2>{n}</h2><p>{p}</p><ul>{''.join(f'<li>{li}</li>' for li in items)}</ul>"
+                       for n, p, items in self.SHOWN)
         return (page({"@graph": [{"@type": "BlogPosting", "@id": "x#post"}, howto]}, webpage())
                 + f'<article class="post"><div class="prose"><h2>Why</h2><p>Intro.</p>{body}</div></article>')
 
@@ -226,11 +230,15 @@ class PostHowTo(unittest.TestCase):
         self.assertEqual(cj.page_problems(self.post(self.STEPS), "2026-12-19", True, False), [])
 
     def test_different_name_fails(self):
-        bad = (("Step 1: Choose a home", "Pick one place. Then more."), self.STEPS[1])
-        self.assertTrue(cj.page_problems(self.post(self.STEPS, bad), "2026-12-19", True, False))
+        bad = (("Step 1: Choose a home", "Pick one place."), self.STEPS[1])
+        self.assertTrue(cj.page_problems(self.post(bad), "2026-12-19", True, False))
 
     def test_missing_step_fails(self):
-        self.assertTrue(cj.page_problems(self.post(self.STEPS, self.STEPS[:1]), "2026-12-19", True, False))
+        self.assertTrue(cj.page_problems(self.post(self.STEPS[:1]), "2026-12-19", True, False))
+
+    def test_colon_lead_without_list_items_fails(self):
+        bad = (self.STEPS[0], ("Step 2: Capture", "Make it a habit:"))
+        self.assertTrue(cj.page_problems(self.post(bad), "2026-12-19", True, False))
 
 
 if __name__ == "__main__":
