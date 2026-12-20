@@ -97,7 +97,8 @@ const steps = [
 const disclaimer = "These courses are general education about recordkeeping and financial information. They are not tax, legal or accounting advice. Rules differ by state and business type, so check the information against your own situation and confirm specifics with a tax professional before relying on it.";
 ---
 <Base title={`${PROGRAM_NAME}: free courses from ReceiptWhere`} description={description} path={PROGRAM_PATH}
-  current="course" jsonLd={jsonLd} footerNote={disclaimer}>
+  current="course" jsonLd={jsonLd} footerNote={disclaimer}
+  breadcrumb={[{ name: "Home", path: "/" }, { name: "Free courses", path: PROGRAM_PATH }]}>
   <section class="page-hero">
     <div class="wrap stack">
       {hasLogo && (

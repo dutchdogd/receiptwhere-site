@@ -287,6 +287,10 @@ def jsonld_checks(pages: dict[str, str], sitemap_xml: str) -> list[tuple[bool, s
         listed = path in lastmods and not check_jsonld.NOINDEX.search(html)
         problems = check_jsonld.page_problems(html, lastmods.get(path), listed, path == "/")
         problems += check_jsonld.program_problems(path, html, live_course_slugs())
+        try:
+            problems += check_jsonld.breadcrumb_problems(path, html, check_jsonld.blocks(html))
+        except ValueError:
+            pass  # a block that does not parse is reported by page_problems
         what = f"{path} JSON-LD" + (f" (dateModified {lastmods[path]})" if listed else "")
         if path == "/":
             what += ", founder @id and the 3 Organization sameAs, one FAQPage matching Common questions"
@@ -491,6 +495,11 @@ def main() -> int:
     for path in ["/features", "/blog"]:
         with urllib.request.urlopen(urllib.request.Request(base + path, headers=UA), timeout=30) as r:
             check(r.geturl().endswith(path + "/"), f"{path} redirects to {path}/")
+    # /llms-full.txt (Chat, 2026-12-20): generated from the pages at build time.
+    body, headers = fetch(base + "/llms-full.txt")
+    ctype = headers.get("Content-Type") or ""
+    check(ctype.startswith(("text/plain", "text/markdown")) and body.startswith(b"# ReceiptWhere"),
+          f"/llms-full.txt answers 200 as text ({ctype}, {len(body)} bytes)")
 
     # Google Play (live since 14 Dec 2026): Home #get links to PLAY_URL; no page in the
     # sitemap (nor the course landing page) says the Android app is coming soon.
@@ -505,7 +514,7 @@ def main() -> int:
     body, _ = fetch(base + "/sitemap.xml")
     paths = sorted({urllib.parse.urlsplit(u).path
                     for u in re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8"))}
-                   | {"/first-year-guide/", "/llms.txt"})
+                   | {"/first-year-guide/", "/llms.txt", "/llms-full.txt"})
     soon = []
     fetched: dict[str, str] = {}
     for path in paths:

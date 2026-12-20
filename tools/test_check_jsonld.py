@@ -241,5 +241,49 @@ class PostHowTo(unittest.TestCase):
         self.assertTrue(cj.page_problems(self.post(bad), "2026-12-19", True, False))
 
 
+class Breadcrumbs(unittest.TestCase):
+    """BreadcrumbList only where a breadcrumb or hierarchy is shown, names as shown (Chat, 2026-12-20)."""
+    BRAND = '<a class="brand" href="/">RW</a>'
+
+    @staticmethod
+    def bl(*crumbs):
+        return [{"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": cj.SITE + p} for i, (n, p) in enumerate(crumbs)]}]
+
+    def course(self, *crumbs):
+        html = (self.BRAND + '<nav class="eyebrow crumb" aria-label="Breadcrumb"><a href="/courses/">Smart Business Records Program</a>'
+                ' › <span aria-current="page">Course 2</span></nav>')
+        return cj.breadcrumb_problems("/beyond-the-receipt/", html, self.bl(*crumbs))
+
+    def post(self, *crumbs):
+        html = self.BRAND + '<article class="post"><p class="eyebrow"><a href="/blog/">Blog</a></p><h1>A post title</h1></article>'
+        return cj.breadcrumb_problems("/blog/a-post/", html, self.bl(*crumbs))
+
+    def test_course_matching_visible_breadcrumb_passes(self):
+        self.assertEqual(self.course(("Smart Business Records Program", "/courses/"), ("Course 2", "/beyond-the-receipt/")), [])
+
+    def test_course_different_name_fails(self):
+        self.assertTrue(self.course(("Smart Business Records", "/courses/"), ("Course 2", "/beyond-the-receipt/")))
+
+    def test_post_home_blog_title_passes(self):
+        self.assertEqual(self.post(("Home", "/"), ("Blog", "/blog/"), ("A post title", "/blog/a-post/")), [])
+
+    def test_post_last_name_not_shown_fails(self):
+        self.assertTrue(self.post(("Home", "/"), ("Blog", "/blog/"), ("Another title", "/blog/a-post/")))
+
+    def test_post_middle_not_a_visible_link_fails(self):
+        self.assertTrue(self.post(("Home", "/"), ("Articles", "/blog/"), ("A post title", "/blog/a-post/")))
+
+    def test_hub_current_nav_label_passes(self):
+        html = self.BRAND + '<a href="/courses/" aria-current="page">Free courses</a><h1>Smart Business Records Program</h1>'
+        self.assertEqual(cj.breadcrumb_problems("/courses/", html, self.bl(("Home", "/"), ("Free courses", "/courses/"))), [])
+
+    def test_missing_where_wanted_fails(self):
+        self.assertTrue(cj.breadcrumb_problems("/courses/", self.BRAND, []))
+
+    def test_elsewhere_fails(self):
+        self.assertTrue(cj.breadcrumb_problems("/pricing/", self.BRAND, self.bl(("Home", "/"), ("Pricing", "/pricing/"))))
+
+
 if __name__ == "__main__":
     unittest.main()

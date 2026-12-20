@@ -66,7 +66,7 @@ const jsonLd = extra.length
 ---
 <Base title={`${d.title}: ReceiptWhere`} description={d.description} path={`/blog/${post.id}/`} current="blog"
   ogImage={ogImage} ogImageAlt={d.cover ? d.coverAlt : undefined} ogType="article" published={d.date} modified={d.updated} tags={d.tags} noindex={d.draft}
-  jsonLd={jsonLd}>
+  jsonLd={jsonLd} breadcrumb={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog/" }, { name: d.title, path: `/blog/${post.id}/` }]}>
   <article class="post">
     <header class="post-hero">
       <div class="post-col">

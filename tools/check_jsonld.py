@@ -12,6 +12,8 @@ Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exac
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
 /courses/: the program node and one ItemList of the live courses (program_problems);
 each course landing page's Course isPartOf the program.
+BreadcrumbList only on the course landing pages, /courses/ and blog posts, matching
+what the page shows (breadcrumb_problems).
 
 Usage: python tools/check_jsonld.py      (after npm run build)
 Standard library only.
@@ -106,6 +108,46 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
             out += post_faq_problems(html, data)
         if any(n.get("@type") == "HowTo" for n in nodes(data)):
             out += post_howto_problems(html, data)
+    return out
+
+
+BREADCRUMB_PAGES = {"/courses/", "/first-year-guide/", "/beyond-the-receipt/"}  # and every blog post
+
+
+def breadcrumb_problems(path: str, html: str, data) -> list[str]:
+    """BreadcrumbList (Chat, 2026-12-20) only on the course landing pages, /courses/ and
+    blog posts, exactly one there, with names as shown and the page itself last:
+    - a page with a visible breadcrumb (nav aria-label="Breadcrumb"): the same entries,
+      names and links;
+    - otherwise: "Home" (the brand link to /) first; each middle entry a visible link
+      with that text to that page; the last entry named as the page's <h1> or as its
+      current navigation link (aria-current="page")."""
+    lists = [n for n in nodes(data) if n.get("@type") == "BreadcrumbList"]
+    want = path in BREADCRUMB_PAGES or 'class="post"' in html
+    if not want:
+        return ["BreadcrumbList on a page without a breadcrumb or hierarchy"] if lists else []
+    if len(lists) != 1:
+        return [f"{len(lists)} BreadcrumbList nodes (want exactly 1)"]
+    elems = lists[0].get("itemListElement", [])
+    if [e.get("position") for e in elems] != list(range(1, len(elems) + 1)) or any(e.get("@type") != "ListItem" for e in elems):
+        return ["BreadcrumbList items are not ListItems at positions 1..n"]
+    crumbs = [(e.get("name"), e.get("item")) for e in elems]
+    if len(crumbs) < 2 or crumbs[-1][1] != SITE + path:
+        return [f"BreadcrumbList does not end with this page ({SITE + path})"]
+    nav = re.search(r'<nav[^>]*aria-label="Breadcrumb"[^>]*>(.*?)</nav>', html, re.S)
+    if nav:
+        shown = [(_text(t), SITE + h) for h, t in re.findall(r'<a[^>]*href="(/[^"]*)"[^>]*>(.*?)</a>', nav.group(1), re.S)]
+        shown += [(_text(t), SITE + path) for t in re.findall(r'<span[^>]*aria-current="page"[^>]*>(.*?)</span>', nav.group(1), re.S)]
+        return [] if crumbs == shown else [f"BreadcrumbList {crumbs!r} differs from the visible breadcrumb {shown!r}"]
+    out = []
+    if crumbs[0] != ("Home", SITE + "/") or not re.search(r'<a class="brand" href="/"', html):
+        out.append(f"BreadcrumbList starts with {crumbs[0]!r}, not Home (the brand link to /)")
+    links = {(_text(t), SITE + h) for h, t in re.findall(r'<a[^>]*href="(/[^"]*)"[^>]*>(.*?)</a>', html, re.S)}
+    out += [f"BreadcrumbList entry {c!r} is not a visible link with that text" for c in crumbs[1:-1] if c not in links]
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+    current = {_text(t) for t in re.findall(rf'<a href="{re.escape(path)}"[^>]*aria-current="page"[^>]*>(.*?)</a>', html, re.S)}
+    if crumbs[-1][0] not in current | ({_text(h1.group(1))} if h1 else set()):
+        out.append(f"BreadcrumbList ends with {crumbs[-1][0]!r}, which is neither the <h1> nor the current navigation link")
     return out
 
 
@@ -267,6 +309,10 @@ def main() -> int:
         indexable_listed = path in listed and not NOINDEX.search(html)
         problems = page_problems(html, listed.get(path), indexable_listed, path == "/")
         problems += program_problems(path, html, live)
+        try:
+            problems += breadcrumb_problems(path, html, blocks(html))
+        except json.JSONDecodeError:
+            pass  # reported by page_problems
         checked += 1
         for p in problems:
             print(f"NO   {path}: {p}")
