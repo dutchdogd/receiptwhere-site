@@ -22,9 +22,11 @@ interface Props {
 }
 const { title, description, path, eyebrow, heading, lead, noindex = true, jsonLd, course = C1, crumb } = Astro.props;
 const guide = await getGuide(course);
+// The visible breadcrumb as JSON-LD (Chat, 2026-12-20): the same two entries.
+const breadcrumb = crumb ? [{ name: PROGRAM_NAME, path: PROGRAM_PATH }, { name: `Course ${crumb}`, path }] : undefined;
 ---
 <Base title={title} description={description} path={path} noindex={noindex} jsonLd={jsonLd} footerNote={guide.data.disclaimer}
-  current={course === C1 ? "course" : undefined}>
+  current={course === C1 ? "course" : undefined} breadcrumb={breadcrumb}>
   <section class="page-hero course-hero">
     <div class="wrap stack">
       {crumb
