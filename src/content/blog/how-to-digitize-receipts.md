@@ -9,6 +9,8 @@ cover: ./images/how-to-digitize-receipts.png
 coverAlt: "A receipt with every field read and checked in the ReceiptWhere app: store, date, items, subtotal, sales tax, total and card, with a check that the amounts add up."
 # The article ends with its own program section: no standard closing line.
 programLine: false
+# HowTo structured data from the seven "## Step N:" sections (Chat, 2026-12-19).
+howTo: true
 draft: false
 ---
 

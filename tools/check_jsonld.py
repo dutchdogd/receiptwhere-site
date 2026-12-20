@@ -101,9 +101,30 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
                 or person.get("sameAs") != [FOUNDER_LINKEDIN] or person.get("jobTitle") != "Founder":
             out.append("the founder Person is missing or incomplete (Person, jobTitle Founder, worksFor, LinkedIn sameAs)")
         out += home_faq_problems(html, data)
-    elif any(n.get("@type") == "FAQPage" for n in nodes(data)) and 'class="post"' in html:
-        out += post_faq_problems(html, data)
+    elif 'class="post"' in html:
+        if any(n.get("@type") == "FAQPage" for n in nodes(data)):
+            out += post_faq_problems(html, data)
+        if any(n.get("@type") == "HowTo" for n in nodes(data)):
+            out += post_howto_problems(html, data)
     return out
+
+
+def post_howto_problems(html: str, data) -> list[str]:
+    """A blog post's HowTo (Chat, 2026-12-19): one HowTo whose steps are the visible
+    "Step N: …" <h2> headings, in order, each with the first sentence of the first
+    paragraph under it, as shown."""
+    howtos = [n for n in nodes(data) if n.get("@type") == "HowTo"]
+    if len(howtos) != 1:
+        return [f"{len(howtos)} HowTo nodes (want exactly 1)"]
+    visible = []
+    for head, after in re.findall(r"<h2[^>]*>(Step \d+:.*?)</h2>\s*<p>(.*?)</p>", html, re.S):
+        para = _text(after)
+        first = re.match(r"(.+?[.!?])(?=\s|$)", para)
+        visible.append((_text(head), first.group(1) if first else para))
+    steps = [(s.get("name"), s.get("text")) for s in howtos[0].get("step", []) if s.get("@type") == "HowToStep"]
+    if len(steps) != len(visible):
+        return [f"HowTo has {len(steps)} steps, the post shows {len(visible)} \"Step N:\" headings"]
+    return [f"HowTo differs from the page at: {v[0]!r}" for v, s in zip(visible, steps) if v != s]
 
 
 def _text(fragment: str) -> str:

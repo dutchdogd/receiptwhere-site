@@ -210,5 +210,28 @@ class PostFaq(unittest.TestCase):
         self.assertTrue(cj.page_problems(self.post(self.PAIRS, self.PAIRS[:1]), "2026-12-19", True, False))
 
 
+class PostHowTo(unittest.TestCase):
+    """A blog post's HowTo matches the visible "Step N:" headings and first sentences (Chat, 2026-12-19)."""
+    STEPS = (("Step 1: Choose one home", "Pick one place. Then more."), ("Step 2: Capture", "Make it a habit:"))
+
+    def post(self, shown, steps=None):
+        howto = {"@type": "HowTo", "step": [
+            {"@type": "HowToStep", "position": i + 1, "name": n, "text": t.split(". ")[0] + ("." if ". " in t else "")}
+            for i, (n, t) in enumerate(steps or shown)]}
+        body = "".join(f"<h2>{n}</h2><p>{t}</p><ul><li>x</li></ul>" for n, t in shown)
+        return (page({"@graph": [{"@type": "BlogPosting", "@id": "x#post"}, howto]}, webpage())
+                + f'<article class="post"><div class="prose"><h2>Why</h2><p>Intro.</p>{body}</div></article>')
+
+    def test_matching_passes(self):
+        self.assertEqual(cj.page_problems(self.post(self.STEPS), "2026-12-19", True, False), [])
+
+    def test_different_name_fails(self):
+        bad = (("Step 1: Choose a home", "Pick one place. Then more."), self.STEPS[1])
+        self.assertTrue(cj.page_problems(self.post(self.STEPS, bad), "2026-12-19", True, False))
+
+    def test_missing_step_fails(self):
+        self.assertTrue(cj.page_problems(self.post(self.STEPS, self.STEPS[:1]), "2026-12-19", True, False))
+
+
 if __name__ == "__main__":
     unittest.main()

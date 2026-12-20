@@ -49,6 +49,36 @@ export function postQuestions(body: string | undefined): PostQuestion[] {
   return out;
 }
 
+/** A post's "## Step N: …" sections (Chat, 2026-12-19, for howTo: true posts): each
+    step's name is its heading as shown, its text the first sentence of the first
+    paragraph under it, as shown. */
+export function postSteps(body: string | undefined): { name: string; text: string }[] {
+  const out: { name: string; text: string }[] = [];
+  const parts = (body ?? "").split(/^## /m).slice(1);
+  for (const part of parts) {
+    const [heading, ...rest] = part.split("\n");
+    if (!/^Step \d+:/.test(heading.trim())) continue;
+    const para = rest.join("\n").trim().split(/\n\s*\n/)[0] ?? "";
+    const text = plain(para);
+    const first = text.match(/^(.+?[.!?])(?=\s|$)/);
+    out.push({ name: plain(heading), text: first ? first[1] : text });
+  }
+  return out;
+}
+
+/** The HowTo node (no @context), or undefined when the post has no steps. */
+export function postHowTo(body: string | undefined, url: string, name: string) {
+  const steps = postSteps(body);
+  if (steps.length === 0) return undefined;
+  return {
+    "@type": "HowTo",
+    "@id": `${url}#howto`,
+    name,
+    url,
+    step: steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.name, text: s.text })),
+  };
+}
+
 /** The FAQPage node (no @context: it goes in the page's @graph), or undefined. */
 export function postFaqPage(body: string | undefined, url: string) {
   const qs = postQuestions(body);

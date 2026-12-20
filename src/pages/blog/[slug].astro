@@ -6,7 +6,7 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
-import { postFaqPage } from "../../lib/post-faq";
+import { postFaqPage, postHowTo } from "../../lib/post-faq";
 
 // The BlogPosting author (Chat, 2026-12-13 and 18): the founder is the site-wide Person
 // node (@id #founder, url /about/); another author is a plain Person with no url until
@@ -56,8 +56,12 @@ const posting = {
 // A "## Common questions" section in the post (Chat, 2026-12-19): its FAQPage, built
 // from the same Markdown the page shows. Only that section; posts without one get none.
 const faqPage = postFaqPage(post.body, url);
-const jsonLd = faqPage
-  ? { "@context": "https://schema.org", "@graph": [posting, faqPage] }
+// howTo: true (Chat, 2026-12-19): a HowTo from the post's "## Step N: …" sections.
+const howTo = d.howTo ? postHowTo(post.body, url, d.title) : undefined;
+if (d.howTo && !howTo) throw new Error(`${post.id}: howTo: true but no "## Step N:" sections`);
+const extra = [faqPage, howTo].filter(Boolean);
+const jsonLd = extra.length
+  ? { "@context": "https://schema.org", "@graph": [posting, ...extra] }
   : { "@context": "https://schema.org", ...posting };
 ---
 <Base title={`${d.title}: ReceiptWhere`} description={d.description} path={`/blog/${post.id}/`} current="blog"
