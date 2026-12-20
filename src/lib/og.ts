@@ -51,6 +51,72 @@ export async function svgPng(svg: string, width: number): Promise<Uint8Array> {
   return new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng();
 }
 
+/** A blog post's generated cover (Chat, 2026-12-20): navy, a small "ReceiptWhere · Blog"
+    label, the title in white with optional amber accent words, and an optional motif.
+    1200x630; the blog list shows it in a 16:9 box (object-fit: cover), which trims
+    about 40 px from each side, inside the 72 px margin. */
+export interface CoverCardInput {
+  title: string;
+  accent?: string;
+  motif?: { kind: "timeline"; labels: string[] };
+}
+
+export async function coverCardPng({ title, accent, motif }: CoverCardInput): Promise<Uint8Array> {
+  const [, fontData] = await Promise.all([initOnce(), loadFonts()]);
+  const base = title.length > 70 ? 54 : title.length > 40 ? 66 : 76;
+  const size = motif ? Math.round(base * 0.9) : base;
+  // The title word by word, so accent words can take their own colour and the line
+  // still wraps between words.
+  const at = accent ? title.indexOf(accent) : -1;
+  const parts = at < 0 ? [{ text: title, amber: false }]
+    : [{ text: title.slice(0, at), amber: false }, { text: accent!, amber: true }, { text: title.slice(at + accent!.length), amber: false }];
+  const words = parts.flatMap((p) => p.text.split(/\s+/).filter(Boolean).map((w) => ({ w, amber: p.amber })));
+  const titleNode = h("div", {
+    display: "flex", flexWrap: "wrap", width: TEXT_W, columnGap: Math.round(size * 0.26),
+    fontFamily: "Sora", fontSize: size, fontWeight: 700, lineHeight: 1.12, color: WHITE,
+  }, words.map(({ w, amber }) => h("span", { color: amber ? AMBER : WHITE }, w)));
+
+  const label = h("div", { display: "flex", alignItems: "center", gap: "14px" }, [
+    h("img", { width: 44, height: 44 }, undefined, { src: MARK_URI, width: 44, height: 44 }),
+    h("div", { display: "flex", fontSize: 26, gap: "10px" }, [
+      h("span", { fontFamily: "Sora", fontWeight: 700, color: WHITE }, "ReceiptWhere"),
+      h("span", { color: MUTED }, "·"),
+      h("span", { color: MUTED }, "Blog"),
+    ]),
+  ]);
+
+  const children: Node[] = [label, titleNode];
+  if (motif?.kind === "timeline") children.push(timeline(motif.labels));
+  else children.push(h("div", { display: "flex", height: 1 }));
+
+  const tree = h("div", {
+    width: TEXT_W, height: 630 - 2 * 64, display: "flex", flexDirection: "column", justifyContent: "space-between",
+    background: NAVY, padding: "64px 72px", fontFamily: "DM Sans", color: WHITE,
+  }, children);
+  const svg = await satori(tree as never, { width: 1200, height: 630, fonts: fontData });
+  return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
+}
+
+/** A horizontal amber line with one dot per label, labels under the dots. The last dot is
+    an open ring: the period that has no fixed end ("until you sell"). */
+function timeline(labels: string[]): Node {
+  const ITEM = 190; // each label's box; the line runs between the first and last dots
+  const DOT = 22;
+  return h("div", { display: "flex", position: "relative", width: TEXT_W, height: 84 }, [
+    h("div", { position: "absolute", left: ITEM / 2, right: ITEM / 2, top: DOT / 2 - 2, height: 4, background: AMBER, borderRadius: 2 }),
+    h("div", { display: "flex", justifyContent: "space-between", width: TEXT_W }, labels.map((l, i) => {
+      const last = i === labels.length - 1;
+      return h("div", { display: "flex", flexDirection: "column", alignItems: "center", width: ITEM, gap: "14px" }, [
+        h("div", {
+          width: DOT, height: DOT, borderRadius: DOT,
+          background: last ? NAVY : AMBER, border: `4px solid ${AMBER}`,
+        }),
+        h("div", { display: "flex", fontSize: 28, fontWeight: 700, color: last ? AMBER : WHITE }, l),
+      ]);
+    })),
+  ]);
+}
+
 export interface OgInput { eyebrow: string; title: string; footer?: string }
 
 export async function ogPng({ eyebrow, title, footer }: OgInput): Promise<Uint8Array> {

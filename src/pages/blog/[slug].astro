@@ -93,6 +93,15 @@ const jsonLd = extra.length
         </div>
       </figure>
     )}
+    {/* The generated cover (Chat, 2026-12-20): it repeats the title shown above, so it
+        is decorative here (alt=""). */}
+    {!d.cover && d.coverCard && (
+      <figure class="post-cover">
+        <div class="post-col">
+          <img src={`/blog/${post.id}/og.png`} alt="" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+      </figure>
+    )}
     <div class="post-body">
       <div class="post-col prose">
         <Content />

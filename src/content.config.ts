@@ -28,6 +28,22 @@ const blog = defineCollection({
         // the post page then shows it once, from the body. Lists, the social card and
         // the structured data still use the cover.
         coverInBody: z.boolean().default(false),
+        // The generated cover (Chat, 2026-12-20), in place of a cover image: a
+        // 1200x630 navy card with the title in white, rendered at build time
+        // (src/lib/og.ts) and used on the post, in lists and as the social card.
+        // accent: words of the title shown in amber. motif: an optional simple
+        // drawing under the title, e.g. { kind: timeline, labels: [...] }.
+        coverCard: z
+          .object({
+            accent: z.string().min(1).optional(),
+            motif: z
+              .discriminatedUnion("kind", [
+                z.object({ kind: z.literal("timeline"), labels: z.array(z.string().min(1).max(16)).min(2).max(6) }).strict(),
+              ])
+              .optional(),
+          })
+          .strict()
+          .optional(),
         // The standard program closing line under the post. false when the post ends
         // with its own program section, so the link isn't shown twice.
         programLine: z.boolean().default(true),
@@ -37,9 +53,17 @@ const blog = defineCollection({
         // Drafts are built only for previews (SITE_DRAFTS=1), never for production.
         draft: z.boolean().default(false),
       })
-      .refine((d) => d.draft || d.cover !== undefined, {
-        message: "a published post needs a cover image (cover: ./images/<slug>.jpg)",
+      .refine((d) => d.draft || d.cover !== undefined || d.coverCard !== undefined, {
+        message: "a published post needs a cover image (cover: ./images/<slug>.jpg) or a generated cover (coverCard: {})",
         path: ["cover"],
+      })
+      .refine((d) => !(d.cover && d.coverCard), {
+        message: "a post has either a cover image or coverCard, not both",
+        path: ["coverCard"],
+      })
+      .refine((d) => !d.coverCard?.accent || d.title.includes(d.coverCard.accent), {
+        message: "coverCard.accent must be words from the title, as written",
+        path: ["coverCard", "accent"],
       })
       .refine((d) => d.cover === undefined || d.coverAlt !== undefined, {
         message: "a post with a cover needs coverAlt: a short description of the image",

@@ -4,10 +4,12 @@ description: "The IRS rules on how long to keep business receipts and records, e
 date: 2026-12-20
 author: "Matthijs van Leeuwen"
 tags: ["keeping receipts", "taxes"]
-# The hero wide image, as for the first article (Chat, 2026-12-20: reuse unless a better
-# synthetic one exists).
-cover: ./images/how-to-digitize-receipts.png
-coverAlt: "A receipt with every field read and checked in the ReceiptWhere app: store, date, items, subtotal, sales tax, total and card, with a check that the amounts add up."
+# The generated cover with the timeline motif (Chat, 2026-12-20).
+coverCard:
+  accent: "How long"
+  motif:
+    kind: timeline
+    labels: ["3", "4", "6", "7 years", "until you sell"]
 # The article ends with its own program section: no standard closing line.
 programLine: false
 draft: false
