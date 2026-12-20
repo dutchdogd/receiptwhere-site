@@ -381,6 +381,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 16px; }
 .pager-pos { color: var(--body); }
 .rss-link { font-size: 15px; }
+/* The guide line above the post list (Chat, 2026-12-20). */
+.blog-guide { font-size: 18px; color: var(--body); padding: 16px 20px; border-radius: 10px; background: var(--panel); }
+.blog-guide a { font-weight: 700; }
 
 .post-col { max-width: 720px; margin: 0 auto; }
 .post-hero { background: var(--navy); color: var(--white); padding: 48px var(--gutter) var(--section-y-tight); }

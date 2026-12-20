@@ -13,7 +13,17 @@ export interface ResourceLink { label: string; href: string; text: string }
 export interface ResourceSection { id: string; title: string; intro?: string; links: ResourceLink[] }
 
 export const RESOURCES: ResourceSection[] = [
-  // The program first; sentence approved by Chat (2026-12-18).
+  // Our guides at the top (Chat, 2026-12-20); each sentence is the guide's approved
+  // description.
+  {
+    id: "guides",
+    title: "Guides",
+    links: [
+      { label: "The complete guide to business receipts", href: "/guides/receipts/",
+        text: "Everything small business owners need to know about receipts: what a receipt proves, what to keep, how long, paper or digital, how to organize them, and how to be ready for tax time." },
+    ],
+  },
+  // The program next; sentence approved by Chat (2026-12-18).
   {
     id: "courses",
     title: "Free courses",

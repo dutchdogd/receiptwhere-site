@@ -12,6 +12,8 @@ coverCard:
     labels: ["3", "4", "6", "7 years", "until you sell"]
 # The article ends with its own program section: no standard closing line.
 programLine: false
+# Links back to /guides/receipts/ (Chat, 2026-12-20).
+guide: receipts
 draft: false
 ---
 

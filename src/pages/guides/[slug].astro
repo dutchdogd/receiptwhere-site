@@ -1,0 +1,80 @@
+---
+// A guide (Chat, 2026-12-20): a standalone pillar page at /guides/<slug>/, wording as
+// approved, in the blog post's layout. JSON-LD: an Article (the founder as author, the
+// Organization as publisher), an FAQPage from its "## Common questions" only
+// (src/lib/post-faq.ts), and a BreadcrumbList Home › Guides › title. Its "Read more"
+// links may only point to published posts (checkGuideLinks), and every post's `guide:`
+// must name a guide (checkPostGuides).
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { formatDate, readingMinutes } from "../../lib/blog";
+import { getGuides, checkGuideLinks, checkPostGuides, guidePath, GUIDES_PATH, type Guide } from "../../lib/guides";
+import { organization, founder, FOUNDER_NAME, SITE } from "../../lib/site";
+import { postFaqPage } from "../../lib/post-faq";
+
+export const getStaticPaths = (async () =>
+  (await getGuides()).map((guide) => ({ params: { slug: guide.id }, props: { guide } }))) satisfies GetStaticPaths;
+
+const { guide } = Astro.props as { guide: Guide };
+await checkGuideLinks(guide);
+await checkPostGuides();
+const { Content } = await render(guide);
+const d = guide.data;
+const path = guidePath(guide.id);
+const url = `${SITE}${path}`;
+const minutes = readingMinutes(guide.body);
+const ogImage = `${path}og.png`;
+const article = {
+  "@type": "Article",
+  "@id": `${url}#article`,
+  headline: d.title,
+  description: d.description,
+  url,
+  mainEntityOfPage: url,
+  datePublished: d.date.toISOString(),
+  // dateModified is on the page's WebPage (Base.astro): the sitemap lastmod, which is
+  // `updated` (else `date`).
+  author: d.author === FOUNDER_NAME ? founder : { "@type": "Person", name: d.author },
+  publisher: organization,
+  image: { "@type": "ImageObject", url: `${SITE}${ogImage}`, width: 1200, height: 630 },
+  wordCount: guide.body?.split(/\s+/).filter(Boolean).length,
+  inLanguage: "en-US",
+};
+const faqPage = postFaqPage(guide.body, url);
+const jsonLd = faqPage
+  ? { "@context": "https://schema.org", "@graph": [article, faqPage] }
+  : { "@context": "https://schema.org", ...article };
+---
+<Base title={`${d.title}: ReceiptWhere`} description={d.description} path={path}
+  ogImage={ogImage} ogType="article" published={d.date} modified={d.updated} jsonLd={jsonLd}
+  breadcrumb={[{ name: "Home", path: "/" }, { name: "Guides", path: GUIDES_PATH }, { name: d.title, path }]}>
+  <article class="post guide">
+    <header class="post-hero">
+      <div class="post-col">
+        <p class="eyebrow eyebrow-amber"><a href={GUIDES_PATH}>Guides</a></p>
+        <h1>{d.title}</h1>
+        <p class="post-lede">{d.description}</p>
+        <p class="post-meta post-meta-light">
+          <span>{d.author}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+          {d.updated && <><span aria-hidden="true">·</span><span>Updated <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time></span></>}
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
+      </div>
+    </header>
+    {/* The generated cover repeats the title shown above: decorative here (alt=""). */}
+    <figure class="post-cover">
+      <div class="post-col">
+        <img src={ogImage} alt="" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
+      </div>
+    </figure>
+    <div class="post-body">
+      <div class="post-col prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>

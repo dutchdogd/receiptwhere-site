@@ -18,7 +18,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/pricing/": "2026-12-20", // the app node with its plans (aeo-app-schema); set to the day it merges
   "/about/": PROGRAM_DAY, // the program sentence under "Who's behind ReceiptWhere"
   "/faq/": PROGRAM_DAY, // "Do you offer free courses?"
-  "/resources/": PROGRAM_DAY, // the program as the first item
+  "/resources/": "2026-12-20", // "Guides" as the first group; set to the day it merges
   "/courses/": PROGRAM_DAY, // the program hub (new)
   "/first-year-guide/": PROGRAM_DAY, // "Smart Business Records Program › Course 1"
   "/beyond-the-receipt/": PROGRAM_DAY, // "Smart Business Records Program › Course 2"

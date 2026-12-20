@@ -1,0 +1,27 @@
+---
+// /guides/: the list of guides (Chat, 2026-12-20), the "Guides" step in each guide's
+// breadcrumb. Copy PROPOSED, awaiting Chat's approval. Same list layout as the blog.
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { getGuides, guidePath } from "../../lib/guides";
+
+const guides = await getGuides();
+---
+<Base title="Guides: ReceiptWhere" description="In-depth guides for small business owners: everything about one part of keeping business records, in one place."
+  path="/guides/">
+  <PageHero eyebrow="Guides" title="Everything on one topic, in one place." />
+  <section class="section section-tight">
+    <div class="wrap blog-wrap">
+      <ol class="post-list">
+        {guides.map((g) => (
+          <li class="post-item">
+            {/* Decorative: the title is the link next to it. */}
+            <img class="post-thumb" src={`${guidePath(g.id)}og.png`} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+            <h2><a href={guidePath(g.id)}>{g.data.title}</a></h2>
+            <p class="post-desc">{g.data.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

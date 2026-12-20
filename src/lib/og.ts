@@ -59,9 +59,11 @@ export interface CoverCardInput {
   title: string;
   accent?: string;
   motif?: { kind: "timeline"; labels: string[] };
+  /** The label after "ReceiptWhere ·": "Blog" (default) or "Guides". */
+  section?: string;
 }
 
-export async function coverCardPng({ title, accent, motif }: CoverCardInput): Promise<Uint8Array> {
+export async function coverCardPng({ title, accent, motif, section = "Blog" }: CoverCardInput): Promise<Uint8Array> {
   const [, fontData] = await Promise.all([initOnce(), loadFonts()]);
   const base = title.length > 70 ? 54 : title.length > 40 ? 66 : 76;
   const size = motif ? Math.round(base * 0.9) : base;
@@ -81,7 +83,7 @@ export async function coverCardPng({ title, accent, motif }: CoverCardInput): Pr
     h("div", { display: "flex", fontSize: 26, gap: "10px" }, [
       h("span", { fontFamily: "Sora", fontWeight: 700, color: WHITE }, "ReceiptWhere"),
       h("span", { color: MUTED }, "·"),
-      h("span", { color: MUTED }, "Blog"),
+      h("span", { color: MUTED }, section),
     ]),
   ]);
 
