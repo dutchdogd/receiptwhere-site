@@ -1,13 +1,13 @@
 ---
 // /guides/: the list of guides (Chat, 2026-12-20), the "Guides" step in each guide's
-// breadcrumb. Copy PROPOSED, awaiting Chat's approval. Same list layout as the blog.
+// breadcrumb. Copy approved by Chat (2026-12-20). Same list layout as the blog.
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import { getGuides, guidePath } from "../../lib/guides";
 
 const guides = await getGuides();
 ---
-<Base title="Guides: ReceiptWhere" description="In-depth guides for small business owners: everything about one part of keeping business records, in one place."
+<Base title="Guides: ReceiptWhere" description="In-depth guides for small business owners, each covering one part of keeping business records from start to finish."
   path="/guides/">
   <PageHero eyebrow="Guides" title="Everything on one topic, in one place." />
   <section class="section section-tight">

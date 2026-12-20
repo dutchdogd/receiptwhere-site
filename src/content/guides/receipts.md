@@ -11,19 +11,37 @@ coverCard:
 # section, set `updated:` to that day (it moves dateModified and the sitemap lastmod),
 # and give the post `guide: receipts` so it links back here.
 #
-#   Section                                     Tracker topic                        Article
-#   What a receipt proves                       what a receipt proves                none yet
-#   Receipt, invoice, bill or credit note?      receipt vs invoice vs bill           none yet
-#   Which receipts to keep                      which receipts to keep               none yet
-#   How long to keep receipts                   how long to keep receipts            /blog/how-long-to-keep-business-receipts/
-#   Paper or digital?                           paper or digital receipts            /blog/how-to-digitize-receipts/
-#   How to capture and organize receipts        capturing and organizing receipts    /blog/how-to-digitize-receipts/
-#   Business and personal: keep them apart      business vs personal expenses        none yet
-#   Match receipts to your statements           matching receipts to statements      none yet
-#   Receipts that need more than the receipt    meals, travel, mileage, equipment    none yet
-#   Receipts for everyday life                  returns, warranties, insurance       none yet
-#   At tax time: a package, not a box           tax-time package                     none yet
-#   If the IRS asks                             audit-ready records                  none yet
+# Section -> content tracker articles (# and title; Chat, 2026-12-20). LIVE = linked now;
+# every other one gets its link the day it goes live. A section with no live article
+# stays unlinked.
+#
+#   What a receipt proves                     guide only
+#   Receipt, invoice, bill or credit note?    guide only
+#   Which receipts to keep                    #11 Receipts for landlords: what to keep for each property
+#                                             #14 1099-NEC and 1099-K: which records to keep next to them
+#   How long to keep receipts                 #1  How long should you keep business receipts?  LIVE /blog/how-long-to-keep-business-receipts/
+#   Paper or digital?                         #19 Paper or digital receipts: what works best
+#                                             #0  How to digitize receipts…  LIVE /blog/how-to-digitize-receipts/
+#   How to capture and organize receipts      #0  How to digitize receipts…  LIVE /blog/how-to-digitize-receipts/
+#                                             #2  How to track expenses per job as a contractor
+#                                             #17 How to organize email receipts and order confirmations
+#                                             #20 How to start organizing a year of receipts (the shoebox method)
+#   Business and personal: keep them apart    #5  Business and personal purchases on one card: how to keep them apart
+#   Match receipts to your statements         #4  How to match receipts to your bank or card statement
+#                                             #25 How the IRS checks your income…
+#   Receipts that need more than the receipt  #7  Mileage logs…
+#                                             #8  Meals and travel…
+#                                             #12 Repairs and improvements…
+#                                             #6  What to do when a receipt is faded, damaged or lost
+#   Receipts for everyday life                #16 Where to keep receipts for returns and warranties
+#                                             #18 Home improvement receipts…
+#   At tax time: a package, not a box         #3  What your tax preparer needs from a sole proprietor
+#                                             #9  Year-end checklist…
+#                                             #13 Expense tracking for the newly self-employed
+#                                             #15 The records you need for quarterly estimated taxes
+#   If the IRS asks                           #10 How to check your own records before tax time (a self-audit for freelancers)
+#                                             #23, #24
+#                                             later: the guide "IRS audits and your records"
 ---
 
 **Short answer:** a receipt is your proof that you paid: who you paid, when, how much, for what, and how. For a small business, receipts back up the expenses on your tax return, show what each job really cost, and settle questions about returns, warranties and insurance. Keep every business receipt, capture it the day you get it, sort it as business or personal and by job or property, keep it for at least 3 years after you file (longer for equipment and property), and keep the original next to what was read from it.

@@ -11,7 +11,7 @@ const all = pages(await getPosts());
   <PageHero eyebrow="Blog" title="Receipts, records, and what they prove." />
   <section class="section section-tight">
     <div class="wrap blog-wrap">
-      {/* The guide line (Chat, 2026-12-20; wording PROPOSED). */}
+      {/* The guide line (approved by Chat, 2026-12-20). */}
       <p class="blog-guide">Start here: <a href="/guides/receipts/">The complete guide to business receipts</a></p>
       <PostList posts={all[0]} />
       <Pager current={1} total={all.length} />
