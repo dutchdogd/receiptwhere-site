@@ -4,6 +4,11 @@
 // also stops the renewal" line is VERIFY BEFORE LAUNCH (docs/ops/launch-checklist.md).
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
+import { organization, founder, mobileApplication } from "../lib/site";
+
+// The app with its plans (Chat, 2026-12-20): the same node as on Home, so the page that
+// shows the prices carries them. Its publisher is the Organization, defined here too.
+const jsonLd = { "@context": "https://schema.org", "@graph": [organization, founder, mobileApplication] };
 
 // Each question links to the matching FAQ answer (AEO 7/7). Plain links only: the
 // FAQPage markup lives on /faq/, not here. Anchors are FAQ_IDS (src/data/faq-ids.ts).
@@ -14,7 +19,7 @@ const faq = [
   { q: "Is there an iPhone app?", id: "devices", a: "It's coming soon after Android. Your account and receipts will work on both." },
 ];
 ---
-<Base title="Pricing: ReceiptWhere" description="Start free with up to 50 receipts a month. Upgrade when your receipts outgrow it." path="/pricing/" current="pricing">
+<Base title="Pricing: ReceiptWhere" description="Start free with up to 50 receipts a month. Upgrade when your receipts outgrow it." path="/pricing/" current="pricing" jsonLd={jsonLd}>
   <PageHero eyebrow="Pricing" title="Start free. Pay when your receipts outgrow it." />
 
   <section class="section section-tight" aria-label="Plans">

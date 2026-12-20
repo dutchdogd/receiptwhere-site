@@ -52,9 +52,11 @@ export const founder = {
 };
 
 /** The app (Chat, 2026-12-13): plans and prices as on /pricing/ and in the Terms.
-    No ratings or reviews. */
+    No ratings or reviews. Chat, 2026-12-20: typed as MobileApplication and
+    SoftwareApplication; each offer's receipt limit worded as on /pricing/; the four
+    app screens from /press/ as screenshot; emitted on Home and on /pricing/. */
 export const mobileApplication = {
-  "@type": "MobileApplication",
+  "@type": ["MobileApplication", "SoftwareApplication"],
   "@id": `${SITE}/#app`,
   name: "ReceiptWhere",
   url: `${SITE}/`,
@@ -62,12 +64,13 @@ export const mobileApplication = {
   applicationCategory: "BusinessApplication",
   publisher: { "@id": ORG_ID },
   offers: [
-    { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-    { "@type": "Offer", name: "ReceiptWhere, monthly", price: "2.99", priceCurrency: "USD",
+    { "@type": "Offer", name: "Free", description: "Up to 50 receipts a month", price: "0", priceCurrency: "USD" },
+    { "@type": "Offer", name: "ReceiptWhere, monthly", description: "Up to 300 receipts a month", price: "2.99", priceCurrency: "USD",
       priceSpecification: { "@type": "UnitPriceSpecification", price: "2.99", priceCurrency: "USD", billingDuration: "P1M" } },
-    { "@type": "Offer", name: "ReceiptWhere, yearly", price: "24.99", priceCurrency: "USD",
+    { "@type": "Offer", name: "ReceiptWhere, yearly", description: "Up to 300 receipts a month", price: "24.99", priceCurrency: "USD",
       priceSpecification: { "@type": "UnitPriceSpecification", price: "24.99", priceCurrency: "USD", billingDuration: "P1Y" } },
   ],
+  screenshot: ["1-capture", "2-detail", "3-business", "4-projects"].map((s) => `${SITE}/press/receiptwhere-screen-${s}.jpg`),
   installUrl: PLAY_URL,
   sameAs: [PLAY_URL],
 };
