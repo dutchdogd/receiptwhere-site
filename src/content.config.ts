@@ -31,6 +31,9 @@ const blog = defineCollection({
         // The standard program closing line under the post. false when the post ends
         // with its own program section, so the link isn't shown twice.
         programLine: z.boolean().default(true),
+        // A HowTo in the structured data, from the post's "## Step N: …" sections
+        // (src/lib/post-faq.ts). Opt-in, per post.
+        howTo: z.boolean().default(false),
         // Drafts are built only for previews (SITE_DRAFTS=1), never for production.
         draft: z.boolean().default(false),
       })

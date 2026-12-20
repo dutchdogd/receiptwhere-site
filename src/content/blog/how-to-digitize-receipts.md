@@ -3,12 +3,15 @@ title: "How to digitize receipts and automate your record keeping (a guide for s
 # Shortened to fit the blog's 200 characters (Chat, 2026-12-19).
 description: "A step-by-step guide for sole proprietors, contractors and small landlords: turn paper and email receipts into searchable, checked digital records, and learn how long to keep them."
 date: 2026-12-19
+updated: 2026-12-20
 author: "Matthijs van Leeuwen"
 tags: ["keeping receipts", "taxes"]
 cover: ./images/how-to-digitize-receipts.png
 coverAlt: "A receipt with every field read and checked in the ReceiptWhere app: store, date, items, subtotal, sales tax, total and card, with a check that the amounts add up."
 # The article ends with its own program section: no standard closing line.
 programLine: false
+# HowTo structured data from the seven "## Step N:" sections (Chat, 2026-12-19).
+howTo: true
 draft: false
 ---
 

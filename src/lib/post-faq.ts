@@ -49,6 +49,45 @@ export function postQuestions(body: string | undefined): PostQuestion[] {
   return out;
 }
 
+/** A post's "## Step N: …" sections (Chat, 2026-12-19, for howTo: true posts): each
+    step's name is its heading as shown, its text the first sentence of the first
+    paragraph under it, as shown. When that sentence ends in a colon and leads into a
+    list (steps 2, 4 and 7; Chat, 2026-12-19), the colon becomes a period and the list
+    items follow, as shown, joined into one text. */
+export function postSteps(body: string | undefined): { name: string; text: string }[] {
+  const out: { name: string; text: string }[] = [];
+  const parts = (body ?? "").split(/^## /m).slice(1);
+  for (const part of parts) {
+    const [heading, ...rest] = part.split("\n");
+    if (!/^Step \d+:/.test(heading.trim())) continue;
+    const blocks = rest.join("\n").trim().split(/\n\s*\n/);
+    const text = plain(blocks[0] ?? "");
+    const first = text.match(/^(.+?[.!?])(?=\s|$)/);
+    let step = first ? first[1] : text;
+    if (step.endsWith(":")) {
+      const list = blocks[1] ?? "";
+      if (!/^(?:- |\d+\. )/.test(list)) throw new Error(`${heading}: lead ends in ":" but no list follows`);
+      const items = list.split(/^(?:- |\d+\. )/m).map(plain).filter(Boolean);
+      step = [step.slice(0, -1) + ".", ...items].join(" ");
+    }
+    out.push({ name: plain(heading), text: step });
+  }
+  return out;
+}
+
+/** The HowTo node (no @context), or undefined when the post has no steps. */
+export function postHowTo(body: string | undefined, url: string, name: string) {
+  const steps = postSteps(body);
+  if (steps.length === 0) return undefined;
+  return {
+    "@type": "HowTo",
+    "@id": `${url}#howto`,
+    name,
+    url,
+    step: steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.name, text: s.text })),
+  };
+}
+
 /** The FAQPage node (no @context: it goes in the page's @graph), or undefined. */
 export function postFaqPage(body: string | undefined, url: string) {
   const qs = postQuestions(body);
