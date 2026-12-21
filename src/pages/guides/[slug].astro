@@ -41,6 +41,8 @@ const videoObject = v && {
   duration: v.duration,
   inLanguage: "en-US",
   publisher: { "@id": ORG_ID },
+  // The YouTube copy (Chat, 2026-12-21): sameAs only. contentUrl stays our MP4; no embedUrl.
+  ...(v.youtube ? { sameAs: v.youtube } : {}),
 };
 const article = {
   "@type": "Article",
