@@ -14,6 +14,8 @@ Courses (course-edge/courses.js, courses.enabled; Chat 2026-12-02):
   in a launch build only when courses.enabled lists it: then its pages exist and the
   sitemap lists it; otherwise nothing of it is in dist/ (no pages, no files under
   /course/<slug>/) and no page links to it. A pre-launch build holds no course at all.
+  Course 1's dashboard shows "Next: Beyond the Receipt" in its all-done block exactly
+  when Course 2 is on (next_course_problems; Chat, 2026-12-21).
 
 Prints yes/no lines; exits 1 on any failure. Standard library only.
 """
@@ -50,6 +52,34 @@ def enabled_courses() -> set:
     """Slugs listed in courses.enabled (one per line; # comments and blanks ignored)."""
     text = (ROOT / "courses.enabled").read_text(encoding="utf-8")
     return {line.split("#", 1)[0].strip() for line in text.splitlines()} - {""}
+
+
+COURSE1_DASHBOARD = "first-year-guide/learn/index.html"
+NEXT_TEXT = "Next: Beyond the Receipt"
+NEXT_LINK = re.compile(r'<a href="/beyond-the-receipt/">Next: Beyond the Receipt</a>')
+DONE_BLOCK = re.compile(r'<div class="course-done" data-continue="done"[^>]*>(.*?)</div>', re.S)
+
+
+def next_course_problems(dashboard: str, course2_live: bool) -> list[str]:
+    """Course 1's all-done block (Chat, 2026-12-21): with Course 2 on, exactly one
+    "Next: Beyond the Receipt" link to /beyond-the-receipt/, inside the block the
+    Function shows when every module is complete. With Course 2 off, neither the text
+    nor any link to /beyond-the-receipt/ is on the dashboard."""
+    if not course2_live:
+        out = []
+        if NEXT_TEXT in dashboard:
+            out.append(f'"{NEXT_TEXT}" is on the Course 1 dashboard with Course 2 off')
+        if 'href="/beyond-the-receipt/' in dashboard:
+            out.append("the Course 1 dashboard links to /beyond-the-receipt/ with Course 2 off")
+        return out
+    block = DONE_BLOCK.search(dashboard)
+    if not block:
+        return ["the Course 1 dashboard has no all-done block (data-continue=\"done\")"]
+    if len(NEXT_LINK.findall(dashboard)) != 1:
+        return [f'{len(NEXT_LINK.findall(dashboard))} "{NEXT_TEXT}" links to /beyond-the-receipt/ on the Course 1 dashboard, not 1']
+    if not NEXT_LINK.search(block.group(1)):
+        return [f'"{NEXT_TEXT}" is not in the all-done block']
+    return []
 
 
 def prelaunch_files() -> set:
@@ -121,6 +151,14 @@ def main() -> int:
                   + "".join(f"\n       extra: {p}" for p in mine[:20]))
             check(not linking, f"no page or sitemap links to /{slug}/"
                   + "".join(f"\n       links: {p}" for p in linking[:20]))
+
+    # Course 1's "Next: Beyond the Receipt" (launch builds; pre-launch has no Course 1).
+    if current == "launch" and COURSE1_DASHBOARD in html:
+        live2 = "beyond-the-receipt" in enabled
+        problems = next_course_problems(html[COURSE1_DASHBOARD], live2)
+        check(not problems, (f'/first-year-guide/learn/ all-done block has "{NEXT_TEXT}" -> /beyond-the-receipt/'
+                             if live2 else f'/first-year-guide/learn/ has no "{NEXT_TEXT}" (Course 2 off)')
+              + "".join(f"\n       {p}" for p in problems))
     return 1 if failed else 0
 
 
