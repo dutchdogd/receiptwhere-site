@@ -35,6 +35,7 @@ export function postQuestions(body: string | undefined): PostQuestion[] {
   const section: string[] = [];
   for (const line of lines.slice(start + 1)) {
     if (/^#{1,2}\s/.test(line)) break; // the next section
+    if (/^ {0,3}([-*_])( *\1){2,} *$/.test(line)) break; // a rule (---) before the disclaimer, as check_jsonld stops at <hr>
     section.push(line);
   }
   const out: PostQuestion[] = [];
