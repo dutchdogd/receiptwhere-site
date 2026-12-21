@@ -10,7 +10,7 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { formatDate, readingMinutes } from "../../lib/blog";
 import { getGuides, checkGuideLinks, checkPostGuides, guidePath, GUIDES_PATH, type Guide } from "../../lib/guides";
-import { organization, founder, FOUNDER_NAME, SITE } from "../../lib/site";
+import { organization, founder, FOUNDER_NAME, ORG_ID, SITE } from "../../lib/site";
 import { postFaqPage } from "../../lib/post-faq";
 
 export const getStaticPaths = (async () =>
@@ -23,8 +23,25 @@ const { Content } = await render(guide);
 const d = guide.data;
 const path = guidePath(guide.id);
 const url = `${SITE}${path}`;
-const minutes = readingMinutes(guide.body);
+// The words of the guide, without the .mdx import and component lines.
+const words = (guide.body ?? "").split("\n").filter((l) => !/^(import\s|<GuideVideo\b)/.test(l.trim())).join("\n");
+const minutes = readingMinutes(words);
 const ogImage = `${path}og.png`;
+// The guide's video (Chat, 2026-12-20): a VideoObject the Article points to. Name and
+// description are the guide's own; uploadDate and duration from the front matter.
+const v = d.video;
+const videoObject = v && {
+  "@type": "VideoObject",
+  "@id": `${url}#video`,
+  name: d.title,
+  description: d.description,
+  thumbnailUrl: `${SITE}${v.poster}`,
+  contentUrl: `${SITE}${v.mp4}`,
+  uploadDate: v.uploadDate.toISOString().slice(0, 10),
+  duration: v.duration,
+  inLanguage: "en-US",
+  publisher: { "@id": ORG_ID },
+};
 const article = {
   "@type": "Article",
   "@id": `${url}#article`,
@@ -38,12 +55,14 @@ const article = {
   author: d.author === FOUNDER_NAME ? founder : { "@type": "Person", name: d.author },
   publisher: organization,
   image: { "@type": "ImageObject", url: `${SITE}${ogImage}`, width: 1200, height: 630 },
-  wordCount: guide.body?.split(/\s+/).filter(Boolean).length,
+  wordCount: words.split(/\s+/).filter(Boolean).length,
   inLanguage: "en-US",
+  ...(videoObject ? { video: { "@id": videoObject["@id"] } } : {}),
 };
 const faqPage = postFaqPage(guide.body, url);
-const jsonLd = faqPage
-  ? { "@context": "https://schema.org", "@graph": [article, faqPage] }
+const extra = [faqPage, videoObject].filter(Boolean);
+const jsonLd = extra.length
+  ? { "@context": "https://schema.org", "@graph": [article, ...extra] }
   : { "@context": "https://schema.org", ...article };
 ---
 <Base title={`${d.title}: ReceiptWhere`} description={d.description} path={path}

@@ -536,6 +536,26 @@ def main() -> int:
     for ok, what in jsonld_checks(fetched, body.decode("utf-8")):
         check(ok, what)
 
+    # Guide videos (Chat, 2026-12-20): self-hosted like the course videos. Each MP4 on a
+    # guide page answers a Range request (206 on receiptwhere.com) as video/mp4, its
+    # poster is served, and the page loads nothing from another origin.
+    guide_pages = {p: h for p, h in fetched.items() if p.startswith("/guides/") and "<video" in h}
+    if guide_pages:
+        print("-- guide videos")
+    for path, html in sorted(guide_pages.items()):
+        for attrs, inner in re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S):
+            src = re.search(r'<source\b[^>]*src="([^"]+)"', inner) or re.search(r'\bsrc="([^"]+)"', attrs)
+            poster = re.search(r'poster="([^"]+)"', attrs)
+            if src:
+                for ok, what in range_check(base, src.group(1)):
+                    check(ok, what)
+            if poster:
+                _, headers = fetch(base + poster.group(1))
+                check((headers.get("Content-Type") or "").startswith("image/jpeg"),
+                      f"{poster.group(1)} served ({headers.get('Content-Type')})")
+        others = third_party_fetches(html, base)
+        check(not others, f"{path} loads nothing from another origin" + (f": {' '.join(others)}" if others else ""))
+
     # The demo video on Home (Chat, 2026-12-15): self-hosted files with the right types,
     # Range answered (seeking), and Home loads nothing from another origin.
     print("-- demo video")
