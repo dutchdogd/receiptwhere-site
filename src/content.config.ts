@@ -17,7 +17,7 @@ const coverCard = z
 // Guides (Chat, 2026-12-20): standalone pillar pages at /guides/<slug>/, from
 // src/content/guides/<slug>.md, wording as approved. Each has a generated cover.
 const guides = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/guides" }),
+  loader: glob({ pattern: "*.{md,mdx}", base: "./src/content/guides" }),
   schema: z
     .object({
       title: z.string().min(1).max(110),
@@ -27,6 +27,19 @@ const guides = defineCollection({
       updated: z.coerce.date().optional(),
       author: z.string().default("Matthijs van Leeuwen"),
       coverCard,
+      // The guide's video (Chat, 2026-12-20): self-hosted under public/guides/<slug>/,
+      // shown where the .mdx places <GuideVideo />, with the transcript from
+      // src/content/guides/<slug>.transcript.txt, and a VideoObject in the JSON-LD.
+      video: z
+        .object({
+          mp4: z.string().regex(/^\/guides\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/),
+          poster: z.string().regex(/^\/guides\/[a-z0-9-]+\/[a-z0-9-]+\.jpg$/),
+          caption: z.string().min(1),
+          duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/),
+          uploadDate: z.coerce.date(),
+        })
+        .strict()
+        .optional(),
     })
     .strict()
     .refine((d) => !d.coverCard.accent || d.title.includes(d.coverCard.accent), {

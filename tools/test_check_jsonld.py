@@ -295,5 +295,48 @@ class Breadcrumbs(unittest.TestCase):
         self.assertTrue(cj.breadcrumb_problems("/guides/receipts/", html, []))
 
 
+class GuideVideo(unittest.TestCase):
+    """A guide's video: player attributes and a matching VideoObject the Article points to (Chat, 2026-12-20)."""
+    MP4, POSTER = "/guides/g/video.mp4", "/guides/g/poster.jpg"
+
+    def html(self, video_attrs='controls preload="none" playsinline', **vo):
+        v = {"@type": "VideoObject", "@id": "u#video", "name": "A guide", "description": "The meta text.",
+             "thumbnailUrl": cj.SITE + self.POSTER, "contentUrl": cj.SITE + self.MP4,
+             "uploadDate": "2026-12-21", "duration": "PT3M42S", **vo}
+        art = {"@type": "Article", "@id": "u#article", "video": {"@id": "u#video"}}
+        return (page({"@graph": [art, v]})
+                + '<meta name="description" content="The meta text.">'
+                + f'<article class="post guide"><h1>A guide</h1><video {video_attrs} poster="{self.POSTER}">'
+                + f'<source src="{self.MP4}" type="video/mp4"></video></article>')
+
+    def test_matching_passes(self):
+        self.assertEqual(cj.video_problems(self.html(), cj.blocks(self.html())), [])
+
+    def test_autoplay_fails(self):
+        h = self.html('controls preload="none" playsinline autoplay')
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+    def test_preload_metadata_fails(self):
+        h = self.html('controls preload="metadata" playsinline')
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+    def test_wrong_content_url_fails(self):
+        h = self.html(contentUrl=cj.SITE + "/other.mp4")
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+    def test_bad_duration_fails(self):
+        h = self.html(duration="3:42")
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+    def test_article_not_pointing_fails(self):
+        h = self.html().replace('"video": {"@id": "u#video"}', '"video": {"@id": "u#other"}')
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+    def test_player_without_videoobject_fails(self):
+        h = ('<meta name="description" content="x"><article class="post"><h1>A</h1>'
+             f'<video controls preload="none" playsinline src="{self.MP4}"></video></article>')
+        self.assertTrue(cj.video_problems(h, []))
+
+
 if __name__ == "__main__":
     unittest.main()

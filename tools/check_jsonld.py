@@ -110,6 +110,67 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
             out += post_faq_problems(html, data)
         if any(n.get("@type") == "HowTo" for n in nodes(data)):
             out += post_howto_problems(html, data)
+        out += video_problems(html, data)
+    return out
+
+
+ISO_DURATION = re.compile(r"PT(?=\d)(\d+H)?(\d+M)?(\d+S)?")
+
+
+def video_problems(html: str, data) -> list[str]:
+    """A video in a post or guide (Chat, 2026-12-20): one VideoObject per <video>, and
+    each player: controls, playsinline, preload="none", no autoplay, muted or loop; a
+    same-origin MP4. Its VideoObject: name the <h1>, description the meta description,
+    contentUrl the player's MP4 and thumbnailUrl its poster (absolute), an uploadDate
+    (YYYY-MM-DD) and an ISO 8601 duration; the Article or BlogPosting points to it by
+    @id. Files are checked in dist/ by main() (video_files)."""
+    players = re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S)
+    videos = [n for n in nodes(data) if n.get("@type") == "VideoObject"]
+    if not players and not videos:
+        return []
+    if len(players) != len(videos):
+        return [f"{len(players)} <video> players but {len(videos)} VideoObject nodes"]
+    out = []
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', html)
+    articles = [n for n in nodes(data) if n.get("@type") in ("Article", "BlogPosting")]
+    for (attrs, inner), v in zip(players, videos):
+        a = {m.group(1).lower(): m.group(2) for m in re.finditer(r'([\w-]+)(?:="([^"]*)")?', attrs)}
+        src = a.get("src") or (re.search(r'<source\b[^>]*src="([^"]+)"', inner) or [None, ""])[1]
+        for need in ("controls", "playsinline"):
+            if need not in a:
+                out.append(f"<video> has no {need}")
+        if a.get("preload") != "none":
+            out.append(f'<video> preload is {a.get("preload")!r}, not "none"')
+        out += [f"<video> has {bad}" for bad in ("autoplay", "muted", "loop") if bad in a]
+        if not re.fullmatch(r"/[a-z0-9/._-]+\.mp4", src or ""):
+            out.append(f"<video> source {src!r} is not a same-origin .mp4 path")
+        if v.get("contentUrl") != SITE + (src or ""):
+            out.append(f"VideoObject contentUrl {v.get('contentUrl')!r} is not the player's {SITE + (src or '')!r}")
+        if v.get("thumbnailUrl") != SITE + (a.get("poster") or ""):
+            out.append(f"VideoObject thumbnailUrl {v.get('thumbnailUrl')!r} is not the player's poster")
+        if not h1 or v.get("name") != _text(h1.group(1)):
+            out.append(f"VideoObject name {v.get('name')!r} is not the <h1>")
+        if not desc or v.get("description") != unescape(desc.group(1)):
+            out.append("VideoObject description is not the page's meta description")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("uploadDate", ""))):
+            out.append(f"VideoObject uploadDate {v.get('uploadDate')!r} is not YYYY-MM-DD")
+        if not ISO_DURATION.fullmatch(str(v.get("duration", ""))):
+            out.append(f"VideoObject duration {v.get('duration')!r} is not ISO 8601 (PT…)")
+        if not any(x.get("video") == {"@id": v.get("@id")} for x in articles):
+            out.append(f"no Article points to the VideoObject ({v.get('@id')})")
+    return out
+
+
+def video_files(html: str) -> list[str]:
+    """Each <video> MP4 and poster on a built page is in dist/."""
+    out = []
+    for attrs, inner in re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S):
+        poster = re.search(r'poster="([^"]+)"', attrs)
+        src = re.search(r'\bsrc="([^"]+)"', attrs) or re.search(r'<source\b[^>]*src="([^"]+)"', inner)
+        for f in [m.group(1) for m in (poster, src) if m]:
+            if f.startswith("/") and not (DIST / f.lstrip("/")).is_file():
+                out.append(f"video file {f} is not in dist/")
     return out
 
 
@@ -311,6 +372,7 @@ def main() -> int:
         indexable_listed = path in listed and not NOINDEX.search(html)
         problems = page_problems(html, listed.get(path), indexable_listed, path == "/")
         problems += program_problems(path, html, live)
+        problems += video_files(html)
         try:
             problems += breadcrumb_problems(path, html, blocks(html))
         except json.JSONDecodeError:
