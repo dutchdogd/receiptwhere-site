@@ -103,6 +103,9 @@ jobs:
       - name: Course edge layer (sign-up, verify, gating, progress, certificate, delete; both courses)
         run: node --test course-edge/router.test.mjs course-edge/course2.test.mjs
 
+      - name: Post FAQ parser (Common questions ends at a heading or a --- rule)
+        run: node --experimental-strip-types --test tools/post-faq.test.mjs
+
       - name: Live-check tools (beacon detection, gzip/deflate decoding; local server only)
         run: python -m unittest discover -s tools -p "test_*.py" -v
 
