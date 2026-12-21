@@ -14,6 +14,27 @@ const coverCard = z
   })
   .strict();
 
+// A guide's or post's video (Chat, 2026-12-20 and 21): self-hosted under
+// public/<guides|blog>/<slug>/, shown where the .mdx places <ArticleVideo />, with the
+// transcript from src/content/<collection>/<slug>.transcript.txt, and a VideoObject in
+// the JSON-LD that the Article or BlogPosting points to.
+const articleVideo = (dir: "guides" | "blog") => {
+  const file = (ext: string) => new RegExp(`^/${dir}/[a-z0-9-]+/[a-z0-9-]+\\.${ext}$`);
+  return z
+    .object({
+      mp4: z.string().regex(file("mp4")),
+      poster: z.string().regex(file("jpg")),
+      caption: z.string().min(1),
+      duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/),
+      uploadDate: z.coerce.date(),
+      // The YouTube copy (Chat, 2026-12-21): the watch URL. The VideoObject's sameAs and
+      // a plain "Also on YouTube" link; nothing is embedded or loaded from YouTube.
+      youtube: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/).optional(),
+    })
+    .strict()
+    .optional();
+};
+
 // Guides (Chat, 2026-12-20): standalone pillar pages at /guides/<slug>/, from
 // src/content/guides/<slug>.md, wording as approved. Each has a generated cover.
 const guides = defineCollection({
@@ -27,22 +48,7 @@ const guides = defineCollection({
       updated: z.coerce.date().optional(),
       author: z.string().default("Matthijs van Leeuwen"),
       coverCard,
-      // The guide's video (Chat, 2026-12-20): self-hosted under public/guides/<slug>/,
-      // shown where the .mdx places <GuideVideo />, with the transcript from
-      // src/content/guides/<slug>.transcript.txt, and a VideoObject in the JSON-LD.
-      video: z
-        .object({
-          mp4: z.string().regex(/^\/guides\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/),
-          poster: z.string().regex(/^\/guides\/[a-z0-9-]+\/[a-z0-9-]+\.jpg$/),
-          caption: z.string().min(1),
-          duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/),
-          uploadDate: z.coerce.date(),
-          // The YouTube copy (Chat, 2026-12-21): the watch URL. The VideoObject's sameAs and
-          // a plain "Also on YouTube" link; nothing is embedded or loaded from YouTube.
-          youtube: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/).optional(),
-        })
-        .strict()
-        .optional(),
+      video: articleVideo("guides"),
     })
     .strict()
     .refine((d) => !d.coverCard.accent || d.title.includes(d.coverCard.accent), {
@@ -92,6 +98,8 @@ const blog = defineCollection({
         // A HowTo in the structured data, from the post's "## Step N: …" sections
         // (src/lib/post-faq.ts). Opt-in, per post.
         howTo: z.boolean().default(false),
+        // A video in the post (Chat, 2026-12-21), as for guides: see articleVideo above.
+        video: articleVideo("blog"),
         // Drafts are built only for previews (SITE_DRAFTS=1), never for production.
         draft: z.boolean().default(false),
       })

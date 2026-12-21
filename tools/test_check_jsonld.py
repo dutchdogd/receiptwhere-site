@@ -338,6 +338,25 @@ class GuideVideo(unittest.TestCase):
         self.assertTrue(cj.video_problems(h, []))
 
 
+class PostVideo(GuideVideo):
+    """A blog post's video (Chat, 2026-12-21): the same checks, with a BlogPosting
+    pointing to the VideoObject; runs every GuideVideo test on a post page too."""
+    MP4, POSTER = "/blog/p/video.mp4", "/blog/p/poster.jpg"
+
+    def html(self, video_attrs='controls preload="none" playsinline', **vo):
+        return (super().html(video_attrs, **vo)
+                .replace('"@type": "Article"', '"@type": "BlogPosting"')
+                .replace('<article class="post guide">', '<article class="post">'))
+
+    def test_page_problems_runs_video_checks_on_a_post(self):
+        h = self.html('controls preload="none" playsinline autoplay')
+        self.assertTrue(any("autoplay" in p for p in cj.page_problems(h, None, False, False)))
+
+    def test_blogposting_not_pointing_fails(self):
+        h = self.html().replace('"video": {"@id": "u#video"}', '"video": {"@id": "u#other"}')
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+
+
 class GuideVideoYouTube(GuideVideo):
     """The YouTube copy: sameAs the watch URL and one plain "Also on YouTube" link to it (Chat, 2026-12-21)."""
     YT = "https://www.youtube.com/watch?v=_-I-DXx3csw"

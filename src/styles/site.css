@@ -407,14 +407,14 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 
 .prose { font-size: 18px; line-height: 1.7; color: var(--text); }
 .prose > * + * { margin-top: 1.1em; }
-/* A guide's video and its transcript (Chat, 2026-12-20). */
-.prose .guide-video { margin: 1.1em 0 0; }
-.guide-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
-.guide-video figcaption { margin-top: 10px; font-size: 15px; color: var(--body); }
-.prose .guide-video-alt { margin-top: 6px; font-size: 15px; }
-.guide-transcript { font-size: 16px; color: var(--body); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 12px 0; }
-.guide-transcript summary { cursor: pointer; font-weight: 700; color: var(--text); }
-.guide-transcript p { margin-top: 0.9em; }
+/* A guide's or blog post's video and its transcript (Chat, 2026-12-20 and 21). */
+.prose .article-video { margin: 1.1em 0 0; }
+.article-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
+.article-video figcaption { margin-top: 10px; font-size: 15px; color: var(--body); }
+.prose .article-video-alt { margin-top: 6px; font-size: 15px; }
+.article-transcript { font-size: 16px; color: var(--body); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 12px 0; }
+.article-transcript summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.article-transcript p { margin-top: 0.9em; }
 .prose h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.25; margin-top: 1.8em; }
 .prose h3 { font-size: 21px; line-height: 1.3; margin-top: 1.5em; }
 .prose ul, .prose ol { padding-left: 1.4em; }

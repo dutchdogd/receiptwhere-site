@@ -10,7 +10,8 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { formatDate, readingMinutes } from "../../lib/blog";
 import { getGuides, checkGuideLinks, checkPostGuides, guidePath, GUIDES_PATH, type Guide } from "../../lib/guides";
-import { organization, founder, FOUNDER_NAME, ORG_ID, SITE } from "../../lib/site";
+import { organization, founder, FOUNDER_NAME, SITE } from "../../lib/site";
+import { videoObject, proseOnly } from "../../lib/video";
 import { postFaqPage } from "../../lib/post-faq";
 
 export const getStaticPaths = (async () =>
@@ -24,26 +25,11 @@ const d = guide.data;
 const path = guidePath(guide.id);
 const url = `${SITE}${path}`;
 // The words of the guide, without the .mdx import and component lines.
-const words = (guide.body ?? "").split("\n").filter((l) => !/^(import\s|<GuideVideo\b)/.test(l.trim())).join("\n");
+const words = proseOnly(guide.body);
 const minutes = readingMinutes(words);
 const ogImage = `${path}og.png`;
-// The guide's video (Chat, 2026-12-20): a VideoObject the Article points to. Name and
-// description are the guide's own; uploadDate and duration from the front matter.
-const v = d.video;
-const videoObject = v && {
-  "@type": "VideoObject",
-  "@id": `${url}#video`,
-  name: d.title,
-  description: d.description,
-  thumbnailUrl: `${SITE}${v.poster}`,
-  contentUrl: `${SITE}${v.mp4}`,
-  uploadDate: v.uploadDate.toISOString().slice(0, 10),
-  duration: v.duration,
-  inLanguage: "en-US",
-  publisher: { "@id": ORG_ID },
-  // The YouTube copy (Chat, 2026-12-21): sameAs only. contentUrl stays our MP4; no embedUrl.
-  ...(v.youtube ? { sameAs: v.youtube } : {}),
-};
+// The guide's video (Chat, 2026-12-20): a VideoObject the Article points to.
+const video = videoObject(url, d.title, d.description, d.video);
 const article = {
   "@type": "Article",
   "@id": `${url}#article`,
@@ -59,10 +45,10 @@ const article = {
   image: { "@type": "ImageObject", url: `${SITE}${ogImage}`, width: 1200, height: 630 },
   wordCount: words.split(/\s+/).filter(Boolean).length,
   inLanguage: "en-US",
-  ...(videoObject ? { video: { "@id": videoObject["@id"] } } : {}),
+  ...(video ? { video: { "@id": video["@id"] } } : {}),
 };
 const faqPage = postFaqPage(guide.body, url);
-const extra = [faqPage, videoObject].filter(Boolean);
+const extra = [faqPage, video].filter(Boolean);
 const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [article, ...extra] }
   : { "@context": "https://schema.org", ...article };

@@ -536,12 +536,14 @@ def main() -> int:
     for ok, what in jsonld_checks(fetched, body.decode("utf-8")):
         check(ok, what)
 
-    # Guide videos (Chat, 2026-12-20): self-hosted like the course videos. Each MP4 on a
-    # guide page answers a Range request (206 on receiptwhere.com) as video/mp4, its
-    # poster is served, and the page loads nothing from another origin.
-    guide_pages = {p: h for p, h in fetched.items() if p.startswith("/guides/") and "<video" in h}
+    # Guide and blog post videos (Chat, 2026-12-20 and 21): self-hosted like the course
+    # videos. Each MP4 on a guide or post answers a Range request (206 on
+    # receiptwhere.com) as video/mp4, its poster is served, and the page loads nothing
+    # from another origin.
+    guide_pages = {p: h for p, h in fetched.items()
+                   if p.startswith(("/guides/", "/blog/")) and "<video" in h}
     if guide_pages:
-        print("-- guide videos")
+        print("-- guide and post videos")
     for path, html in sorted(guide_pages.items()):
         for attrs, inner in re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S):
             src = re.search(r'<source\b[^>]*src="([^"]+)"', inner) or re.search(r'\bsrc="([^"]+)"', attrs)

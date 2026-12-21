@@ -13,10 +13,24 @@ coverCard:
     labels: ["Dec 31", "Jan 15", "Feb 1"]
 # Links back to /guides/receipts/ (Chat, 2026-12-21).
 guide: receipts
+# The video is new content (Chat, 2026-12-21): `updated` and the video's uploadDate are
+# the merge day. Files in public/blog/<slug>/, the transcript in
+# year-end-checklist-small-business-records.transcript.txt (verbatim, curly
+# apostrophes). Placed by <ArticleVideo /> after the short answer.
+updated: 2026-12-21
+video:
+  mp4: "/blog/year-end-checklist-small-business-records/year-end-checklist-video.mp4"
+  poster: "/blog/year-end-checklist-small-business-records/year-end-checklist-video-poster.jpg"
+  caption: "Watch: the checklist in about a minute"
+  duration: "PT1M14S"
+  uploadDate: 2026-12-21
 draft: false
 ---
+import ArticleVideo from "../../components/ArticleVideo.astro";
 
 **Short answer:** before December 31, capture every receipt that's still lying around, separate business from personal, match your last statements, write down your vehicle's odometer reading and collect W-9s from the contractors you paid. In January, send 1099-NEC forms by **February 1, 2027** to contractors you paid **$2,000 or more** in 2026, make your fourth-quarter estimated tax payment by **January 15, 2027** if you pay estimated tax, and hand your tax preparer a package instead of a box.
+
+<ArticleVideo collection="blog" slug="year-end-checklist-small-business-records" />
 
 The last two weeks of the year are the cheapest time to fix your records. Receipts are still in your wallet, your memory of each purchase is fresh, and the forms you'll need in January can still be collected. Here's the checklist.
 
