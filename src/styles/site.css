@@ -408,9 +408,10 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .prose { font-size: 18px; line-height: 1.7; color: var(--text); }
 .prose > * + * { margin-top: 1.1em; }
 /* A guide's video and its transcript (Chat, 2026-12-20). */
-.prose .guide-video { margin-left: 0; margin-right: 0; }
+.prose .guide-video { margin: 1.1em 0 0; }
 .guide-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
 .guide-video figcaption { margin-top: 10px; font-size: 15px; color: var(--body); }
+.prose .guide-video-alt { margin-top: 6px; font-size: 15px; }
 .guide-transcript { font-size: 16px; color: var(--body); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 12px 0; }
 .guide-transcript summary { cursor: pointer; font-weight: 700; color: var(--text); }
 .guide-transcript p { margin-top: 0.9em; }

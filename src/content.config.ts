@@ -37,6 +37,9 @@ const guides = defineCollection({
           caption: z.string().min(1),
           duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/),
           uploadDate: z.coerce.date(),
+          // The YouTube copy (Chat, 2026-12-21): the watch URL. The VideoObject's sameAs and
+          // a plain "Also on YouTube" link; nothing is embedded or loaded from YouTube.
+          youtube: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/).optional(),
         })
         .strict()
         .optional(),

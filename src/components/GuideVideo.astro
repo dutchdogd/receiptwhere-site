@@ -24,6 +24,8 @@ const transcript = readFileSync(join(process.cwd(), "src/content/guides", `${slu
   </video>
   <figcaption>{video.caption}</figcaption>
 </figure>
+{/* The YouTube copy (Chat, 2026-12-21): a plain link only, nothing embedded or loaded. */}
+{video.youtube && <p class="guide-video-alt"><a href={video.youtube} rel="noopener">Also on YouTube</a></p>}
 <details class="guide-transcript">
   <summary>Video transcript</summary>
   {transcript.map((p) => <p>{p}</p>)}

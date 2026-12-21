@@ -338,5 +338,44 @@ class GuideVideo(unittest.TestCase):
         self.assertTrue(cj.video_problems(h, []))
 
 
+class GuideVideoYouTube(GuideVideo):
+    """The YouTube copy: sameAs the watch URL and one plain "Also on YouTube" link to it (Chat, 2026-12-21)."""
+    YT = "https://www.youtube.com/watch?v=_-I-DXx3csw"
+    LINK = f'<p><a href="{YT}" rel="noopener">Also on YouTube</a></p>'
+
+    def html(self, video_attrs='controls preload="none" playsinline', link=None, **vo):
+        vo.setdefault("sameAs", self.YT)
+        return super().html(video_attrs, **vo) + (self.LINK if link is None else link)
+
+    def problems(self, h):
+        return cj.video_problems(h, cj.blocks(h))
+
+    def test_link_without_same_as_fails(self):
+        h = GuideVideo.html(self) + self.LINK
+        self.assertTrue(self.problems(h))
+
+    def test_same_as_without_link_fails(self):
+        self.assertTrue(self.problems(self.html(link="")))
+
+    def test_link_to_other_url_fails(self):
+        self.assertTrue(self.problems(self.html(link=self.LINK.replace("_-I-DXx3csw", "tRn5J1InUUw"))))
+
+    def test_short_link_same_as_fails(self):
+        h = self.html(sameAs="https://youtu.be/_-I-DXx3csw",
+                      link='<a href="https://youtu.be/_-I-DXx3csw" rel="noopener">Also on YouTube</a>')
+        self.assertTrue(self.problems(h))
+
+    def test_link_needs_noopener_and_no_target(self):
+        self.assertTrue(self.problems(self.html(link=f'<a href="{self.YT}">Also on YouTube</a>')))
+        self.assertTrue(self.problems(self.html(link=f'<a href="{self.YT}" rel="noopener" target="_blank">Also on YouTube</a>')))
+
+    def test_embed_url_fails(self):
+        self.assertTrue(self.problems(self.html(embedUrl="https://www.youtube.com/embed/_-I-DXx3csw")))
+
+    def test_youtube_iframe_or_thumbnail_fails(self):
+        self.assertTrue(self.problems(self.html() + '<iframe src="https://www.youtube-nocookie.com/embed/x"></iframe>'))
+        self.assertTrue(self.problems(self.html() + '<img src="https://i.ytimg.com/vi/x/hq.jpg">'))
+
+
 if __name__ == "__main__":
     unittest.main()

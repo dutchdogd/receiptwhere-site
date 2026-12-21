@@ -159,6 +159,42 @@ def video_problems(html: str, data) -> list[str]:
             out.append(f"VideoObject duration {v.get('duration')!r} is not ISO 8601 (PT…)")
         if not any(x.get("video") == {"@id": v.get("@id")} for x in articles):
             out.append(f"no Article points to the VideoObject ({v.get('@id')})")
+        out += youtube_problems(html, v)
+    return out
+
+
+YOUTUBE_WATCH = re.compile(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}")
+YOUTUBE_LINK = re.compile(r'<a\b([^>]*)>\s*Also on YouTube\s*</a>')
+
+
+def youtube_problems(html: str, v: dict) -> list[str]:
+    """The YouTube copy of a post or guide video (Chat, 2026-12-21): the VideoObject's
+    sameAs is the watch URL, and the page has a plain "Also on YouTube" link to that
+    same URL (rel="noopener", no target). contentUrl stays our MP4 (video_problems); no
+    embedUrl, and nothing on the page loads from YouTube (no iframe, script or image)."""
+    out = []
+    same = v.get("sameAs")
+    links = YOUTUBE_LINK.findall(html)
+    if "embedUrl" in v:
+        out.append(f"VideoObject has an embedUrl ({v['embedUrl']!r}); the player is self-hosted")
+    if re.search(r'<(?:iframe|script|img|source|link)\b[^>]*(?:src|href)="[^"]*(?:youtube\.com|youtu\.be|ytimg\.com|youtube-nocookie\.com)', html):
+        out.append("the page loads something from YouTube")
+    if same is None:
+        if links:
+            out.append('an "Also on YouTube" link but no VideoObject sameAs')
+        return out
+    if not isinstance(same, str) or not YOUTUBE_WATCH.fullmatch(same):
+        out.append(f"VideoObject sameAs {same!r} is not one YouTube watch URL")
+    if len(links) != 1:
+        out.append(f'{len(links)} "Also on YouTube" links, not 1')
+    for attrs in links:
+        href = re.search(r'href="([^"]*)"', attrs)
+        if not href or unescape(href.group(1)) != same:
+            out.append(f'"Also on YouTube" does not link to the sameAs {same!r}')
+        if not re.search(r'rel="noopener"', attrs):
+            out.append('"Also on YouTube" has no rel="noopener"')
+        if "target=" in attrs:
+            out.append('"Also on YouTube" has a target; it opens normally')
     return out
 
 
