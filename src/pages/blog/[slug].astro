@@ -8,6 +8,7 @@ import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } 
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
 import { postFaqPage, postHowTo } from "../../lib/post-faq";
 import { getGuides, guidePath } from "../../lib/guides";
+import { videoObject, proseOnly } from "../../lib/video";
 
 // The BlogPosting author (Chat, 2026-12-13 and 18): the founder is the site-wide Person
 // node (@id #founder, url /about/); another author is a plain Person with no url until
@@ -26,7 +27,9 @@ export const getStaticPaths = (async () => {
 const { post, older, newer } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
-const minutes = readingMinutes(post.body);
+// The words of the post, without .mdx import and <ArticleVideo /> lines.
+const words = proseOnly(post.body);
+const minutes = readingMinutes(words);
 const url = `${SITE}/blog/${post.id}/`;
 // The guide this post belongs to (Chat, 2026-12-20): the standard line back to it.
 const guide = d.guide ? (await getGuides()).find((g) => g.id === d.guide) : undefined;
@@ -38,6 +41,8 @@ const ogImage = crops?.og ?? `/blog/${post.id}/og.png`;
 const image = crops
   ? crops.schema.map((c) => ({ "@type": "ImageObject", url: new URL(c.src, SITE).href, width: c.width, height: c.height }))
   : { "@type": "ImageObject", url: `${url}og.png`, width: 1200, height: 630 };
+// A video in the post (Chat, 2026-12-21): a VideoObject the BlogPosting points to.
+const video = videoObject(url, d.title, d.description, d.video);
 const posting = {
   "@type": "BlogPosting",
   "@id": `${url}#post`,
@@ -53,9 +58,10 @@ const posting = {
   publisher: organization,
   image,
   keywords: d.tags.join(", ") || undefined,
-  wordCount: post.body?.split(/\s+/).filter(Boolean).length,
+  wordCount: words.split(/\s+/).filter(Boolean).length,
   inLanguage: "en-US",
   isPartOf: { "@type": "Blog", name: "ReceiptWhere blog", url: `${SITE}/blog/` },
+  ...(video ? { video: { "@id": video["@id"] } } : {}),
 };
 // A "## Common questions" section in the post (Chat, 2026-12-19): its FAQPage, built
 // from the same Markdown the page shows. Only that section; posts without one get none.
@@ -63,7 +69,7 @@ const faqPage = postFaqPage(post.body, url);
 // howTo: true (Chat, 2026-12-19): a HowTo from the post's "## Step N: …" sections.
 const howTo = d.howTo ? postHowTo(post.body, url, d.title) : undefined;
 if (d.howTo && !howTo) throw new Error(`${post.id}: howTo: true but no "## Step N:" sections`);
-const extra = [faqPage, howTo].filter(Boolean);
+const extra = [faqPage, howTo, video].filter(Boolean);
 const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [posting, ...extra] }
   : { "@context": "https://schema.org", ...posting };

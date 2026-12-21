@@ -48,7 +48,7 @@ test("a non-question paragraph before the rule is still rejected", () => {
 });
 
 test("the year-end checklist article: four questions, none from the disclaimer", () => {
-  const md = readFileSync(new URL("../src/content/blog/year-end-checklist-small-business-records.md", import.meta.url), "utf8");
+  const md = readFileSync(new URL("../src/content/blog/year-end-checklist-small-business-records.mdx", import.meta.url), "utf8");
   const faq = postFaqPage(md.split(/^---$/m).slice(2).join("---"), "https://receiptwhere.com/blog/x/");
   assert.equal(faq.mainEntity.length, 4);
   assert.equal(faq.mainEntity[3].name, "When is the best time to do this checklist?");

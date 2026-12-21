@@ -1,6 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import { formatDate, readingMinutes, tagSlug, type Post } from "../lib/blog";
+import { proseOnly } from "../lib/video";
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
 // The list thumbnail repeats the post's cover next to its linked title, so it is
@@ -23,7 +24,7 @@ const { posts } = Astro.props;
         <p class="post-meta">
           <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
           <span aria-hidden="true">·</span>
-          <span>{readingMinutes(p.body)} min read</span>
+          <span>{readingMinutes(proseOnly(p.body))} min read</span>
           {p.data.draft && <span class="pill pill-draft">Draft</span>}
         </p>
         <h2><a href={`/blog/${p.id}/`}>{p.data.title}</a></h2>
