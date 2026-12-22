@@ -24,6 +24,6 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/beyond-the-receipt/": PROGRAM_DAY, // "Smart Business Records Program › Course 2"
   "/press/": "2026-12-19", // the press page (new); set to the day it merges
   "/terms/": "2026-12-08", // published with the website move; effective December 15
-  "/delete-account/": "2026-11-07", // created in 82425d9; later commits moved it byte for byte and dropped the Google Fonts links (no content change)
+  "/delete-account/": "2026-12-08", // published with the website move, like /terms/ (content unchanged since 82425d9; Chat, 2026-12-22)
   "/privacy/": "2026-12-22", // section 9: certificate email, anonymous totals, Mailgun copies; effective the deploy day
 };
