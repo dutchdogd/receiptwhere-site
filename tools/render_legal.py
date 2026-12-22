@@ -91,6 +91,7 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
+<link rel="canonical" href="https://receiptwhere.com/{which}/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -116,7 +117,7 @@ def page(md: str, which: str) -> str:
     title = md.strip().splitlines()[0].lstrip("# ").strip()
     cur = ' aria-current="page"'
     return PAGE.format(
-        title=html.escape(title), body=to_html(md),
+        title=html.escape(title), body=to_html(md), which=which,
         description=html.escape(f"{title}. ReceiptWhere is provided by DuoNex AI LLC."),
         terms_current=cur if which == "terms" else "",
         privacy_current=cur if which == "privacy" else "")

@@ -2,9 +2,11 @@
 // sitemap and each indexable page's WebPage dateModified (src/layouts/Base.astro) both
 // read it, so the two can never differ.
 //
-// Static pages: src/data/lastmod.ts (never the build date). /blog/ and its numbered
-// pages: the newest post. A post: `updated`, else `date`. A tag page: its newest post.
-// A guide: `updated`, else `date`; /guides/: the newest guide.
+// Static pages: src/data/lastmod.ts (never the build date). A post or a guide: its
+// `updated`, else `date`. A listing page (/blog/ and its numbered pages, /guides/, a tag
+// page): the newest publish `date` among the items it lists, never their `updated`
+// (Chat, 2026-12-22): a listing shows titles, descriptions and publish dates, so an
+// update to one item does not change it. tools/check_jsonld.py checks this.
 import { getPosts, PAGE_SIZE, pageUrl, tagIndex } from "./blog";
 import { getGuides, guidePath, GUIDES_PATH } from "./guides";
 import { PAGE_LASTMOD } from "../data/lastmod";
@@ -26,7 +28,8 @@ export function sitemapEntries(): Promise<SitemapEntry[]> {
   cached ??= (async () => {
     const posts = (await getPosts()).filter((p) => !p.data.draft);
     const when = (p: (typeof posts)[number]) => p.data.updated ?? p.data.date;
-    const newestOf = (list: typeof posts) => list.map(when).sort((a, b) => b.getTime() - a.getTime())[0];
+    // Listing pages: the newest publish date among the posts listed.
+    const newestOf = (list: typeof posts) => list.map((p) => p.data.date).sort((a, b) => b.getTime() - a.getTime())[0];
     const newest = newestOf(posts);
     const urls: SitemapEntry[] = STATIC_PAGES.map((p) => ({
       loc: p,
@@ -38,11 +41,12 @@ export function sitemapEntries(): Promise<SitemapEntry[]> {
       const d = newestOf(page);
       urls.push({ loc: pageUrl(n), lastmod: d ? day(d) : undefined });
     }
-    // Guides (Chat, 2026-12-20): each guide `updated`, else `date`; /guides/ the newest.
+    // Guides (Chat, 2026-12-20): each guide `updated`, else `date`; /guides/ the newest
+    // publish date (Chat, 2026-12-22).
     const guides = await getGuides();
     const guideWhen = (g: (typeof guides)[number]) => g.data.updated ?? g.data.date;
     if (guides.length) {
-      const newestGuide = guides.map(guideWhen).sort((a, b) => b.getTime() - a.getTime())[0];
+      const newestGuide = guides.map((g) => g.data.date).sort((a, b) => b.getTime() - a.getTime())[0];
       urls.push({ loc: GUIDES_PATH, lastmod: day(newestGuide) });
       for (const g of guides) urls.push({ loc: guidePath(g.id), lastmod: day(guideWhen(g)) });
     }

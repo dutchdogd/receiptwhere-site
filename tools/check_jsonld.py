@@ -14,6 +14,9 @@ ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn
 each course landing page's Course isPartOf the program.
 BreadcrumbList only on the course landing pages, /courses/ and blog posts, matching
 what the page shows (breadcrumb_problems).
+Listing pages (/blog/, /blog/page/N/, /guides/, every tag page; Chat, 2026-12-22): the
+sitemap lastmod is the newest publish `date` among the published posts or guides the
+page lists, never an `updated` (listing_lastmod_problems).
 
 Usage: python tools/check_jsonld.py      (after npm run build)
 Standard library only.
@@ -371,6 +374,41 @@ def live_courses() -> list[str]:
     return [s for s in COURSE_SLUGS if s == "first-year-guide" or s in enabled_courses()]
 
 
+CONTENT = ROOT / "src" / "content"
+LISTING = re.compile(r"^/(?:blog/|blog/page/\d+/|blog/tags/[^/]+/|guides/)$")
+
+
+def publish_dates(content: pathlib.Path = CONTENT) -> dict[str, str]:
+    """Page path -> front matter `date` (YYYY-MM-DD) of every published post and guide."""
+    out = {}
+    for folder in ("blog", "guides"):
+        for f in sorted((content / folder).glob("*.md*")):
+            m = re.match(r"^---\s*\n(.*?)\n---", f.read_text(encoding="utf-8"), re.S)
+            fm = m.group(1) if m else ""
+            if folder == "blog" and re.search(r"^draft:\s*true\s*$", fm, re.M):
+                continue
+            d = re.search(r"^date:\s*[\"']?(\d{4}-\d{2}-\d{2})", fm, re.M)
+            if d:
+                out[f"/{folder}/{f.stem.lower()}/"] = d.group(1)
+    return out
+
+
+def listing_lastmod_problems(path: str, html: str, lastmod: str | None, dates: dict[str, str]) -> list[str]:
+    """A listing page's lastmod is the newest publish date among the items it lists:
+    posts (/blog/<slug>/) on /blog/ and tag pages, guides (/guides/<slug>/) on /guides/."""
+    m = re.search(r"<main\b.*?</main>", html, re.S)
+    main = m.group(0) if m else html
+    kind = "guides" if path == "/guides/" else "blog"
+    linked = {f"/{kind}/{s}/" for s in re.findall(rf'href="/{kind}/([a-z0-9-]+)/"', main)} - {"/blog/tags/", "/blog/page/"}
+    items = [p for p in linked if p in dates]
+    if not items:
+        return [f"listing page lists no published {'guide' if kind == 'guides' else 'post'}"]
+    newest = max(dates[p] for p in items)
+    if lastmod != newest:
+        return [f"lastmod {lastmod} is not the newest listed publish date {newest}"]
+    return []
+
+
 def sitemap_lastmods(xml: str) -> dict[str, str | None]:
     out = {}
     for loc, lm in re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]+)</lastmod>)?", xml):
@@ -400,6 +438,8 @@ def main() -> int:
         return 1
     failed = 0
     checked = 0
+    dates = publish_dates()
+    listings = 0
     for f in sorted(DIST.rglob("*.html")):
         html = f.read_text(encoding="utf-8")
         path = path_of(f)
@@ -409,6 +449,9 @@ def main() -> int:
         problems = page_problems(html, listed.get(path), indexable_listed, path == "/")
         problems += program_problems(path, html, live)
         problems += video_files(html)
+        if LISTING.match(path) and path in listed:
+            problems += listing_lastmod_problems(path, html, listed[path], dates)
+            listings += 1
         try:
             problems += breadcrumb_problems(path, html, blocks(html))
         except json.JSONDecodeError:
@@ -422,7 +465,8 @@ def main() -> int:
         print(f"NO   {p} is in the sitemap but not built")
         failed = 1
     print(f"{'yes' if not failed else 'NO '}  JSON-LD rules on {checked} pages "
-          f"({sum(1 for p in listed if p not in STATIC_LEGAL)} in the sitemap with one dateModified each)")
+          f"({sum(1 for p in listed if p not in STATIC_LEGAL)} in the sitemap with one dateModified each; "
+          f"{listings} listing pages dated by their newest listed publish date)")
     return failed
 
 
