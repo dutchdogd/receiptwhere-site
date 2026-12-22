@@ -7,7 +7,8 @@ For every page in dist/:
 - at most one Organization and at most one founder Person are defined;
 - a page that refers to the Organization or the founder by @id also defines it;
 - an indexable page in the sitemap (except the static protected legal pages) has
-  exactly one dateModified, equal to its sitemap <lastmod>.
+  exactly one dateModified, equal to its sitemap <lastmod>;
+- every VideoObject's uploadDate is a datetime with a timezone (Chat, 2026-12-22).
 Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exactly
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
 /courses/: the program node and one ItemList of the live courses (program_problems);
@@ -91,6 +92,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
     if len([n for n in nodes(data) if n.get("@type") == "Person" and n.get("@id") == FOUNDER_ID]) > 1:
         out.append("the founder Person is defined more than once")
     out += [f"refers to {i} but does not define it" for i in (ORG_ID, FOUNDER_ID) if i in refs and i not in defs]
+    out += upload_date_problems(data)
     if indexable_listed:
         mods = count_key(data, "dateModified")
         if len(mods) != 1:
@@ -120,13 +122,26 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
 ISO_DURATION = re.compile(r"PT(?=\d)(\d+H)?(\d+M)?(\d+S)?")
 
 
+# A datetime with a timezone (Chat, 2026-12-22: Search Console rejects a date alone or a
+# datetime without one): "2026-12-21T22:17:00Z" or "...+01:00".
+DATETIME_TZ = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})")
+
+
+def upload_date_problems(data) -> list[str]:
+    """Every VideoObject on any page (Home's demo, posts, guides): uploadDate is a
+    datetime with a timezone."""
+    return [f"VideoObject {v.get('@id')} uploadDate {v.get('uploadDate')!r} is not a datetime with a timezone"
+            for v in nodes(data) if v.get("@type") == "VideoObject"
+            and not DATETIME_TZ.fullmatch(str(v.get("uploadDate", "")))]
+
+
 def video_problems(html: str, data) -> list[str]:
     """A video in a post or guide (Chat, 2026-12-20): one VideoObject per <video>, and
     each player: controls, playsinline, preload="none", no autoplay, muted or loop; a
     same-origin MP4. Its VideoObject: name the <h1>, description the meta description,
-    contentUrl the player's MP4 and thumbnailUrl its poster (absolute), an uploadDate
-    (YYYY-MM-DD) and an ISO 8601 duration; the Article or BlogPosting points to it by
-    @id. Files are checked in dist/ by main() (video_files)."""
+    contentUrl the player's MP4 and thumbnailUrl its poster (absolute) and an ISO 8601
+    duration; the Article or BlogPosting points to it by @id. Files are checked in dist/
+    by main() (video_files); uploadDate on every page by upload_date_problems."""
     players = re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S)
     videos = [n for n in nodes(data) if n.get("@type") == "VideoObject"]
     if not players and not videos:
@@ -156,8 +171,6 @@ def video_problems(html: str, data) -> list[str]:
             out.append(f"VideoObject name {v.get('name')!r} is not the <h1>")
         if not desc or v.get("description") != unescape(desc.group(1)):
             out.append("VideoObject description is not the page's meta description")
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("uploadDate", ""))):
-            out.append(f"VideoObject uploadDate {v.get('uploadDate')!r} is not YYYY-MM-DD")
         if not ISO_DURATION.fullmatch(str(v.get("duration", ""))):
             out.append(f"VideoObject duration {v.get('duration')!r} is not ISO 8601 (PT…)")
         if not any(x.get("video") == {"@id": v.get("@id")} for x in articles):

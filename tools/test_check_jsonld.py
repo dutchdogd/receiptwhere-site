@@ -302,7 +302,7 @@ class GuideVideo(unittest.TestCase):
     def html(self, video_attrs='controls preload="none" playsinline', **vo):
         v = {"@type": "VideoObject", "@id": "u#video", "name": "A guide", "description": "The meta text.",
              "thumbnailUrl": cj.SITE + self.POSTER, "contentUrl": cj.SITE + self.MP4,
-             "uploadDate": "2026-12-21", "duration": "PT3M42S", **vo}
+             "uploadDate": "2026-12-21T00:49:00Z", "duration": "PT3M42S", **vo}
         art = {"@type": "Article", "@id": "u#article", "video": {"@id": "u#video"}}
         return (page({"@graph": [art, v]})
                 + '<meta name="description" content="The meta text.">'
@@ -394,6 +394,27 @@ class GuideVideoYouTube(GuideVideo):
     def test_youtube_iframe_or_thumbnail_fails(self):
         self.assertTrue(self.problems(self.html() + '<iframe src="https://www.youtube-nocookie.com/embed/x"></iframe>'))
         self.assertTrue(self.problems(self.html() + '<img src="https://i.ytimg.com/vi/x/hq.jpg">'))
+
+
+class UploadDate(unittest.TestCase):
+    """VideoObject.uploadDate: a datetime with a timezone, on every page (Chat, 2026-12-22)."""
+
+    @staticmethod
+    def vo(value):
+        return {"@graph": [{"@type": "VideoObject", "@id": "u#video", "uploadDate": value}]}
+
+    def test_datetimes_with_timezone_pass(self):
+        for ok in ["2026-12-21T22:17:00Z", "2026-12-21T22:17Z", "2026-12-21T14:17:00-08:00", "2026-12-21T22:17:00.000Z"]:
+            self.assertEqual(cj.upload_date_problems(self.vo(ok)), [], ok)
+
+    def test_date_only_or_no_timezone_fails(self):
+        for bad in ["2026-12-21", "2026-12-21T22:17:00", "2026-12-21 22:17:00Z", "", None]:
+            self.assertEqual(len(cj.upload_date_problems(self.vo(bad))), 1, bad)
+
+    def test_any_page_through_page_problems(self):
+        # Home's demo video is not in a post: page_problems still checks it.
+        got = cj.page_problems(page(self.vo("2026-12-15")), None, False, False)
+        self.assertEqual(got, ["VideoObject u#video uploadDate '2026-12-15' is not a datetime with a timezone"])
 
 
 class ListingLastmod(unittest.TestCase):

@@ -4,7 +4,8 @@
 // from the `video` front matter; sameAs is the YouTube copy, when there is one.
 import { ORG_ID, SITE } from "./site";
 
-type Video = { mp4: string; poster: string; duration: string; uploadDate: Date; youtube?: string };
+// uploadDate: a UTC datetime string, checked by the content schema (src/content.config.ts).
+type Video = { mp4: string; poster: string; duration: string; uploadDate: string; youtube?: string };
 
 export function videoObject(url: string, title: string, description: string, v: Video | undefined) {
   if (!v) return undefined;
@@ -15,7 +16,7 @@ export function videoObject(url: string, title: string, description: string, v: 
     description,
     thumbnailUrl: `${SITE}${v.poster}`,
     contentUrl: `${SITE}${v.mp4}`,
-    uploadDate: v.uploadDate.toISOString().slice(0, 10),
+    uploadDate: v.uploadDate,
     duration: v.duration,
     inLanguage: "en-US",
     publisher: { "@id": ORG_ID },
