@@ -58,7 +58,7 @@ export async function svgPng(svg: string, width: number): Promise<Uint8Array> {
 export interface CoverCardInput {
   title: string;
   accent?: string;
-  motif?: { kind: "timeline"; labels: string[] };
+  motif?: { kind: "timeline"; labels: string[] } | { kind: "letter" };
   /** The label after "ReceiptWhere ·": "Blog" (default) or "Guides". */
   section?: string;
 }
@@ -89,6 +89,7 @@ export async function coverCardPng({ title, accent, motif, section = "Blog" }: C
 
   const children: Node[] = [label, titleNode];
   if (motif?.kind === "timeline") children.push(timeline(motif.labels));
+  else if (motif?.kind === "letter") children.push(letter());
   else children.push(h("div", { display: "flex", height: 1 }));
 
   const tree = h("div", {
@@ -116,6 +117,31 @@ function timeline(labels: string[]): Node {
         h("div", { display: "flex", fontSize: 28, fontWeight: 700, color: last ? AMBER : WHITE }, l),
       ]);
     })),
+  ]);
+}
+
+/** The "letter" motif (Chat, 2026-12-22; the audit series): an open envelope with a
+    folded letter coming out of it, amber lines on navy, in the timeline's line weight.
+    Drawn as an SVG (satori places it like the mark), left-aligned under the title. */
+const LETTER_W = 230;
+const LETTER_H = 150;
+function letterSvg(): string {
+  const s = `stroke="${AMBER}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LETTER_W}" height="${LETTER_H}" viewBox="0 0 ${LETTER_W} ${LETTER_H}">`
+    // The letter, folded: a corner turned down, and three lines of text.
+    + `<path d="M48 8 H170 L182 20 V72 H48 Z" fill="${NAVY}" ${s}/>`
+    + `<path d="M170 8 V20 H182" fill="none" ${s}/>`
+    + `<path d="M66 28 H150 M66 42 H162 M66 56 H128" fill="none" ${s}/>`
+    // The open envelope in front: the pocket and its front flaps.
+    + `<path d="M12 64 H218 V140 H12 Z" fill="${NAVY}" ${s}/>`
+    + `<path d="M12 140 L115 92 L218 140" fill="none" ${s}/>`
+    + `<path d="M12 64 L56 96 M218 64 L174 96" fill="none" ${s}/>`
+    + `</svg>`;
+}
+function letter(): Node {
+  const src = `data:image/svg+xml;base64,${Buffer.from(letterSvg()).toString("base64")}`;
+  return h("div", { display: "flex", width: TEXT_W, height: LETTER_H }, [
+    h("img", { width: LETTER_W, height: LETTER_H }, undefined, { src, width: LETTER_W, height: LETTER_H }),
   ]);
 }
 
