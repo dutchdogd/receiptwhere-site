@@ -9,6 +9,8 @@ const coverCard = z
     motif: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("timeline"), labels: z.array(z.string().min(1).max(16)).min(2).max(6) }).strict(),
+        // An envelope with a folded letter (Chat, 2026-12-22): the audit series.
+        z.object({ kind: z.literal("letter") }).strict(),
       ])
       .optional(),
   })

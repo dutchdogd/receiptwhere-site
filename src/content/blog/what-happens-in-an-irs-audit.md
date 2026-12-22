@@ -4,9 +4,11 @@ description: "How the IRS selects returns, how you're notified, the difference b
 date: 2026-12-22
 author: "Matthijs van Leeuwen"
 tags: ["keeping receipts", "taxes"]
-# The generated cover, no motif (Chat, 2026-12-22).
+# The generated cover with the "letter" motif of the audit series (Chat, 2026-12-22).
 coverCard:
   accent: "IRS audit"
+  motif:
+    kind: letter
 # Links back to /guides/receipts/ (Chat, 2026-12-22).
 guide: receipts
 draft: false
