@@ -114,7 +114,9 @@ function makeApi(routes) {
     calls.push(call);
     const r = routes[key];
     if (!r) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });
-    const [status, data] = typeof r === "function" ? r(call) : r;
+    const out = typeof r === "function" ? r(call) : r;
+    if (out instanceof Response) return out; // a raw answer, e.g. a PDF
+    const [status, data] = out;
     return new Response(data === undefined ? null : JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
   };
   return { calls, fetch };
@@ -440,6 +442,94 @@ test("certificate ids with - and _ reach the API; published then unpublished, bo
     assert.equal(after.res.status, 404, path);
     assert.equal(after.res.headers.get("Cache-Control"), "private, no-store", path);
   }
+});
+
+// ── The certificate PDF (contract v0.7; Chat, 2026-12-22) ────────────────────────
+const PDF = "%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
+const pdfAnswer = (body = PDF, headers = {}) => () =>
+  new Response(body, { status: 200, headers: { "Content-Type": "application/pdf", "Content-Length": String(body.length), "Cache-Control": "public, max-age=3600", ...headers } });
+const PDF_URL = `${PROD}/first-year-guide/certificate/${CERT}.pdf`;
+
+/** An error answer for the PDF path: the course error page, 503, never a PDF. */
+function assertPdf503(r, label) {
+  assert.equal(r.res.status, 503, label);
+  assert.ok(r.html.includes("data-error-page"), label);
+  assert.ok(!/pdf/i.test(r.res.headers.get("Content-Type") ?? ""), label);
+  assert.equal(r.res.headers.get("Content-Disposition"), null, label);
+  assert.equal(r.res.headers.get("Cache-Control"), "private, no-store", label);
+  assert.equal(r.res.headers.get("X-Robots-Tag"), "noindex, nofollow", label);
+}
+
+test("certificate PDF, published: the API's PDF passed through inline, uncached, noindex", async () => {
+  const r = await run("GET", PDF_URL, { routes: { [`GET certificate/${CERT}.pdf`]: pdfAnswer() } });
+  assert.equal(r.res.status, 200);
+  assert.equal(r.html, PDF);
+  assert.equal(r.res.headers.get("Content-Type"), "application/pdf");
+  assert.equal(r.res.headers.get("Content-Disposition"), `inline; filename="ReceiptWhere-certificate-${CERT}.pdf"`);
+  assert.equal(r.res.headers.get("Content-Length"), String(PDF.length));
+  assert.equal(r.res.headers.get("Cache-Control"), "private, no-store"); // not the API's public caching
+  assert.equal(r.res.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  assert.equal(r.res.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(r.calls.length, 1);
+  assert.equal(r.calls[0].course, "first-year-guide");
+  assert.equal(r.calls[0].headers.get("X-Course-Proxy-Key"), ENV.COURSE_PROXY_SECRET);
+  assert.equal(r.calls[0].headers.get("Accept"), "application/pdf");
+  assert.equal(r.calls[0].headers.get("Authorization"), null); // public, like the certificate page
+  // HEAD and a trailing slash take the same route.
+  const head = await run("HEAD", PDF_URL, { routes: { [`GET certificate/${CERT}.pdf`]: pdfAnswer() } });
+  assert.equal(head.res.status, 200);
+  assert.equal(head.res.headers.get("Content-Type"), "application/pdf");
+});
+
+test("certificate PDF, unpublished or deleted, and unknown: 404 with noindex", async () => {
+  let published = true;
+  const routes = { [`GET certificate/${CERT}.pdf`]: () => (published ? pdfAnswer()() : [404, { code: "certificate_not_found" }]) };
+  assert.equal((await run("GET", PDF_URL, { routes })).res.status, 200);
+  published = false; // each request asks the API again: nothing is cached
+  for (const [label, url, r] of [
+    ["unpublished", PDF_URL, routes],
+    ["gone (410)", PDF_URL, { [`GET certificate/${CERT}.pdf`]: [410, {}] }],
+    ["unknown", `${PROD}/first-year-guide/certificate/abcdefghijklmnop.pdf`, {}],
+  ]) {
+    const res = await run("GET", url, { routes: r });
+    assert.equal(res.res.status, 404, label);
+    assert.equal(res.calls.length, 1, label);
+    assert.equal(res.res.headers.get("X-Robots-Tag"), "noindex, nofollow", label);
+    assert.equal(res.res.headers.get("Cache-Control"), "private, no-store", label);
+    assert.ok(!/pdf/i.test(res.res.headers.get("Content-Type") ?? ""), label);
+  }
+  // Ids the API could never issue do not reach it.
+  for (const bad of ["short.pdf", `${CERT}.PDF`, `${CERT}.pdf.pdf`, `..%2F${CERT}.pdf`, `${CERT}/x.pdf`]) {
+    const res = await run("GET", `${PROD}/first-year-guide/certificate/${bad}`);
+    assert.equal(res.res.status, 404, bad);
+    assert.equal(res.calls.length, 0, bad);
+  }
+});
+
+test("certificate PDF, API down, failing or sending a broken PDF: the course 503 page, never a PDF", async () => {
+  const key = `GET certificate/${CERT}.pdf`;
+  const cases = {
+    "unreachable": () => { throw new TypeError("network"); },
+    "500": [500, {}],
+    "503": [503, {}],
+    "proxy key refused": [401, { code: "course_proxy_key" }],
+    "403": [403, {}],
+    "200 but JSON": [200, { id: CERT }],
+    "200 but empty": pdfAnswer(""),
+    "200 but cut short": pdfAnswer(PDF.slice(0, 30), { "Content-Length": String(PDF.length) }),
+    "200 but no trailer": pdfAnswer(PDF.replace("%%EOF", "")),
+    "200 but not a PDF": pdfAnswer("<html>hi</html>%%EOF"),
+  };
+  for (const [label, answer] of Object.entries(cases)) {
+    assertPdf503(await run("GET", PDF_URL, { routes: { [key]: answer } }), label);
+  }
+  // A body that breaks off mid-transfer.
+  const broken = () => new Response(new ReadableStream({
+    start(ctrl) { ctrl.enqueue(new TextEncoder().encode("%PDF-1.7\n")); ctrl.error(new Error("reset")); },
+  }), { status: 200, headers: { "Content-Type": "application/pdf" } });
+  assertPdf503(await run("GET", PDF_URL, { routes: { [key]: broken } }), "stream reset");
+  // Not configured (no API base): the same.
+  assertPdf503(await run("GET", PDF_URL, { env: { ASSETS } }), "not configured");
 });
 
 // ── Link forms (contract v0.5) ───────────────────────────────────────────────────

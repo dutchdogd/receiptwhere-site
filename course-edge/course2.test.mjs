@@ -170,6 +170,19 @@ test("Course 2 certificate page reads Course 2's certificate", async () => {
   assert.ok(html.includes("January 10, 2027"));
 });
 
+test("Course 2 certificate PDF reads Course 2's PDF (contract v0.7: every course slug)", async () => {
+  const pdf = "%PDF-1.7\ntrailer << >>\n%%EOF\n";
+  const { res, calls, html } = await run("GET", `${PROD}${B}/certificate/${CERT}.pdf`, {
+    routes: { [`GET certificate/${CERT}.pdf`]: () => new Response(pdf, { status: 200, headers: { "Content-Type": "application/pdf" } }) },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(html, pdf);
+  assert.equal(calls[0].course, "beyond-the-receipt");
+  assert.equal(res.headers.get("Content-Disposition"), `inline; filename="ReceiptWhere-certificate-${CERT}.pdf"`);
+  const gone = await run("GET", `${PROD}${B}/certificate/${CERT}.pdf`, { routes: { [`GET certificate/${CERT}.pdf`]: [404, {}] } });
+  assert.equal(gone.res.status, 404);
+});
+
 // ── Built pages (a launch build in dist/) ─────────────────────────────────────────
 // Skips only for a plain pre-launch build. In a launch build Course 2 must be built
 // when courses.enabled lists it and absent when it doesn't; anything else fails.

@@ -56,6 +56,7 @@ class CoursePages(unittest.TestCase):
 
         with mock.patch.object(check_live, "fetch", fake_fetch), \
              mock.patch.object(check_live, "range_check", lambda base, path: []), \
+             mock.patch.object(check_live, "certificate_pdf_check", lambda base, slug: []), \
              mock.patch.object(check_live.time, "sleep", sleeps.append), \
              mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             results = check_live.course_page_checks(BASE, preview=False, courses=list(courses))
@@ -158,6 +159,54 @@ class CourseVideos(unittest.TestCase):
         results, sleeps = self.run_with(BASE, [404, 404, 404])
         self.assertEqual(sleeps, [15, 45])
         self.assertEqual(results, [(False, f"{self.PATH} still answers an error after 60 s of retries")])
+
+
+class CertificatePdf(unittest.TestCase):
+    """A made-up certificate PDF: 404 with noindex and no PDF (Chat, 2026-12-22)."""
+
+    def run_with(self, answers):
+        sleeps, urls = [], []
+
+        def fake_urlopen(req, timeout=None):
+            urls.append(req.full_url)
+            a = answers.pop(0)
+            if isinstance(a, urllib.error.HTTPError):
+                raise a
+            return a
+
+        with mock.patch.object(check_live.urllib.request, "urlopen", fake_urlopen), \
+             mock.patch.object(check_live.time, "sleep", sleeps.append):
+            return check_live.certificate_pdf_check(BASE, "first-year-guide"), sleeps, urls
+
+    @staticmethod
+    def err(code, **fields):
+        return urllib.error.HTTPError("u", code, "x", headers(**fields), io.BytesIO(b""))
+
+    def test_404_with_noindex_passes(self):
+        results, sleeps, urls = self.run_with([self.err(404, X_Robots_Tag="noindex, nofollow", Content_Type="text/html")])
+        self.assertEqual([r[0] for r in results], [True])
+        self.assertEqual(sleeps, [])
+        self.assertEqual(urls, [f"{BASE}/first-year-guide/certificate/{check_live.COURSE_CERT_ID}.pdf"])
+        self.assertRegex(check_live.COURSE_CERT_ID, r"^[A-Za-z0-9_-]{16,64}$")  # reaches the API
+
+    def test_404_without_noindex_retried_then_fails(self):
+        plain = lambda: self.err(404, Content_Type="text/html")
+        results, sleeps, _ = self.run_with([plain(), plain(), plain()])
+        self.assertEqual(sleeps, [15, 45])
+        self.assertFalse(results[0][0])
+        self.assertIn("X-Robots-Tag (absent)", results[0][1])
+
+    def test_503_then_404_passes(self):
+        results, sleeps, _ = self.run_with([self.err(503, X_Robots_Tag="noindex, nofollow"),
+                                            self.err(404, X_Robots_Tag="noindex, nofollow", Content_Type="text/html")])
+        self.assertEqual([r[0] for r in results], [True])
+        self.assertEqual(sleeps, [15])
+
+    def test_a_pdf_fails(self):
+        pdf = lambda: FakeResponse(200, b"%PDF-", Content_Type="application/pdf", X_Robots_Tag="noindex, nofollow")
+        results, _, _ = self.run_with([pdf(), pdf(), pdf()])
+        self.assertFalse(results[0][0])
+        self.assertIn("200", results[0][1])
 
 
 class Enabled(unittest.TestCase):

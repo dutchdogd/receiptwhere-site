@@ -1,5 +1,5 @@
 // The courses' edge layer (Cloudflare Pages Functions), per docs/course/api-contract.md
-// v0.6. For one course at a time (course-edge/courses.js): it serves the static course
+// v0.7.1. For one course at a time (course-edge/courses.js): it serves the static course
 // pages, checks the access cookie, writes each learner's state into the HTML with
 // HTMLRewriter (no script in the page), and forwards forms to receiptwhere-api with the
 // proxy key, under /v1/course/<slug>/.
@@ -21,6 +21,7 @@ export const PROD_HOST = "receiptwhere.com";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,256}$/;
 const CERT_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const CERT_PDF_RE = /^\/certificate\/([A-Za-z0-9_-]{16,64})\.pdf$/;
 const SRC_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -50,7 +51,8 @@ async function respond(request, env, rt, course, url, B, sub) {
     return secure(method === "POST" ? await post(c, sub) : await get(c, sub));
   } catch (e) {
     if (!(e instanceof Unavailable)) throw e;
-    if (sub.startsWith("/certificate/")) return secure(text("This certificate can't be shown right now. Please try again later.", 503), true);
+    // The certificate PDF gets the course error page (503), never an empty or partial PDF.
+    if (sub.startsWith("/certificate/") && !CERT_PDF_RE.test(sub)) return secure(text("This certificate can't be shown right now. Please try again later.", 503), true);
     // Sign-up and the landing page show "unavailable" next to the form.
     if (sub === "" || sub === "/signup") return secure(redirect(url, `${B}/?unavailable=1#signup`), true);
     // Everything else: an error page with an error status, never a page that looks
@@ -95,6 +97,8 @@ async function get(c, sub) {
   }
   if (sub === "/learn" || sub.startsWith("/learn/")) return learn(c, sub.slice("/learn".length));
   if (sub === "/certificate") return notFound(c);
+  const pdf = sub.match(CERT_PDF_RE);
+  if (pdf) return certificatePdf(c, pdf[1]);
   if (sub.startsWith("/certificate/")) return certificate(c, sub.slice("/certificate/".length));
   return c.env.ASSETS.fetch(c.request);
 }
@@ -211,6 +215,45 @@ async function certificate(c, id) {
     .transform(page));
 }
 
+/** The certificate PDF (contract v0.7; Chat, 2026-12-22): passed through from
+    `GET certificate/{id}.pdf`, read whole first so a broken transfer never reaches the
+    learner as a partial PDF. Stores and caches nothing. Every course slug: the API
+    serves the PDF per course. */
+async function certificatePdf(c, id) {
+  const r = await c.api("GET", `certificate/${id}.pdf`, { pdf: true });
+  if (r.status === 404 || r.status === 410) return notFound(c);
+  if (r.status !== 200 || !r.pdf) throw new Unavailable(`certificate pdf ${r.status}`);
+  return new Response(r.pdf, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="ReceiptWhere-certificate-${id}.pdf"`,
+      "Content-Length": String(r.pdf.byteLength),
+      "Cache-Control": "private, no-store",
+    },
+  });
+}
+
+/** The whole PDF body, or null if it is not a complete PDF: the API's type, the
+    declared length when there is one, the %PDF- header and the %%EOF trailer. */
+async function readPdf(res) {
+  if (!/^application\/pdf\b/i.test(res.headers.get("Content-Type") ?? "")) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const declared = res.headers.get("Content-Length");
+  if (declared !== null && Number(declared) !== bytes.byteLength) return null;
+  return startsWith(bytes, PDF_HEAD) && includes(bytes.subarray(Math.max(0, bytes.byteLength - 1024)), PDF_EOF) ? bytes : null;
+}
+
+const PDF_HEAD = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
+const PDF_EOF = [0x25, 0x25, 0x45, 0x4f, 0x46]; // %%EOF
+function startsWith(bytes, sig) {
+  return bytes.byteLength >= sig.length && sig.every((b, i) => bytes[i] === b);
+}
+function includes(bytes, sig) {
+  for (let i = 0; i + sig.length <= bytes.byteLength; i++) if (sig.every((b, j) => bytes[i + j] === b)) return true;
+  return false;
+}
+
 // ── POST ─────────────────────────────────────────────────────────────────────────
 async function post(c, sub) {
   const { B } = c;
@@ -314,11 +357,12 @@ async function learnPost(c, rest, form) {
 
 // ── API ──────────────────────────────────────────────────────────────────────────
 function apiClient(request, env, rt, url, course) {
-  return async (method, path, { bearer, body } = {}) => {
+  return async (method, path, { bearer, body, pdf = false } = {}) => {
     const base = env.COURSE_API_BASE;
     const key = env.COURSE_PROXY_SECRET;
     if (!base || !key) throw new Unavailable("course API not configured");
-    const headers = new Headers({ "X-Course-Proxy-Key": key, "X-Course-Site-Base": url.origin, Accept: "application/json" });
+    const accept = pdf ? "application/pdf" : "application/json";
+    const headers = new Headers({ "X-Course-Proxy-Key": key, "X-Course-Site-Base": url.origin, Accept: accept });
     const ip = request.headers.get("CF-Connecting-IP");
     if (ip) headers.set("X-Course-Client-IP", ip);
     if (bearer) headers.set("Authorization", `Bearer ${bearer}`);
@@ -335,6 +379,13 @@ function apiClient(request, env, rt, url, course) {
       throw new Unavailable("course API unreachable");
     }
     if (res.status >= 500) throw new Unavailable(`course API ${res.status}`);
+    if (pdf && res.status === 200) {
+      try {
+        return { status: 200, data: null, pdf: await readPdf(res) };
+      } catch {
+        throw new Unavailable("course API PDF cut off");
+      }
+    }
     let data = null;
     try { data = await res.json(); } catch { /* no body */ }
     // A refused proxy key is a configuration fault, not a signed-out learner: never

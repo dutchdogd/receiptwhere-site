@@ -143,7 +143,7 @@ content files.
 | Where | Text |
 |---|---|
 | Heading | Delete your course data? |
-| Text | This deletes your sign-up, your progress and your certificate. Your certificate's address will show "not found"; any copy you saved or printed stays yours. This can't be undone. |
+| Text | This deletes your sign-up, your progress and your certificate. Your certificate's address will show "not found"; any copy you downloaded, printed or received by email stays yours. This can't be undone. |
 | Button / link | Delete my course data · Cancel |
 
 `/first-year-guide/deleted/`:
