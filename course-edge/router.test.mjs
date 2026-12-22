@@ -474,6 +474,7 @@ test("certificate PDF, published: the API's PDF passed through inline, uncached,
   assert.equal(r.calls[0].course, "first-year-guide");
   assert.equal(r.calls[0].headers.get("X-Course-Proxy-Key"), ENV.COURSE_PROXY_SECRET);
   assert.equal(r.calls[0].headers.get("Accept"), "application/pdf");
+  assert.equal(r.calls[0].headers.get("X-Course-Site-Base"), PROD); // the request origin: the PDF prints the address from it
   assert.equal(r.calls[0].headers.get("Authorization"), null); // public, like the certificate page
   // HEAD and a trailing slash take the same route.
   const head = await run("HEAD", PDF_URL, { routes: { [`GET certificate/${CERT}.pdf`]: pdfAnswer() } });
