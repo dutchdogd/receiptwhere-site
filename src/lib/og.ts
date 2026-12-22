@@ -72,11 +72,24 @@ export async function coverCardPng({ title, accent, motif, section = "Blog" }: C
   const at = accent ? title.indexOf(accent) : -1;
   const parts = at < 0 ? [{ text: title, amber: false }]
     : [{ text: title.slice(0, at), amber: false }, { text: accent!, amber: true }, { text: title.slice(at + accent!.length), amber: false }];
-  const words = parts.flatMap((p) => p.text.split(/\s+/).filter(Boolean).map((w) => ({ w, amber: p.amber })));
+  // A piece with no space before it (the "?" after an accent at the end of the title)
+  // joins the word before it, so no gap opens between them.
+  const words: { w: string; amber: boolean }[][] = [];
+  let glue = false;
+  for (const p of parts) {
+    for (const piece of p.text.split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) { glue = false; continue; }
+      if (glue && words.length) words[words.length - 1].push({ w: piece, amber: p.amber });
+      else words.push([{ w: piece, amber: p.amber }]);
+      glue = true;
+    }
+  }
+  const span = ({ w, amber }: { w: string; amber: boolean }) => h("span", { color: amber ? AMBER : WHITE }, w);
   const titleNode = h("div", {
     display: "flex", flexWrap: "wrap", width: TEXT_W, columnGap: Math.round(size * 0.26),
     fontFamily: "Sora", fontSize: size, fontWeight: 700, lineHeight: 1.12, color: WHITE,
-  }, words.map(({ w, amber }) => h("span", { color: amber ? AMBER : WHITE }, w)));
+  }, words.map((segs) => segs.length === 1 ? span(segs[0]) : h("div", { display: "flex" }, segs.map(span))));
 
   const label = h("div", { display: "flex", alignItems: "center", gap: "14px" }, [
     h("img", { width: 44, height: 44 }, undefined, { src: MARK_URI, width: 44, height: 44 }),

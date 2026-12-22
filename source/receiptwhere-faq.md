@@ -7,6 +7,9 @@
 ### What is ReceiptWhere?
 ReceiptWhere keeps your receipts, invoices and bills in one place. Scan a paper receipt with your phone, or forward an email receipt to your personal ReceiptWhere address. ReceiptWhere reads the merchant, date, total, tax and payment method, and keeps the original image next to it, so you can find any receipt in seconds.
 
+### What is self-driving record keeping?
+Self-driving record keeping means your business records keep themselves: every receipt is captured, read, checked and sorted for you, and you're asked only when something doesn't add up. ReceiptWhere works this way today, and Match and Allocate take it further, to statements and tax lines. [Read more](/blog/what-is-self-driving-record-keeping/)
+
 ### Who is it for?
 Anyone who has to show a receipt later: sole proprietors, freelancers, landlords, small businesses, and households that want their returns, warranties and expenses in order. You mark each receipt as Business or Personal, so one account can hold both.
 
