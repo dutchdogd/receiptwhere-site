@@ -159,7 +159,7 @@ content files.
 | Where | Text |
 |---|---|
 | Heading | Your certificate |
-| Text | Your certificate shows the name you enter here, the course title and the date you completed the course. It gets its own web address, so you can share it, for example on LinkedIn. It is hidden from search engines, and you can unpublish it at any time. |
+| Text | Your certificate shows the name you enter here, the course title and the date you completed the course. It gets its own web address, so you can share it, for example on LinkedIn. It is hidden from search engines, and you can unpublish it at any time. When you publish it, we also email you a PDF copy. |
 | Field label | Name to print on your certificate |
 | Button | Publish my certificate |
 | Message: invalid | Please enter a name of 1 to 80 characters. |
