@@ -26,7 +26,12 @@ const articleVideo = (dir: "guides" | "blog") => {
       poster: z.string().regex(file("jpg")),
       caption: z.string().min(1),
       duration: z.string().regex(/^PT(\d+H)?(\d+M)?(\d+S)?$/),
-      uploadDate: z.coerce.date(),
+      // A UTC datetime, in quotes (Chat, 2026-12-22; Search Console needs a timezone):
+      // the merge time of the video's deploy to the minute, e.g. "2026-12-21T22:17:00Z".
+      // Unquoted, YAML turns it into a date object and the build stops here.
+      uploadDate: z
+        .string({ invalid_type_error: 'video.uploadDate: write it in quotes, e.g. "2026-12-21T22:17:00Z"' })
+        .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/, 'video.uploadDate: a UTC datetime like "2026-12-21T22:17:00Z"'),
       // The YouTube copy (Chat, 2026-12-21): the watch URL. The VideoObject's sameAs and
       // a plain "Also on YouTube" link; nothing is embedded or loaded from YouTube.
       youtube: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/).optional(),

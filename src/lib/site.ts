@@ -97,7 +97,7 @@ export const demoVideo = {
   name: "ReceiptWhere demo",
   description: "ReceiptWhere reads the store, date, total, tax and card, and checks that the numbers add up.",
   thumbnailUrl: `${SITE}${DEMO.poster}`,
-  uploadDate: "2026-12-15",
+  uploadDate: "2026-12-17T08:44:00Z", // merge 7e3b7bc (site-video), 2026-12-17T08:43:37Z; was "2026-12-15"
   duration: `PT${DEMO.seconds}S`,
   contentUrl: `${SITE}${DEMO.mp4}`,
   ...(DEMO.youtube && DEMO.youtubeEmbed ? { embedUrl: DEMO.youtubeEmbed, sameAs: [DEMO.youtube] } : {}),
