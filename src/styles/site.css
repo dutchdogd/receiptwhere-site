@@ -437,6 +437,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .prose th, .prose td { overflow-wrap: anywhere; }
 .prose th, .prose td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--muted); }
 .prose th { font-weight: 700; border-bottom: 2px solid var(--navy); }
+/* Headers are short words: break between words only, so a narrow column keeps its
+   header whole ("Level", not "Lev / el"). */
+.prose th { overflow-wrap: break-word; }
 /* Every column left-aligned in the body font (posts mix text and amount columns);
    tabular figures keep amounts aligned digit for digit. */
 .prose table { font-variant-numeric: tabular-nums; }
