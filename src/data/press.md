@@ -74,4 +74,4 @@ ReceiptWhere is free for up to 50 receipts a month, with no card needed. An iPho
 
 ## Boilerplate
 
-**About ReceiptWhere.** ReceiptWhere is an Android app that reads and checks every receipt, for sole proprietors, contractors, small landlords and households in the United States. It also offers the Smart Business Records Program, free courses on keeping and using business records. ReceiptWhere is made by DuoNex AI LLC in Seattle, Washington. receiptwhere.com
+**About ReceiptWhere.** ReceiptWhere brings self-driving record keeping to small businesses. ReceiptWhere is an Android app that reads and checks every receipt, for sole proprietors, contractors, small landlords and households in the United States. It also offers the Smart Business Records Program, free courses on keeping and using business records. ReceiptWhere is made by DuoNex AI LLC in Seattle, Washington. receiptwhere.com

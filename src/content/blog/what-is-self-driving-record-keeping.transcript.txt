@@ -1,0 +1,11 @@
+What if your business records kept themselves? That’s self-driving record keeping.
+
+Every receipt is a map. It says what you bought, where, when, how much, and how you paid.
+
+You set the destination once: business or personal, and which job or property.
+
+Then ReceiptWhere does the driving. It reads every receipt, and checks that the numbers add up. When something doesn’t, it asks you.
+
+Record keeping has levels, like self-driving cars. From a shoebox at level 0, to receipts read automatically at level 2. ReceiptWhere works at level 3 today: read, and checked. With Match and Allocate, it reaches level 4: matched to your statements, and sorted to your tax return.
+
+Self-driving record keeping. Every receipt, read and checked. Learn more at receiptwhere.com.

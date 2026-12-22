@@ -13,6 +13,7 @@ export const FAQ_GROUP_IDS: Record<string, string> = {
 export const FAQ_IDS: Record<string, string> = {
   // Getting started
   "What is ReceiptWhere?": "what-is-receiptwhere",
+  "What is self-driving record keeping?": "self-driving",
   "Who is it for?": "who-is-it-for",
   "Which devices does it work on?": "devices",
   "Where is ReceiptWhere available?": "availability",
