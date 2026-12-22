@@ -82,6 +82,9 @@ jobs:
       - name: No draft posts in a production build
         run: python tools/check_drafts.py
 
+      - name: Feed lists the latest 20 published posts and guides with valid absolute links
+        run: python tools/check_feed.py
+
       - name: No blocked name anywhere in the tree or the build
         run: python tools/check_names.py
 
