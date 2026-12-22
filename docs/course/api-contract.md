@@ -1,5 +1,13 @@
-# Courses: site ↔ API contract (v0.6, site session)
+# Courses: site ↔ API contract (v0.7.1, site session)
 
+v0.7.1 (2026-12-21, approved by Matthijs): Course 1's "Next: Beyond the Receipt" line
+moves from the completion email to the certificate email (A.5). The API's note:
+`docs/course/contract-note-v0.7.1-next-line.md` in receiptwhere-api.
+v0.7 (2026-12-12, Chat): the certificate PDF and the certificate email. Completing a
+course sends NO email (A.3 removed); the FIRST publish of a certificate sends the
+certificate email (A.5) with the PDF attached. Adds the `.pdf` and `resend` endpoints.
+Ships with the API's migration 0033 (Mon 21 Dec batch). The API's note:
+`docs/course/contract-note-v0.7-certificate.md` in receiptwhere-api.
 v0.6 (2026-12-02): the course dimension (Chat: the course is a path segment). Every
 API endpoint is `/v1/course/{slug}/...`; every site route lives under `/{slug}/`. Adds
 section 0 (the courses; marketing consent per person), Course 2's final project and
@@ -100,7 +108,8 @@ the same values in one config per course.
 | `POST /{slug}/learn/certificate/unpublish` | Calls `POST /v1/course/{slug}/certificate/unpublish`, then sends 303 → the dashboard. |
 | `GET /{slug}/learn/delete` | A confirm page: "Delete my course data", with a POST button. |
 | `POST /{slug}/learn/delete` | Calls `POST /v1/course/{slug}/delete`, clears the cookie (`Max-Age=0`), then sends 303 → a static "Your course data is deleted" page. |
-| `GET /{slug}/certificate/{id}` | Public, `noindex, nofollow`. Calls `GET /v1/course/{slug}/certificate/{id}` (with the proxy key) and fills the static template. If the certificate is unknown, unpublished or deleted, it returns 404 ("not found"). The page has a print stylesheet (A4 and Letter, landscape) so the learner can save it as a PDF from the browser. **No PDF route in v1.** |
+| `GET /{slug}/certificate/{id}` | Public, `noindex, nofollow`. Calls `GET /v1/course/{slug}/certificate/{id}` (with the proxy key) and fills the static template. If the certificate is unknown, unpublished or deleted, it returns 404 ("not found"). The page has a print stylesheet (A4 and Letter, landscape) so the learner can save it as a PDF from the browser. |
+| `GET /{slug}/certificate/{id}.pdf` | v0.7: calls `GET /v1/course/{slug}/certificate/{id}.pdf` (with the proxy key) and passes the PDF through; 404 when the API answers 404. The certificate email links here. **Not built on the site yet** (2026-12-22). |
 | `GET /{slug}/unsubscribe/?token=` (also without the slash) | Shows a confirm page with a POST button, for the same link-scanner reason as verify. |
 | `POST /{slug}/unsubscribe/` (also without the slash) | Two cases. (a) The form from the confirm page (field `token`, Origin receiptwhere.com). (b) An RFC 8058 one-click POST from a mail provider, to the exact `List-Unsubscribe` URL (`token` in the query string, body `List-Unsubscribe=One-Click`, no Origin check, since it comes from the provider's servers). Both call `POST /v1/course/{slug}/unsubscribe`. (a) sends 303 → a static "You won't get course emails" page. (b) is answered directly, **never with a redirect** (mail clients don't follow POST redirects): `200` when done, `400` for a bad token, `503` when the API is unreachable, so the provider can retry. Course access continues. |
 
@@ -130,8 +139,10 @@ API's existing error shape.
 | `POST verify` | `{token}` | `200 {access_token, max_age}` or `410 {reason: "expired" or "used" or "invalid"}`. Sets `verified_at`, creates an access token, and sends the "Your course link" email. |
 | `POST session` | `{token}` | `200 {access_token, max_age}` (the same token, renewed) or `401`. |
 | `GET me` | Bearer | `200 {modules: [{module, viewed_at, completed_at}] × items (8 or 9, section 0), completed_at, certificate: {id, name, published} or null}` or `401`. A token of another course is `401`. Updates `last_seen_at` and renews the token. |
-| `POST progress` | Bearer, `{module: 1..items, event: "viewed" or "completed"}` | `200` (same shape as `me`). Idempotent: the first timestamp wins. When every item is complete (Course 2: including item 9, the final project), it sets `completed_at` and sends the completion email. |
-| `POST certificate` | Bearer, `{name}` (1–80 characters, trimmed) | `200 {id}`. Only after `completed_at`. The name can be changed while published. `id`: 16 or more random URL-safe characters, not the enrollment id. |
+| `POST progress` | Bearer, `{module: 1..items, event: "viewed" or "completed"}` | `200` (same shape as `me`). Idempotent: the first timestamp wins. When every item is complete (Course 2: including item 9, the final project), it sets `completed_at`. It sends NO email (v0.7). |
+| `POST certificate` | Bearer, `{name}` (1–80 characters, trimmed) | `200 {id}`. Only after `completed_at`. The name can be changed while published. `id`: 16 or more random URL-safe characters, not the enrollment id. The FIRST publish of an enrollment's certificate queues the certificate email (A.5, PDF attached); renaming, and republishing after an unpublish, send nothing (v0.7). |
+| `POST certificate/resend` | Bearer | v0.7: `202 {}`, the certificate email is queued again. `409 certificate_not_published`, `409 course_emails_stopped` after an unsubscribe, `429 rate_limited` after 3 resends in the UTC day. |
+| `GET certificate/{id}.pdf` | (proxy key only) | v0.7: `200 application/pdf` (attachment `ReceiptWhere-certificate-{id}.pdf`, `Cache-Control: private, no-store`) only while published; otherwise `404`. Generated on every request, never stored. |
 | `POST certificate/unpublish` | Bearer | `200`. Republishing goes through `POST certificate` again. |
 | `GET certificate/{id}` | (proxy key only) | `200 {name, course_title, completed_on}` or `404`. Nothing else, no email. |
 | `POST delete` | Bearer | `200`. Deletes the enrollment, its progress, its certificate and every access token, with no residual record. The certificate page then returns 404. The same deletion runs for email requests (an admin path), for sign-ups unconfirmed after 7 days, and for enrollments 24 months after `last_seen_at`. |
@@ -236,8 +247,8 @@ white, one amber button, no images needed. Headers as in section 5:
 `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
 
 **One config per course.** The course title, the item count and the completion phrase
-come from the course's config in the API (section 0). A.1 to A.3 below show Course 1's
-values written out; A.4 shows what differs for Course 2, and Course 1's "Next" line.
+come from the course's config in the API (section 0). A.1, A.2 and A.5 below show Course 1's
+values written out; A.4 shows what differs for Course 2; A.5 has Course 1's "Next" line.
 
 **Placeholders.**
 
@@ -288,51 +299,65 @@ Keep this email, and please don't share the link: it opens your course without a
 ReceiptWhere
 ```
 
-### A.3 Course completed (when the 8th module is marked complete)
+### A.3 Course completed: REMOVED (v0.7)
 
-Subject: `You've completed The First-Year Business Records Guide`
-
-```
-Hi,
-
-Congratulations: you've completed all 8 modules of The First-Year Business Records Guide.
-
-Your free certificate is ready for your name. Once you publish it, it has its own web address you can share, for example on LinkedIn.
-
-Putting the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base}
-
-[Get your certificate] {access_url}
-
-ReceiptWhere
-```
+Completing a course sends no email. The certificate email (A.5) replaces it.
 
 **Notes (approved).**
-- A.3 links to `{access_url}`, not the certificate page, so it works on a device
-  without the course cookie; the dashboard then shows "Get your certificate".
 - No email is sent after "Stop course emails": the stop is immediate, and the page
   says so. An unsubscribed address gets no course email at all, including A.1 and A.2
   on a new sign-up (the sign-up response is still `202`, section 4).
 - Unsubscribing is per course (section 0): stopping one course's emails does not stop
   another's.
 
-### A.4 Course 2 values, and Course 1's "Next" line (approved, Chat 2026-12-02)
+### A.4 Course 2 values (approved, Chat 2026-12-02; A.3 rows removed in v0.7)
 
-Same templates as A.1 to A.3, with the values below. Use the text exactly as written.
-Course 1's emails render word for word as A.1 to A.3, footer included.
+Same templates as A.1 and A.2, with the values below. Use the text exactly as written.
+Course 1's emails render word for word as A.1 and A.2, footer included.
 
 | | `first-year-guide` | `beyond-the-receipt` |
 |---|---|---|
-| `{course_title}` in A.1, A.2, A.3 | The First-Year Business Records Guide | Beyond the Receipt |
-| A.3 first line | Congratulations: you've completed all 8 modules of `{course_title}`. | Congratulations: you've completed all 8 modules and the final project of `{course_title}`. |
-| A.3 line before the button | Putting the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base} | Ready to put your receipts to work? ReceiptWhere keeps every receipt in one place, read and ready when you need it: {site_base} |
-| A.3 completion trigger | item 8 completed (all 8) | items 1-9 all complete |
+| `{course_title}` in A.1, A.2, A.5 | The First-Year Business Records Guide | Beyond the Receipt |
 | Footer path | receiptwhere.com/first-year-guide | receiptwhere.com/beyond-the-receipt |
 
-Course 1's A.3, only while `COURSES_ENABLED` lists `beyond-the-receipt`: one line after
-the button.
+Course 1's "Next" line moved to A.5 (v0.7.1).
+
+### A.5 Your certificate (v0.7; on the FIRST publish of a certificate, PDF attached)
+
+Subject: `Your certificate: {course_title}`
 
 ```
-[Get your certificate] {access_url}
+Hi {certificate_name},
+
+Congratulations! You've completed all 8 modules of The First-Year Business Records Guide. Your certificate is attached.
+
+[Download your certificate] {certificate_pdf_url}
+
+Your certificate also has its own web page you can share, for example on LinkedIn: {certificate_url}
+
+Ready to put the habit into practice? ReceiptWhere keeps every receipt in one place, read and ready when you need it.
+
+[Get the ReceiptWhere app] {app_url}
+
+ReceiptWhere
+
++ the standard footer (A.1)
+```
+
+- `{certificate_pdf_url}` = `{site_base}/{slug}/certificate/{id}.pdf`;
+  `{certificate_url}` = `{site_base}/{slug}/certificate/{id}/`; `{app_url}` =
+  `COURSE_APP_URL` (Railway). The PDF is attached as `ReceiptWhere-certificate-{id}.pdf`.
+- Course 2 (as proposed in the API's v0.7 note): "all 8 modules and the final project of
+  Beyond the Receipt" and the practice line "Ready to put your receipts to work?".
+- It counts as one course email; an unsubscribed enrollment gets none. A resend
+  (`POST certificate/resend`) is the same email.
+- v0.7.1: Course 1's A.5 only (`first-year-guide`), and only while `COURSES_ENABLED`
+  lists `beyond-the-receipt`: one line after the app button, before the sign-off, in
+  the text and the HTML part. Course 2's A.5 never carries it. A learner who completes
+  Course 1 and never publishes a certificate does not see the line.
+
+```
+[Get the ReceiptWhere app] {app_url}
 
 Next: Beyond the Receipt {site_base}/beyond-the-receipt/
 
