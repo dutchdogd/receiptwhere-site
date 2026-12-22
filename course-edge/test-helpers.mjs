@@ -118,7 +118,9 @@ export function makeApi(routes) {
     calls.push(call);
     const r = routes[key];
     if (!r) return new Response(JSON.stringify({ error: "no route" }), { status: 404 });
-    const [status, data] = typeof r === "function" ? r(call) : r;
+    const out = typeof r === "function" ? r(call) : r;
+    if (out instanceof Response) return out; // a raw answer, e.g. a PDF
+    const [status, data] = out;
     return new Response(data === undefined ? null : JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
   };
   return { calls, fetch };

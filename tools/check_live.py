@@ -204,6 +204,32 @@ def range_check(base: str, path: str) -> list[tuple[bool, str]]:
     return out
 
 
+COURSE_CERT_ID = "livecheck0000000notreal"  # the shape of an id; no certificate has it
+
+
+def certificate_pdf_check(base: str, slug: str) -> list[tuple[bool, str]]:
+    """The certificate PDF route (Chat, 2026-12-22) for a made-up id: the Function asks
+    the API, which knows no such certificate, so 404 with X-Robots-Tag noindex and no
+    PDF. A 503 means the Function could not reach the API. Retried like the pages
+    (a new deployment can take a few seconds to serve its Functions)."""
+    path = f"/{slug}/certificate/{COURSE_CERT_ID}.pdf"
+    got = "no answer"
+    for i in range(len(RETRY_DELAYS) + 1):
+        if i:
+            time.sleep(RETRY_DELAYS[i - 1])
+        req = urllib.request.Request(base + path, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status, headers = r.status, r.headers
+        except urllib.error.HTTPError as e:
+            status, headers = e.code, e.headers
+        tag, ctype = headers.get("X-Robots-Tag") or "", headers.get("Content-Type") or ""
+        got = f"{status}, X-Robots-Tag {tag or '(absent)'}, Content-Type {ctype}"
+        if status == 404 and "noindex" in tag and "pdf" not in ctype.lower():
+            return [(True, f"{path} answers 404 with noindex ({got})")]
+    return [(False, f"{path} should answer 404 with noindex, no PDF ({got})")]
+
+
 def enabled_courses() -> list[str]:
     """Course 1 (no switch) and every course switched on in courses.enabled, as
     course-edge/courses.js parseEnabled reads it: one slug per line, # comments ignored."""
@@ -248,6 +274,7 @@ def course_page_checks(base: str, preview: bool, courses: list[str] | None = Non
                                 f"{path} is CSV (Content-Type: {ctype}, {len(got[0])} bytes)"))
         for path in COURSE_VIDEOS.get(slug, []):
             results += range_check(base, path)
+        results += certificate_pdf_check(base, slug)
     return results
 
 
