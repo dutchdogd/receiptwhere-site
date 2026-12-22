@@ -24,5 +24,5 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/beyond-the-receipt/": PROGRAM_DAY, // "Smart Business Records Program › Course 2"
   "/press/": "2026-12-19", // the press page (new); set to the day it merges
   "/terms/": "2026-12-08", // published with the website move; effective December 15
-  "/privacy/": "2026-12-19", // our free courses (Course 2 changes 1-7); effective the go-live day
+  "/privacy/": "2026-12-22", // section 9: certificate email, anonymous totals, Mailgun copies; effective the deploy day
 };
