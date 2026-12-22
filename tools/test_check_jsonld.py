@@ -396,5 +396,55 @@ class GuideVideoYouTube(GuideVideo):
         self.assertTrue(self.problems(self.html() + '<img src="https://i.ytimg.com/vi/x/hq.jpg">'))
 
 
+class ListingLastmod(unittest.TestCase):
+    """Listing pages: lastmod = the newest publish date among the items listed (Chat, 2026-12-22)."""
+    DATES = {"/blog/old/": "2026-12-15", "/blog/new/": "2026-12-21", "/guides/receipts/": "2026-12-20"}
+
+    @staticmethod
+    def page(*links, outside=()):
+        main = "".join(f'<a href="{l}">x</a>' for l in links)
+        return f'<a href="/blog/new/">nav</a>{"".join(outside)}<main>{main}<a href="/blog/tags/taxes/">t</a><a href="/blog/rss.xml">rss</a></main>'
+
+    def test_publish_date_not_updated(self):
+        html = self.page("/blog/new/", "/blog/old/")
+        self.assertEqual(cj.listing_lastmod_problems("/blog/", html, "2026-12-21", self.DATES), [])
+        # A post updated later moves only its own page, not the listing.
+        self.assertEqual(cj.listing_lastmod_problems("/blog/", html, "2026-12-22", self.DATES),
+                         ["lastmod 2026-12-22 is not the newest listed publish date 2026-12-21"])
+
+    def test_tag_page_counts_only_its_posts(self):
+        html = self.page("/blog/old/")
+        self.assertEqual(cj.listing_lastmod_problems("/blog/tags/returns/", html, "2026-12-15", self.DATES), [])
+        self.assertTrue(cj.listing_lastmod_problems("/blog/tags/returns/", html, "2026-12-21", self.DATES))
+
+    def test_guides_page_counts_guides_only(self):
+        html = self.page("/guides/receipts/", "/blog/new/")
+        self.assertEqual(cj.listing_lastmod_problems("/guides/", html, "2026-12-20", self.DATES), [])
+
+    def test_drafts_and_unknown_links_ignored(self):
+        html = self.page("/blog/old/", "/blog/a-draft/")
+        self.assertEqual(cj.listing_lastmod_problems("/blog/", html, "2026-12-15", self.DATES), [])
+        self.assertEqual(cj.listing_lastmod_problems("/blog/", self.page(), "2026-12-15", self.DATES),
+                         ["listing page lists no published post"])
+
+    def test_publish_dates_from_front_matter(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "blog").mkdir()
+            (root / "guides").mkdir()
+            (root / "blog" / "a.md").write_text("---\ntitle: A\ndate: 2026-12-19\nupdated: 2026-12-21\n---\n", encoding="utf-8")
+            (root / "blog" / "d.md").write_text("---\ntitle: D\ndate: 2026-12-22\ndraft: true\n---\n", encoding="utf-8")
+            (root / "guides" / "g.mdx").write_text("---\ntitle: G\ndate: \"2026-12-20\"\n---\n", encoding="utf-8")
+            (root / "guides" / "g.transcript.txt").write_text("x", encoding="utf-8")
+            self.assertEqual(cj.publish_dates(root), {"/blog/a/": "2026-12-19", "/guides/g/": "2026-12-20"})
+
+    def test_listing_paths(self):
+        for p in ["/blog/", "/blog/page/2/", "/blog/tags/taxes/", "/guides/"]:
+            self.assertTrue(cj.LISTING.match(p), p)
+        for p in ["/blog/how-to/", "/guides/receipts/", "/blog/tags/"]:
+            self.assertFalse(cj.LISTING.match(p), p)
+
+
 if __name__ == "__main__":
     unittest.main()
