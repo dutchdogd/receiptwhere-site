@@ -16,7 +16,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/": "2026-12-22", // hero eyebrow "Self-driving record keeping for small business"; set to the day it merges
   "/features/": "2026-12-14",
   "/pricing/": "2026-12-20", // the app node with its plans (aeo-app-schema); set to the day it merges
-  "/about/": "2026-12-22", // the self-driving sentence under "The company"; set to the day it merges
+  "/about/": "2026-12-23", // the founder story "Why I built ReceiptWhere"; set to the day it merges
   "/faq/": "2026-12-22", // "What is self-driving record keeping?"; set to the day it merges
   "/resources/": "2026-12-20", // "Guides" as the first group; set to the day it merges
   "/courses/": PROGRAM_DAY, // the program hub (new)
