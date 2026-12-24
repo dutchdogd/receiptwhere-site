@@ -1,0 +1,114 @@
+---
+title: "How the IRS checks your income, and why matching receipts to statements helps"
+description: "The two ways the IRS checks self-employed income: matching the 1099s and other forms payers file, and, in an audit, comparing your bank deposits with the income you reported."
+date: 2026-12-26
+author: "Matthijs van Leeuwen"
+tags: ["keeping receipts", "taxes"]
+# The generated cover with the "letter" motif of the audit series (Chat, 2026-12-24).
+coverCard:
+  accent: "checks your income"
+  motif:
+    kind: letter
+# Links back to /guides/receipts/ (Chat, 2026-12-24).
+guide: receipts
+# The video (Chat, 2026-12-24), as for the auditor-records post: files in
+# public/blog/<slug>/, the transcript in how-the-irs-checks-your-income.transcript.txt (verbatim, curly
+# apostrophes). Placed by <ArticleVideo /> after the short answer. uploadDate is the
+# merge time in UTC, set in the last commit before the merge (provisional on preview).
+# Published with the article the same day, so no `updated`.
+video:
+  mp4: "/blog/how-the-irs-checks-your-income/how-the-irs-checks-your-income-video.mp4"
+  poster: "/blog/how-the-irs-checks-your-income/how-the-irs-checks-your-income-video-poster.jpg"
+  caption: "Watch: how the IRS checks your income in under 2 minutes"
+  duration: "PT1M37S"
+  uploadDate: "2026-12-26T00:00:00Z" # provisional: the merge time replaces it
+  # The YouTube copy: sameAs and a plain "Also on YouTube" link, nothing embedded.
+  youtube: "https://www.youtube.com/watch?v=xvYC0uTQyNs"
+draft: false
+---
+import ArticleVideo from "../../components/ArticleVideo.astro";
+
+**Short answer:** the IRS checks income in two main ways. First, its computers **match the forms that payers file**, such as 1099s and W-2s, against your return; if they don't match, you get a proposal by mail (a CP2000 notice). Second, in an audit, an examiner looks at whether the income you reported **explains the money that went into your bank accounts**. Records that tie every deposit to an invoice, or to a non-income source such as a transfer or a loan, answer both checks.
+
+<ArticleVideo collection="blog" slug="how-the-irs-checks-your-income" />
+
+## Check 1: matching the forms others file
+
+Banks, platforms and clients report many payments to the IRS on information returns. For a self-employed person, the most common are:
+
+- **Form 1099-NEC:** payments from clients for your services. For payments made in 2026, a client files one when it pays you **$2,000 or more** in the year (up from $600 for 2025 payments). The same new threshold applies to Form 1099-MISC.
+- **Form 1099-K:** payments through card processors and payment platforms. A platform files one when your payments for goods and services are **more than $20,000 and more than 200 transactions** in the year.
+- **Form 1099-INT and 1099-DIV:** interest and dividends.
+- **Form W-2:** wages, if you also have a job.
+
+The IRS computers compare these forms with the income on your return. That matching takes months, so a mismatch usually surfaces a year or more after you file. When the numbers don't line up, the IRS sends a **CP2000 notice**. It isn't a bill: it's a proposal to adjust your return, with a date to respond by. If you don't respond, the IRS follows up with a formal notice of deficiency.
+
+**Two points that are easy to miss:**
+
+1. **Income is taxable whether or not a form was filed.** A client who pays you $1,500 files no 1099-NEC, but the $1,500 still belongs on your return. The thresholds only decide who has to file a form.
+2. **A form can show more than your business income.** A 1099-K reports gross payments: it can include refunds you gave, fees the platform kept, sales tax, or personal payments that ran through the same account. The same payment can also show up on both a 1099-NEC and a 1099-K. Your records are how you show what the gross number contains.
+
+## Check 2: in an audit, the bank account
+
+In a field examination of a small business, the examiner doesn't only look at the forms. The IRS manual for examiners lists probes of income that are made in every business audit, and one of them is an **analysis of the bank accounts**: do the deposits match the income on the return?
+
+Not every deposit is income. Common deposits that aren't:
+
+- **transfers** between your own accounts;
+- **loans** and credit-card advances;
+- **refunds** from suppliers and stores;
+- **your own money** put into the business;
+- **gifts** and other personal money.
+
+Each of those needs a record that shows what it was. A deposit that nobody can explain is the kind of item an examiner asks about.
+
+Read more: [What happens in an IRS audit](/blog/what-happens-in-an-irs-audit/)
+
+## Why matching receipts to statements helps
+
+Matching works in both directions:
+
+- **Money in:** each deposit points to the invoice it pays, or to the record that shows it isn't income. Then the total of your invoices and the total of your business deposits tell the same story, and a 1099 can be checked against both.
+- **Money out:** each card or bank charge points to its receipt or bill. A statement shows that you paid; the receipt shows what you bought. Together they support the expense.
+
+When every line on the statement has its document, the numbers on your return can be traced in both directions: from the return to the documents, and from the bank to the return.
+
+Read more: [What records an auditor asks for](/blog/what-records-an-auditor-asks-for/)
+
+## A simple monthly routine
+
+1. **Download each business statement** (bank and card) when it closes.
+2. **Tick off every deposit:** the invoice it pays, or what it was (transfer, loan, refund, your own money). Write a short note on anything unusual.
+3. **Tick off every charge:** the receipt or bill behind it. Get a copy of anything missing while it's still easy.
+4. **Keep the 1099s you receive** with that year's records, and compare them with your own totals when they arrive in January and February.
+5. **Keep the statement, the documents and your notes together,** by year.
+
+Ten minutes a month is much easier than reconstructing a year in April.
+
+ReceiptWhere reads and checks every receipt today. Matching receipts and invoices to your statements (Match) is the next step in the app.
+
+## Common questions
+
+**Do I have to report income if I didn't get a 1099?**
+Yes. All business income belongs on your return, whether or not a payer filed a form. The filing thresholds only decide when a payer has to send one.
+
+**My 1099-K includes personal payments. What do I do?**
+Keep records that show which payments were personal or weren't income, such as reimbursements or money between family members, and follow the IRS instructions for reporting Form 1099-K. A tax professional can help with your situation.
+
+**What if a 1099 I received is wrong?**
+Contact the payer and ask for a corrected form. Keep your own records that show the right amount.
+
+**Is a CP2000 notice an audit?**
+It's a review by mail, not a field audit: a proposal based on the forms the IRS received. Read it carefully, compare it with your records, and respond by the date on the notice.
+
+---
+
+*This article is general education about record keeping. It is not tax, legal or accounting advice. If you receive an IRS notice, follow its instructions and consider talking to a tax professional.*
+
+**Sources**
+
+- IRS, Topic no. 652, Notice of underreported income – CP2000: https://www.irs.gov/taxtopics/tc652
+- IRS, Understanding your CP2000 series notice: https://www.irs.gov/individuals/understanding-your-cp2000-series-notice
+- IRS, Form 1099-K frequently asked questions: https://www.irs.gov/payments/form-1099-k-frequently-asked-questions
+- IRS, The One, Big, Beautiful Bill: what gig economy workers should know (FS-2026-07): https://www.irs.gov/node/158061
+- Internal Revenue Manual 4.10.4, Examination of Income: https://www.irs.gov/irm/part4/irm_04-010-004

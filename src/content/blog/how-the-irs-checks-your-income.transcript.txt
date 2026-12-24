@@ -1,0 +1,15 @@
+How does the IRS check the income on your return? There are two main ways.
+
+First, matching. Clients, banks and payment platforms report payments on forms like the 1099. The IRS computers compare those forms with your return. If they don’t match, you get a CP2000 notice. It’s not a bill. It’s a proposal, with a date to respond by.
+
+For payments made in 2026, a client files a 1099-NEC at $2,000 or more. A payment platform files a 1099-K above $20,000 and 200 transactions. But your income counts whether or not a form was filed.
+
+Second, in an audit, the examiner looks at your bank accounts. Do the deposits match the income you reported? Transfers, loans, refunds and your own money aren’t income. Each one needs a record that shows what it was.
+
+That’s why matching helps. Every deposit points to its invoice, or to what it was. Every charge points to its receipt. Then your return can be traced in both directions.
+
+A simple routine: once a month, tick off every deposit and every charge against its document. Ten minutes a month beats rebuilding a year in April.
+
+Every number, backed by its document. Learn more at receiptwhere.com.
+
+General education about record keeping, not tax advice.
