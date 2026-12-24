@@ -11,10 +11,27 @@ coverCard:
     kind: letter
 # Links back to /guides/receipts/ (Chat, 2026-12-23).
 guide: receipts
+# The video is new content (Matthijs, 2026-12-23), as for the year-end post: `updated`
+# is the merge day, the video's uploadDate the merge time in UTC, set in the last commit
+# before the merge (provisional on preview). Files in public/blog/<slug>/, the transcript
+# in what-records-an-auditor-asks-for.transcript.txt (verbatim, curly apostrophes).
+# Placed by <ArticleVideo /> after the short answer.
+updated: 2026-12-26
+video:
+  mp4: "/blog/what-records-an-auditor-asks-for/what-records-an-auditor-asks-for-video.mp4"
+  poster: "/blog/what-records-an-auditor-asks-for/what-records-an-auditor-asks-for-video-poster.jpg"
+  caption: "Watch: what an auditor asks for in under 2 minutes"
+  duration: "PT1M38S"
+  uploadDate: "2026-12-26T00:00:00Z" # provisional: the merge time replaces it
+  # The YouTube copy: sameAs and a plain "Also on YouTube" link, nothing embedded.
+  youtube: "https://www.youtube.com/watch?v=fFkMdX6D8ok"
 draft: false
 ---
+import ArticleVideo from "../../components/ArticleVideo.astro";
 
 **Short answer:** in an audit, the IRS asks for the documents that support the income, deductions and credits on your return, usually by a written request that lists them. For an expense, that means a document showing **what you paid, when, where and for what**, plus, for some expenses, a record of the **business purpose**. A receipt or paid bill is the core of that proof; a bank or card statement alone usually isn't enough. Travel, meals, gifts and vehicle use need extra records, kept at or near the time.
+
+<ArticleVideo collection="blog" slug="what-records-an-auditor-asks-for" />
 
 The IRS puts it plainly: *no record can stand on its own.* Each document needs the circumstances around it. This article covers what that means in practice.
 
