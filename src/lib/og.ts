@@ -58,7 +58,7 @@ export async function svgPng(svg: string, width: number): Promise<Uint8Array> {
 export interface CoverCardInput {
   title: string;
   accent?: string;
-  motif?: { kind: "timeline"; labels: string[] } | { kind: "letter" };
+  motif?: { kind: "timeline"; labels: string[] } | { kind: "letter" } | { kind: "receipt" };
   /** The label after "ReceiptWhere ·": "Blog" (default) or "Guides". */
   section?: string;
 }
@@ -103,6 +103,7 @@ export async function coverCardPng({ title, accent, motif, section = "Blog" }: C
   const children: Node[] = [label, titleNode];
   if (motif?.kind === "timeline") children.push(timeline(motif.labels));
   else if (motif?.kind === "letter") children.push(letter());
+  else if (motif?.kind === "receipt") children.push(receipt());
   else children.push(h("div", { display: "flex", height: 1 }));
 
   const tree = h("div", {
@@ -155,6 +156,29 @@ function letter(): Node {
   const src = `data:image/svg+xml;base64,${Buffer.from(letterSvg()).toString("base64")}`;
   return h("div", { display: "flex", width: TEXT_W, height: LETTER_H }, [
     h("img", { width: LETTER_W, height: LETTER_H }, undefined, { src, width: LETTER_W, height: LETTER_H }),
+  ]);
+}
+
+/** The "receipt" motif (Chat, 2026-12-24): a store receipt with a torn, zigzag bottom
+    edge, four item lines, a rule and the total, drawn like the letter (amber lines on
+    navy, same line weight and height), left-aligned under the title. */
+const RECEIPT_W = 130;
+function receiptSvg(): string {
+  const s = `stroke="${AMBER}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+  // The torn edge: from the bottom right corner to the bottom left in eight teeth.
+  const teeth = [103, 90, 77, 64, 51, 38, 25, 12].map((x, i) => `L${x} ${i % 2 ? 128 : 140}`).join(" ");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${RECEIPT_W}" height="${LETTER_H}" viewBox="0 0 ${RECEIPT_W} ${LETTER_H}">`
+    + `<path d="M12 6 H116 V128 ${teeth} Z" fill="${NAVY}" ${s}/>`
+    // Four item lines, the rule above the total, and the total with its amount.
+    + `<path d="M30 26 H98 M30 42 H86 M30 58 H92 M30 74 H78" fill="none" ${s}/>`
+    + `<path d="M30 94 H98" fill="none" ${s}/>`
+    + `<path d="M30 112 H58 M76 112 H98" fill="none" ${s}/>`
+    + `</svg>`;
+}
+function receipt(): Node {
+  const src = `data:image/svg+xml;base64,${Buffer.from(receiptSvg()).toString("base64")}`;
+  return h("div", { display: "flex", width: TEXT_W, height: LETTER_H }, [
+    h("img", { width: RECEIPT_W, height: LETTER_H }, undefined, { src, width: RECEIPT_W, height: LETTER_H }),
   ]);
 }
 
