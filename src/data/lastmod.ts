@@ -22,7 +22,7 @@ export const PAGE_LASTMOD: Record<string, string> = {
   "/courses/": PROGRAM_DAY, // the program hub (new)
   "/first-year-guide/": PROGRAM_DAY, // "Smart Business Records Program › Course 1"
   "/beyond-the-receipt/": PROGRAM_DAY, // "Smart Business Records Program › Course 2"
-  "/press/": "2026-12-22", // boilerplate opens with self-driving record keeping; set to the day it merges
+  "/press/": "2026-12-26", // product row "a tax recordkeeping app"; set to the day it merges
   "/terms/": "2026-12-08", // published with the website move; effective December 15
   "/delete-account/": "2026-12-08", // published with the website move, like /terms/ (content unchanged since 82425d9; Chat, 2026-12-22)
   "/privacy/": "2026-12-22", // section 9: certificate email, anonymous totals, Mailgun copies; effective the deploy day

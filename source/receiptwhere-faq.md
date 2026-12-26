@@ -94,7 +94,7 @@ ReceiptWhere is one product that grows with your needs:
 - **ReceiptWhere Match** (coming soon): matches your receipts to your bank and card statements, so you can see which charges have a receipt and which don't.
 - **ReceiptWhere Tax-Ready** (coming later): sorts your business receipts to the lines of your Schedule C or Schedule E, every total backed by its receipts, ready for your tax preparer or tax software.
 
-ReceiptWhere doesn't replace your accounting software. It fills it.
+ReceiptWhere isn't accounting software. For most self-employed people without payroll or inventory, good records are enough. [Read more](/blog/accounting-software-or-good-records/)
 
 ### Do you offer free courses?
 Yes. The [Smart Business Records Program](/courses/) has two free courses: *The First-Year Business Records Guide* teaches you to keep your business records right from day one, and *Beyond the Receipt* shows you how to put them to work. Each comes with a free certificate, and no ReceiptWhere account is required.
