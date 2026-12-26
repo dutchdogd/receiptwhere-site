@@ -10,7 +10,7 @@ ReceiptWhere also runs the Smart Business Records Program: free courses that tea
 
 | | |
 |---|---|
-| Product | ReceiptWhere, a receipt scanner app |
+| Product | ReceiptWhere, a tax recordkeeping app |
 | Tagline | Every receipt, read and checked. |
 | Platform | Android, United States. iPhone app coming after Android. |
 | Pricing | Free for up to 50 receipts a month, no card needed. Paid plans: receiptwhere.com/pricing |

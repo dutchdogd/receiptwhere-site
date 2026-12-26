@@ -13,16 +13,16 @@
 export const PROGRAM_DAY = "2026-12-19";
 
 export const PAGE_LASTMOD: Record<string, string> = {
-  "/": "2026-12-22", // hero eyebrow "Self-driving record keeping for small business"; set to the day it merges
-  "/features/": "2026-12-14",
-  "/pricing/": "2026-12-20", // the app node with its plans (aeo-app-schema); set to the day it merges
+  "/": "2026-12-26", // positioning: meta description, Allocate renamed ReceiptWhere Tax-Ready; set to the day it merges
+  "/features/": "2026-12-26", // Allocate renamed ReceiptWhere Tax-Ready; set to the day it merges
+  "/pricing/": "2026-12-26", // Allocate renamed ReceiptWhere Tax-Ready; set to the day it merges
   "/about/": "2026-12-23", // the founder story "Why I built ReceiptWhere"; set to the day it merges
-  "/faq/": "2026-12-22", // "What is self-driving record keeping?"; set to the day it merges
+  "/faq/": "2026-12-26", // Allocate renamed ReceiptWhere Tax-Ready; set to the day it merges
   "/resources/": "2026-12-20", // "Guides" as the first group; set to the day it merges
   "/courses/": PROGRAM_DAY, // the program hub (new)
   "/first-year-guide/": PROGRAM_DAY, // "Smart Business Records Program › Course 1"
   "/beyond-the-receipt/": PROGRAM_DAY, // "Smart Business Records Program › Course 2"
-  "/press/": "2026-12-22", // boilerplate opens with self-driving record keeping; set to the day it merges
+  "/press/": "2026-12-26", // product row "a tax recordkeeping app"; set to the day it merges
   "/terms/": "2026-12-08", // published with the website move; effective December 15
   "/delete-account/": "2026-12-08", // published with the website move, like /terms/ (content unchanged since 82425d9; Chat, 2026-12-22)
   "/privacy/": "2026-12-22", // section 9: certificate email, anonymous totals, Mailgun copies; effective the deploy day
