@@ -417,6 +417,32 @@ class UploadDate(unittest.TestCase):
         self.assertEqual(got, ["VideoObject u#video uploadDate '2026-12-15' is not a datetime with a timezone"])
 
 
+class VideoEmbed(unittest.TestCase):
+    """No embedUrl on any VideoObject; sameAs one YouTube watch URL (Search Console, 2026-12-24)."""
+
+    @staticmethod
+    def vo(**extra):
+        return {"@graph": [{"@type": "VideoObject", "@id": "u#demo", "uploadDate": "2026-12-17T08:44:00Z", **extra}]}
+
+    def test_no_youtube_or_watch_url_passes(self):
+        self.assertEqual(cj.video_embed_problems(self.vo()), [])
+        self.assertEqual(cj.video_embed_problems(self.vo(sameAs="https://www.youtube.com/watch?v=tRn5J1InUUw")), [])
+
+    def test_embed_url_fails(self):
+        self.assertEqual(len(cj.video_embed_problems(self.vo(embedUrl="https://www.youtube.com/embed/tRn5J1InUUw"))), 1)
+
+    def test_short_link_list_or_embed_as_same_as_fails(self):
+        for bad in ["https://youtu.be/tRn5J1InUUw", ["https://www.youtube.com/watch?v=tRn5J1InUUw"],
+                    "https://www.youtube.com/embed/tRn5J1InUUw"]:
+            self.assertEqual(len(cj.video_embed_problems(self.vo(sameAs=bad))), 1, bad)
+
+    def test_home_through_page_problems(self):
+        # The case Search Console found: Home's demo, not in a post.
+        got = cj.page_problems(page(self.vo(embedUrl="https://www.youtube.com/embed/tRn5J1InUUw",
+                                            sameAs=["https://youtu.be/tRn5J1InUUw"])), None, False, False)
+        self.assertEqual(len(got), 2, got)
+
+
 class ListingLastmod(unittest.TestCase):
     """Listing pages: lastmod = the newest publish date among the items listed (Chat, 2026-12-22)."""
     DATES = {"/blog/old/": "2026-12-15", "/blog/new/": "2026-12-21", "/guides/receipts/": "2026-12-20"}

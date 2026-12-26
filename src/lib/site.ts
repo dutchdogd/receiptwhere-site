@@ -79,14 +79,15 @@ export const mobileApplication = {
     embedded player (no third-party script or cookie; Privacy Policy section 8). The
     YouTube copy is only a plain link. tools/check_live.py checks the three files.
     YOUTUBE_ID: null until the synthetic cut is on YouTube (Chat, 2026-12-17); while it is
-    null there is no "Watch on YouTube" link and no embedUrl/sameAs in the VideoObject. */
+    null there is no "Watch on YouTube" link and no sameAs in the VideoObject.
+    No embedUrl (Search Console, 2026-12-24: "Video isn't on a watch page" for the
+    embed URL): as on the articles, the watch URL is the link and the sameAs. */
 const YOUTUBE_ID: string | null = "tRn5J1InUUw";
 export const DEMO = {
   mp4: "/media/receiptwhere-demo.mp4",
   captions: "/media/receiptwhere-demo.en.vtt",
   poster: "/media/receiptwhere-demo-poster.jpg",
-  youtube: YOUTUBE_ID ? `https://youtu.be/${YOUTUBE_ID}` : null,
-  youtubeEmbed: YOUTUBE_ID ? `https://www.youtube.com/embed/${YOUTUBE_ID}` : null,
+  youtube: YOUTUBE_ID ? `https://www.youtube.com/watch?v=${YOUTUBE_ID}` : null,
   seconds: 55,
 };
 
@@ -100,7 +101,7 @@ export const demoVideo = {
   uploadDate: "2026-12-17T08:44:00Z", // merge 7e3b7bc (site-video), 2026-12-17T08:43:37Z; was "2026-12-15"
   duration: `PT${DEMO.seconds}S`,
   contentUrl: `${SITE}${DEMO.mp4}`,
-  ...(DEMO.youtube && DEMO.youtubeEmbed ? { embedUrl: DEMO.youtubeEmbed, sameAs: [DEMO.youtube] } : {}),
+  ...(DEMO.youtube ? { sameAs: DEMO.youtube } : {}),
   inLanguage: "en-US",
   publisher: { "@id": ORG_ID },
 };

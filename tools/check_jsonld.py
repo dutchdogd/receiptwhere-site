@@ -8,7 +8,8 @@ For every page in dist/:
 - a page that refers to the Organization or the founder by @id also defines it;
 - an indexable page in the sitemap (except the static protected legal pages) has
   exactly one dateModified, equal to its sitemap <lastmod>;
-- every VideoObject's uploadDate is a datetime with a timezone (Chat, 2026-12-22).
+- every VideoObject's uploadDate is a datetime with a timezone (Chat, 2026-12-22);
+- no VideoObject has an embedUrl, and a sameAs is one YouTube watch URL (2026-12-24).
 Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exactly
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
 /courses/: the program node and one ItemList of the live courses (program_problems);
@@ -93,6 +94,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
         out.append("the founder Person is defined more than once")
     out += [f"refers to {i} but does not define it" for i in (ORG_ID, FOUNDER_ID) if i in refs and i not in defs]
     out += upload_date_problems(data)
+    out += video_embed_problems(data)
     if indexable_listed:
         mods = count_key(data, "dateModified")
         if len(mods) != 1:
@@ -133,6 +135,22 @@ def upload_date_problems(data) -> list[str]:
     return [f"VideoObject {v.get('@id')} uploadDate {v.get('uploadDate')!r} is not a datetime with a timezone"
             for v in nodes(data) if v.get("@type") == "VideoObject"
             and not DATETIME_TZ.fullmatch(str(v.get("uploadDate", "")))]
+
+
+def video_embed_problems(data) -> list[str]:
+    """Every VideoObject on any page (Home's demo included; Search Console, 2026-12-24):
+    no embedUrl, since every player is self-hosted; a YouTube copy only as sameAs, and
+    then as the watch URL (a string, as on the articles), never an embed or short link."""
+    out = []
+    for v in nodes(data):
+        if v.get("@type") != "VideoObject":
+            continue
+        if "embedUrl" in v:
+            out.append(f"VideoObject {v.get('@id')} has an embedUrl ({v['embedUrl']!r}); the player is self-hosted")
+        same = v.get("sameAs")
+        if same is not None and not (isinstance(same, str) and YOUTUBE_WATCH.fullmatch(same)):
+            out.append(f"VideoObject {v.get('@id')} sameAs {same!r} is not one YouTube watch URL")
+    return out
 
 
 def video_problems(html: str, data) -> list[str]:
