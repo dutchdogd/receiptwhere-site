@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Category: receipt scanner app (Android, United States).
+- ReceiptWhere is a tax recordkeeping app for the self-employed: receipts read, checked and kept as tax-ready records. For Android; free plan available.
 - ReceiptWhere is self-driving record keeping for small businesses: it reads and checks every receipt and asks the owner only when something doesn't add up.
 - Audience: sole proprietors, freelancers, contractors, small landlords and households.
 - Made by: DuoNex AI LLC, Seattle, Washington.
