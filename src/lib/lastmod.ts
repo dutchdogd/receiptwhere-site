@@ -11,6 +11,7 @@ import { getPosts, PAGE_SIZE, pageUrl, tagIndex } from "./blog";
 import { getGuides, guidePath, GUIDES_PATH } from "./guides";
 import { PAGE_LASTMOD } from "../data/lastmod";
 import { courseLive } from "./course-switch.mjs";
+import { getVideos, watchPath, VIDEOS_PATH } from "./videos";
 
 // The courses: only their landing pages are public; the rest is personal or gated
 // (noindex). Course 2 is listed only when it is live in this build.
@@ -54,6 +55,13 @@ export function sitemapEntries(): Promise<SitemapEntry[]> {
     for (const [slug, tag] of tagIndex(posts)) {
       const d = newestOf(tag.posts);
       urls.push({ loc: `/blog/tags/${slug}/`, lastmod: d ? day(d) : undefined });
+    }
+    // Videos (Matthijs, 2026-12-24): a watch page's date is its video's uploadDate (UTC
+    // day); /videos/ the newest of them (the list is newest first).
+    const videos = await getVideos();
+    if (videos.length) {
+      urls.push({ loc: VIDEOS_PATH, lastmod: videos[0].uploadDate.slice(0, 10) });
+      for (const v of videos) urls.push({ loc: watchPath(v.slug), lastmod: v.uploadDate.slice(0, 10) });
     }
     return urls;
   })();

@@ -415,6 +415,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .article-transcript { font-size: 16px; color: var(--body); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 12px 0; }
 .article-transcript summary { cursor: pointer; font-weight: 700; color: var(--text); }
 .article-transcript p { margin-top: 0.9em; }
+/* A video's watch page (/videos/<slug>/): the line back to its article, and All videos. */
+.watch .prose .watch-from { margin-top: 1.6em; }
+.watch .prose .watch-all { margin-top: 0.6em; font-size: 15px; }
 .prose h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.25; margin-top: 1.8em; }
 .prose h3 { font-size: 21px; line-height: 1.3; margin-top: 1.5em; }
 .prose ul, .prose ol { padding-left: 1.4em; }

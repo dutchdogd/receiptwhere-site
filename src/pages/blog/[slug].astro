@@ -42,7 +42,7 @@ const image = crops
   ? crops.schema.map((c) => ({ "@type": "ImageObject", url: new URL(c.src, SITE).href, width: c.width, height: c.height }))
   : { "@type": "ImageObject", url: `${url}og.png`, width: 1200, height: 630 };
 // A video in the post (Chat, 2026-12-21): a VideoObject the BlogPosting points to.
-const video = videoObject(url, d.title, d.description, d.video);
+const video = videoObject(post.id, d.title, d.description, d.video); // watch page /videos/<slug>/
 const posting = {
   "@type": "BlogPosting",
   "@id": `${url}#post`,

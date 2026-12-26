@@ -92,9 +92,13 @@ export const DEMO = {
 };
 
 /** VideoObject for the demo. Data only: no player is embedded. No ratings. */
+// Its watch page /videos/receiptwhere-demo/ (Matthijs, 2026-12-24) is @id, url and
+// mainEntityOfPage, as for the article videos (src/lib/video.ts).
 export const demoVideo = {
   "@type": "VideoObject",
-  "@id": `${SITE}/#demo`,
+  "@id": `${SITE}/videos/receiptwhere-demo/#video`,
+  url: `${SITE}/videos/receiptwhere-demo/`,
+  mainEntityOfPage: `${SITE}/videos/receiptwhere-demo/`,
   name: "ReceiptWhere demo",
   description: "ReceiptWhere reads the store, date, total, tax and card, and checks that the numbers add up.",
   thumbnailUrl: `${SITE}${DEMO.poster}`,

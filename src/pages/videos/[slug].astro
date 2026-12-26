@@ -1,0 +1,75 @@
+---
+// A video's watch page (Matthijs, 2026-12-24): the page whose main content is the video,
+// generated from the video front matter of posts and guides plus the Home demo
+// (src/lib/videos.ts). The same self-hosted player, caption, YouTube link and transcript
+// as on the article; nothing embedded or loaded from another origin. JSON-LD: the
+// video's one VideoObject (@id, url and mainEntityOfPage this page) and a BreadcrumbList
+// Home › Videos › title.
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import ArticleVideo from "../../components/ArticleVideo.astro";
+import { formatDate } from "../../lib/blog";
+import { DEMO, demoVideo, founder, organization } from "../../lib/site";
+import { videoObject } from "../../lib/video";
+import { getVideos, clock, demoTranscript, watchPath, VIDEOS_PATH, type WatchVideo } from "../../lib/videos";
+
+export const getStaticPaths = (async () =>
+  (await getVideos()).map((v) => ({ params: { slug: v.slug }, props: { v } }))) satisfies GetStaticPaths;
+
+const { v } = Astro.props as { v: WatchVideo };
+const path = watchPath(v.slug);
+const from = v.from;
+const node = from.kind === "demo"
+  ? demoVideo
+  : videoObject(v.slug, v.title, v.description, { mp4: v.mp4, poster: v.poster, duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube ?? undefined });
+// The Organization the VideoObject's publisher refers to, and the founder it refers to,
+// defined here as on the articles.
+const jsonLd = { "@context": "https://schema.org", "@graph": [organization, founder, node] };
+const uploaded = new Date(v.uploadDate);
+const transcript = from.kind === "demo" ? demoTranscript() : [];
+---
+<Base title={`${v.title} (video): ReceiptWhere`} description={v.description} path={path}
+  jsonLd={jsonLd} breadcrumb={[{ name: "Home", path: "/" }, { name: "Videos", path: VIDEOS_PATH }, { name: v.title, path }]}>
+  <article class="watch">
+    <header class="post-hero">
+      <div class="post-col">
+        <p class="eyebrow eyebrow-amber"><a href={VIDEOS_PATH}>Videos</a></p>
+        <h1>{v.title}</h1>
+        <p class="post-lede">{v.description}</p>
+        <p class="post-meta post-meta-light">
+          <span>Video, {clock(v.duration)}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={v.uploadDate}>{formatDate(uploaded)}</time>
+        </p>
+      </div>
+    </header>
+    <div class="post-body">
+      <div class="post-col prose">
+        {from.kind !== "demo" && <ArticleVideo collection={from.kind} slug={from.id} />}
+        {from.kind === "demo" && (
+          <>
+            <figure class="article-video">
+              <video class="article-video-player" controls preload="none" playsinline poster={DEMO.poster} width="1920" height="1080">
+                <source src={DEMO.mp4} type="video/mp4">
+                <track kind="captions" srclang="en" label="English" src={DEMO.captions} default>
+                <p>Your browser can't play this video. <a href={DEMO.mp4}>Download the video (MP4)</a>.</p>
+              </video>
+              <figcaption>Watch: ReceiptWhere in under a minute</figcaption>
+            </figure>
+            {DEMO.youtube && <p class="article-video-alt"><a href={DEMO.youtube} rel="noopener">Also on YouTube</a></p>}
+            <details class="article-transcript">
+              <summary>Video transcript</summary>
+              {transcript.map((p) => <p>{p}</p>)}
+            </details>
+          </>
+        )}
+        <p class="watch-from">
+          {from.kind === "blog" && <>From the article <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "guides" && <>From the guide <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "demo" && <>Also on the <a href="/">ReceiptWhere home page</a>.</>}
+        </p>
+        <p class="watch-all"><a href={VIDEOS_PATH}>All videos</a></p>
+      </div>
+    </div>
+  </article>
+</Base>
