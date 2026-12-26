@@ -70,12 +70,13 @@ const checks = [
   "A notification when a receipt needs a quick check",
   "Your original image is always kept, next to what was read",
 ];
-// "From receipt to journal entry": one product, two optional levels (Matthijs, 25 Nov).
+// "From receipt to tax-ready records": one product, two optional levels (Matthijs, 25 Nov;
+// Tax-Ready in place of Allocate, 2026-12-26).
 // Status labels as on Pricing; no dates.
 const levels = [
   { label: "Available now", title: "ReceiptWhere", text: "Scan, upload or forward. Every receipt is read, checked and stored, with business and personal kept apart." },
   { label: "Coming soon", title: "ReceiptWhere Match", text: "Upload your bank and card statements. Each charge is matched to its receipt automatically; anything missing on either side is flagged for you." },
-  { label: "Coming later", title: "ReceiptWhere Allocate", text: "Each matched line gets its account and split automatically, and becomes a journal entry for QuickBooks, Xero, NetSuite or Business Central, backed by its receipt and its statement line." },
+  { label: "Coming later", title: "ReceiptWhere Tax-Ready", text: "Sorts your business receipts to the lines of your Schedule C or Schedule E, every total backed by its receipts, ready for your tax preparer or tax software." },
 ];
 const who = [
   { title: "Self-employed and freelancers", text: "Business and personal kept apart, with totals for each." },
@@ -84,13 +85,13 @@ const who = [
   { title: "Bookkeepers and tax preparers", text: "Clients who send you checked records instead of a shoebox. Tools for you are coming." },
 ];
 ---
-<Base title="ReceiptWhere: every receipt, read and checked" description="Android receipt scanner that reads and checks every receipt: store, date, total, tax and card. Free for up to 50 receipts a month." path="/" current="home" jsonLd={jsonLd}>
+<Base title="ReceiptWhere: every receipt, read and checked" description="ReceiptWhere is a tax recordkeeping app for the self-employed: receipts read, checked and kept as tax-ready records. For Android; free plan available." path="/" current="home" jsonLd={jsonLd}>
   <section class="hero">
     <div class="wrap">
       <div class="hero-text">
         <p class="eyebrow eyebrow-amber">Self-driving record keeping for small business</p>
         <h1>Every receipt. Read, checked, and ready when you need it.</h1>
-        <p class="intro">ReceiptWhere is a receipt scanner app for Android that reads and checks every receipt. Snap it, share it or forward it: ReceiptWhere reads the store, date, total, sales tax and how you paid, checks its own reading against the receipt, and tells you when something needs a look. Free for up to 50 receipts a month.</p>
+        <p class="intro">ReceiptWhere is a tax recordkeeping app for Android that reads and checks every receipt. Snap it, share it or forward it: ReceiptWhere reads the store, date, total, sales tax and how you paid, checks its own reading against the receipt, and tells you when something needs a look. Free for up to 50 receipts a month.</p>
         <p class="reads-line">Store receipts, online orders, utility bills, subscriptions and invoices — almost any expense with a document behind it.</p>
         <div class="actions">
           <GetOnPlay />
@@ -232,15 +233,15 @@ const who = [
   <section class="section" aria-labelledby="levels">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="levels">Automatic, from receipt to journal entry</h2>
-        <p class="lead">ReceiptWhere starts with your receipts. Two optional levels take them all the way into your books automatically, checked at every step. You step in when something doesn't add up.</p>
+        <h2 id="levels">From receipt to tax-ready records, step by step</h2>
+        <p class="lead">ReceiptWhere starts with your receipts. Two optional levels take them all the way to the lines of your tax return automatically, checked at every step. You step in when something doesn't add up.</p>
       </div>
       <ol class="cards steps">
         {levels.map((s) => (
           <li class="card"><span class="mono-label">{s.label}</span><h3>{s.title}</h3><p>{s.text}</p></li>
         ))}
       </ol>
-      <p class="lead levels-note">ReceiptWhere doesn't replace your accounting software. It fills it, with entries you can trace back to the receipt.</p>
+      <p class="lead levels-note">ReceiptWhere isn't accounting software, and you don't need any to use it. Every number traces back to its receipt.</p>
     </div>
   </section>
 
