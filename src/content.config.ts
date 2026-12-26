@@ -11,6 +11,8 @@ const coverCard = z
         z.object({ kind: z.literal("timeline"), labels: z.array(z.string().min(1).max(16)).min(2).max(6) }).strict(),
         // An envelope with a folded letter (Chat, 2026-12-22): the audit series.
         z.object({ kind: z.literal("letter") }).strict(),
+        // A store receipt with a torn edge (Chat, 2026-12-24).
+        z.object({ kind: z.literal("receipt") }).strict(),
       ])
       .optional(),
   })
