@@ -1,0 +1,34 @@
+---
+// /videos/ (Matthijs, 2026-12-24): every video, newest first, each linking to its watch
+// page. Generated from the video front matter (src/lib/videos.ts). Linked from the
+// footer, /blog/ and /guides/, not the main menu.
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { formatDate } from "../../lib/blog";
+import { getVideos, clock, watchPath } from "../../lib/videos";
+
+const videos = await getVideos();
+---
+<Base title="Videos: ReceiptWhere" description="Short videos on keeping receipts and business records, each with a full transcript."
+  path="/videos/">
+  <PageHero eyebrow="Videos" title="Receipts and records, in a few minutes." />
+  <section class="section section-tight">
+    <div class="wrap blog-wrap">
+      <ol class="post-list">
+        {videos.map((v) => (
+          <li class="post-item">
+            {/* Decorative: the title is the link next to it. */}
+            <img class="post-thumb" src={v.poster} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+            <p class="post-meta">
+              <span>Video, {clock(v.duration)}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={v.uploadDate}>{formatDate(new Date(v.uploadDate))}</time>
+            </p>
+            <h2><a href={watchPath(v.slug)}>{v.title}</a></h2>
+            <p class="post-desc">{v.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>

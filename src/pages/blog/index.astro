@@ -15,7 +15,8 @@ const all = pages(await getPosts());
       <p class="blog-guide">Start here: <a href="/guides/receipts/">The complete guide to business receipts</a></p>
       <PostList posts={all[0]} />
       <Pager current={1} total={all.length} />
-      <p class="rss-link"><a href="/blog/rss.xml">RSS feed</a></p>
+      {/* The /videos/ link (Matthijs, 2026-12-24). */}
+      <p class="rss-link">Prefer to watch? <a href="/videos/">All videos</a>, each with a transcript · <a href="/blog/rss.xml">RSS feed</a></p>
     </div>
   </section>
 </Base>
