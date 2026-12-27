@@ -7,11 +7,20 @@ import { ORG_ID, SITE } from "./site";
 // uploadDate: a UTC datetime string, checked by the content schema (src/content.config.ts).
 type Video = { mp4: string; poster: string; duration: string; uploadDate: string; youtube?: string };
 
-export function videoObject(url: string, title: string, description: string, v: Video | undefined) {
+/** The absolute URL of a video's watch page (src/lib/videos.ts, src/pages/videos/). */
+export const watchUrl = (slug: string) => `${SITE}/videos/${slug}/`;
+
+// One node per video (Matthijs, 2026-12-24): the same VideoObject on the article and on
+// its watch page, identified by and pointing to the watch page (@id, url,
+// mainEntityOfPage). watchSlug: the post id, or "<guide id>-guide".
+export function videoObject(watchSlug: string, title: string, description: string, v: Video | undefined) {
   if (!v) return undefined;
+  const watch = watchUrl(watchSlug);
   return {
     "@type": "VideoObject",
-    "@id": `${url}#video`,
+    "@id": `${watch}#video`,
+    url: watch,
+    mainEntityOfPage: watch,
     name: title,
     description,
     thumbnailUrl: `${SITE}${v.poster}`,

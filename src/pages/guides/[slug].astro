@@ -29,7 +29,7 @@ const words = proseOnly(guide.body);
 const minutes = readingMinutes(words);
 const ogImage = `${path}og.png`;
 // The guide's video (Chat, 2026-12-20): a VideoObject the Article points to.
-const video = videoObject(url, d.title, d.description, d.video);
+const video = videoObject(`${guide.id}-guide`, d.title, d.description, d.video); // watch page /videos/<id>-guide/
 const article = {
   "@type": "Article",
   "@id": `${url}#article`,

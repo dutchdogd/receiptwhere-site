@@ -9,7 +9,9 @@ For every page in dist/:
 - an indexable page in the sitemap (except the static protected legal pages) has
   exactly one dateModified, equal to its sitemap <lastmod>;
 - every VideoObject's uploadDate is a datetime with a timezone (Chat, 2026-12-22);
-- no VideoObject has an embedUrl, and a sameAs is one YouTube watch URL (2026-12-24).
+- no VideoObject has an embedUrl, and a sameAs is one YouTube watch URL (2026-12-24);
+- every VideoObject belongs to a built watch page /videos/<slug>/ (@id, url,
+  mainEntityOfPage; Matthijs, 2026-12-24); a watch page has exactly that one video.
 Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exactly
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
 /courses/: the program node and one ItemList of the live courses (program_problems);
@@ -50,6 +52,10 @@ LD = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', 
 NOINDEX = re.compile(r'<meta name="robots" content="[^"]*noindex', re.I)
 # A blog post or a guide (Chat, 2026-12-20): <article class="post"> or "post guide".
 ARTICLE = re.compile(r'class="post(?: [^"]*)?"')
+# A video's watch page (Matthijs, 2026-12-24): <article class="watch"> at /videos/<slug>/.
+WATCH = re.compile(r'<article class="watch"')
+WATCH_URL = re.compile(re.escape(SITE) + r"/videos/[a-z0-9-]+/")
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)"')
 
 
 def blocks(html: str) -> list:
@@ -95,6 +101,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
     out += [f"refers to {i} but does not define it" for i in (ORG_ID, FOUNDER_ID) if i in refs and i not in defs]
     out += upload_date_problems(data)
     out += video_embed_problems(data)
+    out += video_watch_problems(data)
     if indexable_listed:
         mods = count_key(data, "dateModified")
         if len(mods) != 1:
@@ -117,6 +124,8 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
             out += post_faq_problems(html, data)
         if any(n.get("@type") == "HowTo" for n in nodes(data)):
             out += post_howto_problems(html, data)
+        out += video_problems(html, data)
+    elif WATCH.search(html):
         out += video_problems(html, data)
     return out
 
@@ -150,6 +159,26 @@ def video_embed_problems(data) -> list[str]:
         same = v.get("sameAs")
         if same is not None and not (isinstance(same, str) and YOUTUBE_WATCH.fullmatch(same)):
             out.append(f"VideoObject {v.get('@id')} sameAs {same!r} is not one YouTube watch URL")
+    return out
+
+
+def video_watch_problems(data) -> list[str]:
+    """Every VideoObject on any page (Matthijs, 2026-12-24) belongs to a watch page
+    /videos/<slug>/: its url and mainEntityOfPage are that page and its @id is
+    "<watch page>#video", the same node on the article (or Home) and the watch page.
+    main() checks that the watch page is built."""
+    out = []
+    for v in nodes(data):
+        if v.get("@type") != "VideoObject":
+            continue
+        url = v.get("url")
+        if not isinstance(url, str) or not WATCH_URL.fullmatch(url):
+            out.append(f"VideoObject {v.get('@id')} url {url!r} is not a watch page {SITE}/videos/<slug>/")
+            continue
+        if v.get("mainEntityOfPage") != url:
+            out.append(f"VideoObject {v.get('@id')} mainEntityOfPage {v.get('mainEntityOfPage')!r} is not its url {url!r}")
+        if v.get("@id") != url + "#video":
+            out.append(f"VideoObject @id {v.get('@id')!r} is not {url + '#video'!r}")
     return out
 
 
@@ -191,7 +220,14 @@ def video_problems(html: str, data) -> list[str]:
             out.append("VideoObject description is not the page's meta description")
         if not ISO_DURATION.fullmatch(str(v.get("duration", ""))):
             out.append(f"VideoObject duration {v.get('duration')!r} is not ISO 8601 (PT…)")
-        if not any(x.get("video") == {"@id": v.get("@id")} for x in articles):
+        if WATCH.search(html):
+            # A watch page: its one video is the page's main entity.
+            canonical = CANONICAL.search(html)
+            if len(videos) != 1:
+                out.append(f"a watch page with {len(videos)} VideoObject nodes (want 1)")
+            if not canonical or v.get("url") != canonical.group(1):
+                out.append(f"VideoObject url {v.get('url')!r} is not the watch page's canonical URL")
+        elif not any(x.get("video") == {"@id": v.get("@id")} for x in articles):
             out.append(f"no Article points to the VideoObject ({v.get('@id')})")
         out += youtube_problems(html, v)
     return out
@@ -256,7 +292,7 @@ def breadcrumb_problems(path: str, html: str, data) -> list[str]:
       with that text to that page; the last entry named as the page's <h1> or as its
       current navigation link (aria-current="page")."""
     lists = [n for n in nodes(data) if n.get("@type") == "BreadcrumbList"]
-    want = path in BREADCRUMB_PAGES or bool(ARTICLE.search(html))
+    want = path in BREADCRUMB_PAGES or bool(ARTICLE.search(html)) or bool(WATCH.search(html))
     if not want:
         return ["BreadcrumbList on a page without a breadcrumb or hierarchy"] if lists else []
     if len(lists) != 1:
@@ -480,6 +516,14 @@ def main() -> int:
         problems = page_problems(html, listed.get(path), indexable_listed, path == "/")
         problems += program_problems(path, html, live)
         problems += video_files(html)
+        # Each VideoObject's watch page is built (Matthijs, 2026-12-24).
+        try:
+            for v in nodes(blocks(html)):
+                if v.get("@type") == "VideoObject" and isinstance(v.get("url"), str) and WATCH_URL.fullmatch(v["url"]):
+                    if not (DIST / v["url"].replace(SITE + "/", "", 1) / "index.html").is_file():
+                        problems.append(f"the watch page {v['url']} is not built")
+        except json.JSONDecodeError:
+            pass  # reported by page_problems
         if LISTING.match(path) and path in listed:
             problems += listing_lastmod_problems(path, html, listed[path], dates)
             listings += 1

@@ -401,7 +401,7 @@ class UploadDate(unittest.TestCase):
 
     @staticmethod
     def vo(value):
-        return {"@graph": [{"@type": "VideoObject", "@id": "u#video", "uploadDate": value}]}
+        return {"@graph": [{"@type": "VideoObject", "uploadDate": value, **watch("v")}]}
 
     def test_datetimes_with_timezone_pass(self):
         for ok in ["2026-12-21T22:17:00Z", "2026-12-21T22:17Z", "2026-12-21T14:17:00-08:00", "2026-12-21T22:17:00.000Z"]:
@@ -414,7 +414,7 @@ class UploadDate(unittest.TestCase):
     def test_any_page_through_page_problems(self):
         # Home's demo video is not in a post: page_problems still checks it.
         got = cj.page_problems(page(self.vo("2026-12-15")), None, False, False)
-        self.assertEqual(got, ["VideoObject u#video uploadDate '2026-12-15' is not a datetime with a timezone"])
+        self.assertEqual(got, [f"VideoObject {cj.SITE}/videos/v/#video uploadDate '2026-12-15' is not a datetime with a timezone"])
 
 
 class VideoEmbed(unittest.TestCase):
@@ -422,7 +422,7 @@ class VideoEmbed(unittest.TestCase):
 
     @staticmethod
     def vo(**extra):
-        return {"@graph": [{"@type": "VideoObject", "@id": "u#demo", "uploadDate": "2026-12-17T08:44:00Z", **extra}]}
+        return {"@graph": [{"@type": "VideoObject", "uploadDate": "2026-12-17T08:44:00Z", **watch("receiptwhere-demo"), **extra}]}
 
     def test_no_youtube_or_watch_url_passes(self):
         self.assertEqual(cj.video_embed_problems(self.vo()), [])
@@ -441,6 +441,54 @@ class VideoEmbed(unittest.TestCase):
         got = cj.page_problems(page(self.vo(embedUrl="https://www.youtube.com/embed/tRn5J1InUUw",
                                             sameAs=["https://youtu.be/tRn5J1InUUw"])), None, False, False)
         self.assertEqual(len(got), 2, got)
+
+
+def watch(slug):
+    """A VideoObject's watch-page fields: @id, url and mainEntityOfPage (Matthijs, 2026-12-24)."""
+    url = f"{cj.SITE}/videos/{slug}/"
+    return {"@id": url + "#video", "url": url, "mainEntityOfPage": url}
+
+
+class WatchPage(unittest.TestCase):
+    """Every VideoObject belongs to a watch page /videos/<slug>/, and a watch page shows
+    exactly that one video as its main entity (Matthijs, 2026-12-24)."""
+    MP4, POSTER = "/blog/p/video.mp4", "/blog/p/poster.jpg"
+
+    @staticmethod
+    def vo(**fields):
+        return {"@graph": [{"@type": "VideoObject", **watch("p"), **fields}]}
+
+    def test_watch_fields_pass(self):
+        self.assertEqual(cj.video_watch_problems(self.vo()), [])
+
+    def test_missing_or_foreign_url_fails(self):
+        self.assertEqual(len(cj.video_watch_problems({"@graph": [{"@type": "VideoObject", "@id": "u#video"}]})), 1)
+        self.assertEqual(len(cj.video_watch_problems(self.vo(url=f"{cj.SITE}/blog/p/"))), 1)
+
+    def test_id_or_main_entity_elsewhere_fails(self):
+        self.assertEqual(len(cj.video_watch_problems(self.vo(**{"@id": f"{cj.SITE}/blog/p/#video"}))), 1)
+        self.assertEqual(len(cj.video_watch_problems(self.vo(mainEntityOfPage=f"{cj.SITE}/blog/p/"))), 1)
+
+    def html(self, canonical=f"{cj.SITE}/videos/p/", extra=None):
+        v = {"@type": "VideoObject", **watch("p"), "name": "A post", "description": "The meta text.",
+             "thumbnailUrl": cj.SITE + self.POSTER, "contentUrl": cj.SITE + self.MP4,
+             "uploadDate": "2026-12-26T19:53:00Z", "duration": "PT1M38S"}
+        return (page({"@graph": [v] + (extra or [])})
+                + f'<link rel="canonical" href="{canonical}"><meta name="description" content="The meta text.">'
+                + f'<article class="watch"><h1>A post</h1><video controls preload="none" playsinline poster="{self.POSTER}">'
+                + f'<source src="{self.MP4}" type="video/mp4"></video></article>')
+
+    def test_watch_page_passes_without_an_article(self):
+        h = self.html()
+        self.assertEqual(cj.video_problems(h, cj.blocks(h)), [])
+
+    def test_watch_page_runs_video_checks(self):
+        h = self.html().replace('preload="none"', 'preload="auto"')
+        self.assertTrue(any("preload" in p for p in cj.page_problems(h, None, False, False)))
+
+    def test_watch_page_of_another_video_fails(self):
+        h = self.html(canonical=f"{cj.SITE}/videos/other/")
+        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
 
 
 class ListingLastmod(unittest.TestCase):
