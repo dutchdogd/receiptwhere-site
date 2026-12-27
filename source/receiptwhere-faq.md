@@ -25,7 +25,7 @@ In the United States. We plan to offer it in other countries later.
 
 Prices shown in the app store before you buy are the ones that apply. You can cancel at any time in your store's subscription settings.
 
-See all plans on the [Pricing](/pricing/) page.
+New plans come with Match; current subscribers keep their plan and price. See all plans, today's and the new ones, on the [Pricing](/pricing/) page.
 
 ---
 

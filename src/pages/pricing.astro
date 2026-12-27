@@ -18,6 +18,20 @@ const faq = [
   { q: "How do I cancel?", id: "pricing", a: "In Google Play's subscriptions. You keep the paid plan until the end of the period you paid for. Deleting your account also stops the renewal, but it doesn't refund the current period, and your access ends when you delete it." },
   { q: "Is there an iPhone app?", id: "devices", a: "It's coming soon after Android. Your account and receipts will work on both." },
 ];
+
+// The plans that come with Match (Matthijs, 2026-12-26), wording verbatim. "✓" and "–"
+// get a text alternative in the table; "✓ when it launches" keeps its words.
+const planned = ["Free", "Personal", "Pro", "Pro+"];
+const plannedRows: { label: string; cells: string[] }[] = [
+  { label: "For", cells: ["Personal receipts", "Personal receipts", "Your business", "Your business, more volume"] },
+  { label: "Price", cells: ["$0", "$2.99/month", "$9.99/month", "$14.99/month"] },
+  { label: "Receipts a month", cells: ["40", "250", "250", "500"] },
+  { label: "Statements a month", cells: ["1", "4", "4", "10"] },
+  { label: "Match (receipts matched to your statements)", cells: ["✓", "✓", "✓", "✓"] },
+  { label: "Business receipts", cells: ["–", "–", "✓", "✓"] },
+  { label: "Tax-Ready (business receipts sorted to Schedule C or E)", cells: ["–", "–", "✓ when it launches", "✓ when it launches"] },
+  { label: "Mileage from your receipts and jobs", cells: ["–", "–", "–", "✓ when it launches"] },
+];
 ---
 <Base title="Pricing: ReceiptWhere" description="Start free with up to 50 receipts a month. Upgrade when your receipts outgrow it." path="/pricing/" current="pricing" jsonLd={jsonLd}>
   <PageHero eyebrow="Pricing" title="Start free. Pay when your receipts outgrow it." />
@@ -66,6 +80,74 @@ const faq = [
         </div>
       </div>
       <p class="fineprint">Prices in US dollars. Subscriptions are billed through Google Play, renew automatically, and can be cancelled anytime in Google Play.</p>
+    </div>
+  </section>
+
+  {/* The planned plans and the roadmap (Matthijs, 2026-12-26), wording verbatim. Not on
+      sale yet, so no Offer or price markup for them: the JSON-LD keeps today's plans only. */}
+  <section class="section section-tight section-panel planned" aria-labelledby="new-plans">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="new-plans">Coming with Match: new plans</h2>
+        <p class="lead">When Match launches, ReceiptWhere moves to four plans. Personal receipts stay free; business records become tax-ready.</p>
+      </div>
+      {/* On a phone the table scrolls sideways; the row labels stay in view. */}
+      <div class="plan-table-wrap" role="region" aria-label="The new plans, compared" tabindex="0">
+        <table class="plan-table">
+          <thead>
+            <tr><td></td>{planned.map((p) => <th scope="col">{p}</th>)}</tr>
+          </thead>
+          <tbody>
+            {plannedRows.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                {r.cells.map((c) => (
+                  <td>{c === "✓" ? <><span aria-hidden="true">✓</span><span class="visually-hidden">Included</span></>
+                    : c === "–" ? <><span aria-hidden="true">–</span><span class="visually-hidden">Not included</span></>
+                    : c === "✓ when it launches" ? <><span aria-hidden="true">✓</span> when it launches</>
+                    : c}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="planned-line"><strong>Try the business plans free for 7 days</strong> (up to 100 receipts and 1 statement).</p>
+      <p class="planned-line"><strong>Already subscribed?</strong> You keep your current plan and price.</p>
+      <p class="fineprint"><em>A bank or card statement counts separately from receipts. Prices in US dollars.</em></p>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="roadmap">
+    <div class="wrap">
+      <h2 id="roadmap">What's coming</h2>
+      <div class="roadmap">
+        <div class="card">
+          <h3>Now</h3>
+          <ul>
+            <li>Every receipt read and checked: store, date, total, tax and payment</li>
+            <li>Business and personal kept apart, receipts sorted by job or property</li>
+            <li>Your records kept for at least 7 years, with export</li>
+            <li>Free courses and guides on record keeping</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Next</h3>
+          <ul>
+            <li><strong>Match:</strong> your receipts matched to your bank and card statements, with a list of what's missing on either side</li>
+            <li>The new plans above</li>
+            <li>ReceiptWhere for iPhone</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Later</h3>
+          <ul>
+            <li><strong>Tax-Ready:</strong> your business receipts sorted to the lines of your Schedule C or Schedule E, every total backed by its receipts, ready for your tax preparer or tax software</li>
+            <li><strong>Mileage:</strong> a mileage log built from your receipts and jobs, no GPS tracking</li>
+          </ul>
+        </div>
+      </div>
+      <p class="fineprint"><em>Plans and timing can change. We'll announce each step when it's live.</em></p>
     </div>
   </section>
 
