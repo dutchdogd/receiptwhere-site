@@ -303,10 +303,13 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .plan-table tbody th { font-weight: 700; color: var(--text); width: 30%; }
 .plan-table td { color: var(--body); }
 .plan-table tr > :first-child { position: sticky; left: 0; background: var(--white); }
+/* On a phone: a narrow label column, so the Pro column shows at the edge and the
+   table reads as one that scrolls. */
 @media (max-width: 640px) {
-  .plan-table { font-size: 15px; }
-  .plan-table th, .plan-table td { padding: 10px; }
-  .plan-table tbody th { width: auto; min-width: 140px; max-width: 160px; }
+  .plan-table { min-width: 480px; font-size: 14px; }
+  .plan-table th, .plan-table td { padding: 9px 8px; }
+  .plan-table thead th { font-size: 16px; }
+  .plan-table tbody th { width: 104px; min-width: 104px; max-width: 104px; }
 }
 .section .wrap > .planned-line { margin-top: 16px; font-size: 17px; color: var(--text); }
 .section .wrap > .planned-line + .planned-line { margin-top: 6px; }
