@@ -14,6 +14,7 @@ coverCard:
 programLine: false
 # Links back to /guides/receipts/ (Chat, 2026-12-20).
 guide: receipts
+alsoGuide: irs-audits
 draft: false
 ---
 

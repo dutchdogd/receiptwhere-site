@@ -6,20 +6,24 @@
 // entry's `video` front matter; the transcript from
 // src/content/<collection>/<slug>.transcript.txt. tools/check_jsonld.py checks the
 // player against the page's VideoObject.
+// short: a guide's vertical short instead (Matthijs, 2026-12-27), on its watch page only:
+// the `short` front matter and <slug>.short.transcript.txt, in a 9:16 player.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getEntry } from "astro:content";
 
-interface Props { collection: "guides" | "blog"; slug: string }
-const { collection, slug } = Astro.props;
+interface Props { collection: "guides" | "blog"; slug: string; short?: boolean }
+const { collection, slug, short = false } = Astro.props;
 const entry = await getEntry(collection, slug);
-const video = entry?.data.video;
-if (!video) throw new Error(`<ArticleVideo collection="${collection}" slug="${slug}">: no video front matter`);
-const transcript = readFileSync(join(process.cwd(), "src/content", collection, `${slug}.transcript.txt`), "utf8")
+type Player = { mp4: string; poster: string; caption: string; youtube?: string };
+const data = entry?.data as { video?: Player; short?: Player } | undefined;
+const video = short ? data?.short : data?.video;
+if (!video) throw new Error(`<ArticleVideo collection="${collection}" slug="${slug}"${short ? " short" : ""}>: no ${short ? "short" : "video"} front matter`);
+const transcript = readFileSync(join(process.cwd(), "src/content", collection, `${slug}${short ? ".short" : ""}.transcript.txt`), "utf8")
   .replace(/\r\n/g, "\n").trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 ---
-<figure class="article-video">
-  <video class="article-video-player" controls preload="none" playsinline poster={video.poster} width="1920" height="1080">
+<figure class:list={["article-video", { "article-video-vertical": short }]}>
+  <video class="article-video-player" controls preload="none" playsinline poster={video.poster} width={short ? "1080" : "1920"} height={short ? "1920" : "1080"}>
     <source src={video.mp4} type="video/mp4">
     <p>Your browser can't play this video. <a href={video.mp4}>Download the video (MP4)</a>.</p>
   </video>
