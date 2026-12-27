@@ -293,6 +293,29 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .pill-soon { background: var(--info-bg); color: var(--info); }
 .fineprint { font-size: 15px; line-height: 1.5; color: var(--body); }
 .section .wrap > .fineprint { margin-top: 24px; }
+/* The plans that come with Match (2026-12-26): a comparison table. On a phone it scrolls
+   sideways inside its frame and the row labels stay in view (sticky first column). */
+.plan-table-wrap { margin-top: 28px; overflow-x: auto; border: 1px solid var(--muted); border-radius: 14px; background: var(--white); }
+.plan-table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.plan-table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.plan-table th, .plan-table td { padding: 12px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--muted); }
+.plan-table thead th, .plan-table thead td { border-top: 0; font-family: var(--font-heading); font-size: 18px; color: var(--text); }
+.plan-table tbody th { font-weight: 700; color: var(--text); width: 30%; }
+.plan-table td { color: var(--body); }
+.plan-table tr > :first-child { position: sticky; left: 0; background: var(--white); }
+/* On a phone: a narrow label column, so the Pro column shows at the edge and the
+   table reads as one that scrolls. */
+@media (max-width: 640px) {
+  .plan-table { min-width: 480px; font-size: 14px; }
+  .plan-table th, .plan-table td { padding: 9px 8px; }
+  .plan-table thead th { font-size: 16px; }
+  .plan-table tbody th { width: 104px; min-width: 104px; max-width: 104px; }
+}
+.section .wrap > .planned-line { margin-top: 16px; font-size: 17px; color: var(--text); }
+.section .wrap > .planned-line + .planned-line { margin-top: 6px; }
+.roadmap { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 24px; }
+.roadmap .card { flex: 1 1 280px; }
+.roadmap ul { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5; color: var(--body); }
 
 .faq .wrap { max-width: 860px; }
 .faq .wrap > * + * { margin-top: 28px; }

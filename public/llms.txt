@@ -17,6 +17,7 @@ Plans (prices in US dollars; subscriptions are billed through Google Play):
 
 - Free: up to 50 documents a month. Documents received more than six months ago are archived: kept, not deleted, and visible again when you upgrade.
 - ReceiptWhere: $2.99 a month or $24.99 a year, with up to 300 documents a month and your full history.
+- Coming with Match (not on sale yet): four new plans, Free ($0, personal receipts, 40 receipts and 1 statement a month), Personal ($2.99 a month, personal receipts, 250 receipts and 4 statements), Pro ($9.99 a month, business receipts, 250 receipts and 4 statements, Tax-Ready when it launches) and Pro+ ($14.99 a month, business receipts, 500 receipts and 10 statements, Tax-Ready and mileage when they launch); current subscribers keep their plan and price. See https://receiptwhere.com/pricing/.
 
 Prices shown in the app or store before you buy are the ones that apply. ReceiptWhere organizes records; it does not give tax advice.
 
