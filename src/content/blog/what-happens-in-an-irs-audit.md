@@ -11,6 +11,7 @@ coverCard:
     kind: letter
 # Links back to /guides/receipts/ (Chat, 2026-12-22).
 guide: receipts
+alsoGuide: irs-audits
 draft: false
 ---
 

@@ -88,10 +88,23 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 .wordmark .wm-where { font-weight: 400; color: var(--link); }
 .site-header .wordmark, .site-footer .wordmark { color: var(--white); }
 .site-header .wordmark .wm-where, .site-footer .wordmark .wm-where { color: var(--amber); }
+/* The Guides menu: a <details> list, no script (Matthijs, 2026-12-27). */
+.nav-menu { position: relative; }
+.nav-menu summary { color: var(--muted); font-size: 16px; cursor: pointer; list-style: none; }
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu summary::after { content: " ▾"; font-size: 12px; }
+.nav-menu summary:hover, .nav-menu summary:focus-visible, .nav-menu[open] summary { color: var(--white); }
+.nav-menu-current summary { color: var(--white); font-weight: 700; }
+.nav-menu-list {
+  position: absolute; top: calc(100% + 10px); left: -14px; z-index: 10; min-width: 160px;
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 14px;
+  background: var(--navy); border: 1px solid var(--line-navy); border-radius: 10px;
+}
+.site-header .nav-menu-list a { padding: 4px 0; white-space: nowrap; }
 @media (max-width: 560px) {
   .site-header .brand { flex-basis: 100%; }
-  /* FAQ: footer only on phones (the top menu stays at its launch size). */
-  .site-header nav a.nav-desktop-only { display: none; }
+  /* FAQ and Guides: footer only on phones (the top menu stays at its launch size). */
+  .site-header nav a.nav-desktop-only, .site-header nav .nav-menu.nav-desktop-only { display: none; }
 }
 
 /* ── Buttons and labels ───────────────────────────────────────────────── */
@@ -433,6 +446,9 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 /* A guide's or blog post's video and its transcript (Chat, 2026-12-20 and 21). */
 .prose .article-video { margin: 1.1em 0 0; }
 .article-video-player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--navy); }
+/* A vertical short (9:16) on its watch page (Matthijs, 2026-12-27). */
+.article-video-vertical { max-width: 360px; margin-left: auto; margin-right: auto; }
+.article-video-vertical .article-video-player { aspect-ratio: 9 / 16; }
 .article-video figcaption { margin-top: 10px; font-size: 15px; color: var(--body); }
 .prose .article-video-alt { margin-top: 6px; font-size: 15px; }
 .article-transcript { font-size: 16px; color: var(--body); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); padding: 12px 0; }

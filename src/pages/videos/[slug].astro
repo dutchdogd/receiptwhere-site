@@ -45,7 +45,7 @@ const transcript = from.kind === "demo" ? demoTranscript() : [];
     </header>
     <div class="post-body">
       <div class="post-col prose">
-        {from.kind !== "demo" && <ArticleVideo collection={from.kind} slug={from.id} />}
+        {from.kind !== "demo" && <ArticleVideo collection={from.kind} slug={from.id} short={v.short} />}
         {from.kind === "demo" && (
           <>
             <figure class="article-video">
@@ -65,7 +65,8 @@ const transcript = from.kind === "demo" ? demoTranscript() : [];
         )}
         <p class="watch-from">
           {from.kind === "blog" && <>From the article <a href={from.path}>{from.title}</a>.</>}
-          {from.kind === "guides" && <>From the guide <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "guides" && !v.short && <>From the guide <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "guides" && v.short && <>The short version of the guide <a href={from.path}>{from.title}</a>.</>}
           {from.kind === "demo" && <>Also on the <a href="/">ReceiptWhere home page</a>.</>}
         </p>
         <p class="watch-all"><a href={VIDEOS_PATH}>All videos</a></p>

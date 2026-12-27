@@ -58,6 +58,14 @@ const guides = defineCollection({
       author: z.string().default("Matthijs van Leeuwen"),
       coverCard,
       video: articleVideo("guides"),
+      // A vertical short (9:16) of the guide (Matthijs, 2026-12-27): only on its own watch
+      // page /videos/<id>-guide-short/, with its own title and description (the watch
+      // page's <h1> and meta description) and the transcript from
+      // src/content/guides/<id>.short.transcript.txt. Same fields and rules as `video`.
+      short: articleVideo("guides").unwrap()
+        .extend({ title: z.string().min(1).max(110), description: z.string().min(1).max(160) })
+        .strict()
+        .optional(),
     })
     .strict()
     .refine((d) => !d.coverCard.accent || d.title.includes(d.coverCard.accent), {
@@ -101,6 +109,9 @@ const blog = defineCollection({
         // The guide this post belongs to (Chat, 2026-12-20): the slug of a page in
         // src/content/guides/, e.g. "receipts". The post then links back to it.
         guide: z.string().min(1).optional(),
+        // A second guide the post belongs to (Matthijs, 2026-12-27): the slug of a guide.
+        // The post then also shows "Part of the guide: <the guide's title before the colon>".
+        alsoGuide: z.string().min(1).optional(),
         // The standard program closing line under the post. false when the post ends
         // with its own program section, so the link isn't shown twice.
         programLine: z.boolean().default(true),

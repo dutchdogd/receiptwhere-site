@@ -79,6 +79,14 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
   // The Smart Business Records Program hub (Chat, 2026-12-18): both free courses.
   { href: "/courses/", label: "Free courses", page: "course" },
 ];
+// The Guides menu (Matthijs, 2026-12-27; it comes with the second guide): a <details>
+// list after Blog, no script. Desktop only like FAQ (one more item would push "Get the
+// app" to a third line on phones); /guides/ stays in the footer on every screen.
+const guidesMenu = [
+  { href: "/guides/receipts/", label: "Receipts" },
+  { href: "/guides/irs-audits/", label: "IRS audits" },
+];
+const inGuides = path.startsWith("/guides/");
 ---
 <!doctype html>
 <html lang="en">
@@ -127,7 +135,17 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
   <nav class="wrap" aria-label="Main">
     <a class="brand" href="/" aria-current={current === "home" ? "page" : undefined}><Mark size={32} /><Wordmark /></a>
     {nav.map((item) => (
-      <a href={item.href} class={item.desktopOnly ? "nav-desktop-only" : undefined} aria-current={item.page && item.page === current ? "page" : undefined}>{item.label}</a>
+      <>
+        <a href={item.href} class={item.desktopOnly ? "nav-desktop-only" : undefined} aria-current={item.page && item.page === current ? "page" : undefined}>{item.label}</a>
+        {item.page === "blog" && (
+          <details class:list={["nav-menu", "nav-desktop-only", { "nav-menu-current": inGuides }]}>
+            <summary>Guides</summary>
+            <div class="nav-menu-list">
+              {guidesMenu.map((g) => <a href={g.href} aria-current={path === g.href ? "page" : undefined}>{g.label}</a>)}
+            </div>
+          </details>
+        )}
+      </>
     ))}
     <a class="btn btn-amber btn-small" href="/#get">Get the app</a>
   </nav>
@@ -142,7 +160,7 @@ const nav: { href: string; label: string; page?: Page; desktopOnly?: boolean }[]
     <span class="owner">© {year} DuoNex AI LLC · Seattle, Washington</span>
     <a href="/courses/">Free courses</a>
     <a href="/blog/">Blog</a>
-    {/* Footer only (Chat, 2026-12-20); a main-menu item comes with the second guide. */}
+    {/* On every screen; also the Guides menu on desktop (Matthijs, 2026-12-27). */}
     <a href="/guides/">Guides</a>
     {/* Footer only (Matthijs, 2026-12-24). */}
     <a href="/videos/">Videos</a>

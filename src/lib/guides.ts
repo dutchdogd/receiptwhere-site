@@ -28,5 +28,6 @@ export async function checkPostGuides(): Promise<void> {
   const ids = new Set((await getGuides()).map((g) => g.id));
   for (const p of await getPosts()) {
     if (p.data.guide && !ids.has(p.data.guide)) throw new Error(`blog/${p.id}: guide "${p.data.guide}" does not exist`);
+    if (p.data.alsoGuide && !ids.has(p.data.alsoGuide)) throw new Error(`blog/${p.id}: alsoGuide "${p.data.alsoGuide}" does not exist`);
   }
 }

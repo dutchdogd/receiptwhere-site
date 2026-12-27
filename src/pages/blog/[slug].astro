@@ -34,6 +34,9 @@ const url = `${SITE}/blog/${post.id}/`;
 // The guide this post belongs to (Chat, 2026-12-20): the standard line back to it.
 const guide = d.guide ? (await getGuides()).find((g) => g.id === d.guide) : undefined;
 if (d.guide && !guide) throw new Error(`blog/${post.id}: guide "${d.guide}" does not exist`);
+// A second guide (Matthijs, 2026-12-27): "Part of the guide: <title before the colon>".
+const alsoGuide = d.alsoGuide ? (await getGuides()).find((g) => g.id === d.alsoGuide) : undefined;
+if (d.alsoGuide && !alsoGuide) throw new Error(`blog/${post.id}: alsoGuide "${d.alsoGuide}" does not exist`);
 // With a cover: the social card and the structured-data images are crops of it.
 // Without one (drafts only): the generated title card at /blog/<slug>/og.png.
 const crops = await coverCrops(post);
@@ -121,6 +124,7 @@ const jsonLd = extra.length
       <div class="post-col">
         {/* The standard line back to the post's guide (approved by Chat, 2026-12-20). */}
         {guide && <p class="post-program">This article is part of <a href={guidePath(guide.id)}>{guide.data.title}</a>.</p>}
+        {alsoGuide && <p class="post-program">Part of the guide: <a href={guidePath(alsoGuide.id)}>{alsoGuide.data.title.split(":")[0]}</a></p>}
         {/* The standard closing line, approved by Chat (2026-12-18); off for a post that
             ends with its own program section (programLine: false). */}
         {d.programLine && <p class="post-program">Want to go further? The free <a href={PROGRAM_PATH}>{PROGRAM_NAME}</a> has two short courses on keeping your business records and putting them to work.</p>}
