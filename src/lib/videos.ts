@@ -15,6 +15,8 @@ export const watchPath = (slug: string) => `${VIDEOS_PATH}${slug}/`;
 export const guideVideoSlug = (id: string) => `${id}-guide`;
 /** A guide's vertical short: "<guide id>-guide-short" (Matthijs, 2026-12-27). */
 export const guideShortSlug = (id: string) => `${id}-guide-short`;
+/** A post's vertical short: "<post id>-short" (Matthijs, 2026-12-28). */
+export const postShortSlug = (id: string) => `${id}-short`;
 export const DEMO_SLUG = "receiptwhere-demo";
 
 export interface WatchVideo {
@@ -28,7 +30,7 @@ export interface WatchVideo {
   duration: string;
   uploadDate: string;
   youtube?: string | null;
-  /** A vertical short (9:16): the guide's `short`, on its watch page only. */
+  /** A vertical short (9:16): the guide's or post's `short`, on its watch page only. */
   short?: boolean;
   /** Where the video also plays: the article (or guide) it belongs to, or Home. */
   from: { kind: "blog" | "guides"; id: string; path: string; title: string } | { kind: "demo"; path: "/"; title: string };
@@ -48,6 +50,12 @@ export async function getVideos(): Promise<WatchVideo[]> {
     out.push({ slug: guideVideoSlug(g.id), title: g.data.title, description: g.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
+  }
+  for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.short)) {
+    const s = p.data.short!;
+    out.push({ slug: postShortSlug(p.id), title: s.title, description: s.description, poster: s.poster, mp4: s.mp4,
+      duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
+      from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.short)) {
     const s = g.data.short!;

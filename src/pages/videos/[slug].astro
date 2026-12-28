@@ -64,7 +64,8 @@ const transcript = from.kind === "demo" ? demoTranscript() : [];
           </>
         )}
         <p class="watch-from">
-          {from.kind === "blog" && <>From the article <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "blog" && !v.short && <>From the article <a href={from.path}>{from.title}</a>.</>}
+          {from.kind === "blog" && v.short && <>The short version of the article <a href={from.path}>{from.title}</a>.</>}
           {from.kind === "guides" && !v.short && <>From the guide <a href={from.path}>{from.title}</a>.</>}
           {from.kind === "guides" && v.short && <>The short version of the guide <a href={from.path}>{from.title}</a>.</>}
           {from.kind === "demo" && <>Also on the <a href="/">ReceiptWhere home page</a>.</>}
