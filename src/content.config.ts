@@ -44,6 +44,17 @@ const articleVideo = (dir: "guides" | "blog") => {
     .optional();
 };
 
+// A vertical short (9:16) of a guide or post (Matthijs, 2026-12-27 and 28): only on its
+// own watch page (/videos/<guide id>-guide-short/ or /videos/<post id>-short/), with its
+// own title and description (the watch page's <h1> and meta description) and the
+// transcript from src/content/<collection>/<slug>.short.transcript.txt. Same fields and
+// rules as `video`.
+const articleShort = (dir: "guides" | "blog") =>
+  articleVideo(dir).unwrap()
+    .extend({ title: z.string().min(1).max(110), description: z.string().min(1).max(160) })
+    .strict()
+    .optional();
+
 // Guides (Chat, 2026-12-20): standalone pillar pages at /guides/<slug>/, from
 // src/content/guides/<slug>.md, wording as approved. Each has a generated cover.
 const guides = defineCollection({
@@ -58,14 +69,8 @@ const guides = defineCollection({
       author: z.string().default("Matthijs van Leeuwen"),
       coverCard,
       video: articleVideo("guides"),
-      // A vertical short (9:16) of the guide (Matthijs, 2026-12-27): only on its own watch
-      // page /videos/<id>-guide-short/, with its own title and description (the watch
-      // page's <h1> and meta description) and the transcript from
-      // src/content/guides/<id>.short.transcript.txt. Same fields and rules as `video`.
-      short: articleVideo("guides").unwrap()
-        .extend({ title: z.string().min(1).max(110), description: z.string().min(1).max(160) })
-        .strict()
-        .optional(),
+      // The guide's vertical short: see articleShort above.
+      short: articleShort("guides"),
     })
     .strict()
     .refine((d) => !d.coverCard.accent || d.title.includes(d.coverCard.accent), {
@@ -120,6 +125,8 @@ const blog = defineCollection({
         howTo: z.boolean().default(false),
         // A video in the post (Chat, 2026-12-21), as for guides: see articleVideo above.
         video: articleVideo("blog"),
+        // The post's vertical short: see articleShort above.
+        short: articleShort("blog"),
         // Drafts are built only for previews (SITE_DRAFTS=1), never for production.
         draft: z.boolean().default(false),
       })
