@@ -53,7 +53,7 @@ const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [article, ...extra] }
   : { "@context": "https://schema.org", ...article };
 ---
-<Base title={`${d.title}: ReceiptWhere`} description={d.description} path={path}
+<Base title={d.seoTitle ?? `${d.title}: ReceiptWhere`} description={d.description} path={path}
   ogImage={ogImage} ogType="article" published={d.date} modified={d.updated} jsonLd={jsonLd}
   breadcrumb={[{ name: "Home", path: "/" }, { name: "Guides", path: GUIDES_PATH }, { name: d.title, path }]}>
   <article class="post guide">

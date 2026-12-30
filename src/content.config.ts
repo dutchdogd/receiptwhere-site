@@ -62,6 +62,12 @@ const guides = defineCollection({
   schema: z
     .object({
       title: z.string().min(1).max(110),
+      // Optional title tag and og:title, used as written with no site suffix, at most
+      // 60 characters (Matthijs, 2026-12-30). Without it: "<title>: ReceiptWhere".
+      seoTitle: z.string().min(1).max(60).optional(),
+      // Optional text of the standard line in each post back to the guide: "This
+      // article is part of <linkText>." (Matthijs, 2026-12-30). Without it: the title.
+      linkText: z.string().min(1).optional(),
       description: z.string().min(1).max(200),
       date: z.coerce.date(),
       // Set whenever a "Read more" link (or other content) is added: dateModified.
