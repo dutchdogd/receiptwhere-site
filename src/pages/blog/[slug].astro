@@ -123,7 +123,7 @@ const jsonLd = extra.length
     <footer class="post-foot">
       <div class="post-col">
         {/* The standard line back to the post's guide (approved by Chat, 2026-12-20). */}
-        {guide && <p class="post-program">This article is part of <a href={guidePath(guide.id)}>{guide.data.title}</a>.</p>}
+        {guide && <p class="post-program">This article is part of <a href={guidePath(guide.id)}>{guide.data.linkText ?? guide.data.title}</a>.</p>}
         {alsoGuide && <p class="post-program">Part of the guide: <a href={guidePath(alsoGuide.id)}>{alsoGuide.data.title.split(":")[0]}</a></p>}
         {/* The standard closing line, approved by Chat (2026-12-18); off for a post that
             ends with its own program section (programLine: false). */}

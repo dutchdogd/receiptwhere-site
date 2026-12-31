@@ -85,7 +85,7 @@ An audit asks one question again and again: where does this number come from? Re
 
 That's what audit-ready records are. They don't guarantee an outcome, because an audit also looks at whether an expense is deductible, but they make every question much easier to answer.
 
-Read more: [The complete guide to business receipts](/guides/receipts/)
+Read more: [The complete guide to small business receipts](/guides/receipts/)
 
 ## Common questions
 
