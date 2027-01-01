@@ -6,6 +6,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Base from "../layouts/Base.astro";
+import { pageTitle } from "../lib/title";
 import { getGuide, course as courseOf, C1, C2 } from "../lib/course";
 import { courseLive } from "../lib/course-switch.mjs";
 import { organization, founder, ORG_ID, FOUNDER_ID, FOUNDER_BIO, PROGRAM_NAME, PROGRAM_PATH, PROGRAM_ID, SITE } from "../lib/site";
@@ -96,7 +97,7 @@ const steps = [
 ];
 const disclaimer = "These courses are general education about recordkeeping and financial information. They are not tax, legal or accounting advice. Rules differ by state and business type, so check the information against your own situation and confirm specifics with a tax professional before relying on it.";
 ---
-<Base title={`${PROGRAM_NAME}: free courses from ReceiptWhere`} description={description} path={PROGRAM_PATH}
+<Base title={pageTitle(PROGRAM_NAME, ": free courses from ReceiptWhere")} description={description} path={PROGRAM_PATH}
   current="course" jsonLd={jsonLd} footerNote={disclaimer}
   breadcrumb={[{ name: "Home", path: "/" }, { name: "Free courses", path: PROGRAM_PATH }]}>
   <section class="page-hero">

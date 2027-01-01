@@ -9,6 +9,7 @@ import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { formatDate, readingMinutes } from "../../lib/blog";
+import { pageTitle } from "../../lib/title";
 import { getGuides, checkGuideLinks, checkPostGuides, guidePath, GUIDES_PATH, type Guide } from "../../lib/guides";
 import { organization, founder, FOUNDER_NAME, SITE } from "../../lib/site";
 import { videoObject, proseOnly } from "../../lib/video";
@@ -53,7 +54,7 @@ const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [article, ...extra] }
   : { "@context": "https://schema.org", ...article };
 ---
-<Base title={d.seoTitle ?? `${d.title}: ReceiptWhere`} description={d.description} path={path}
+<Base title={pageTitle(d.seoTitle ?? d.title)} description={d.description} path={path}
   ogImage={ogImage} ogType="article" published={d.date} modified={d.updated} jsonLd={jsonLd}
   breadcrumb={[{ name: "Home", path: "/" }, { name: "Guides", path: GUIDES_PATH }, { name: d.title, path }]}>
   <article class="post guide">
@@ -72,10 +73,10 @@ const jsonLd = extra.length
         </p>
       </div>
     </header>
-    {/* The generated cover repeats the title shown above: decorative here (alt=""). */}
+    {/* The generated cover; its alt names it (Matthijs, 2027-01-01: never alt=""). */}
     <figure class="post-cover">
       <div class="post-col">
-        <img src={ogImage} alt="" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
+        <img src={ogImage} alt={`Cover: ${d.title}`} width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
       </div>
     </figure>
     <div class="post-body">

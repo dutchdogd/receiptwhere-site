@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { getPosts } from "./blog";
 import { getGuides, guidePath } from "./guides";
 import { DEMO, demoVideo } from "./site";
+import { TITLE_MAX } from "./title";
 
 export const VIDEOS_PATH = "/videos/";
 export const watchPath = (slug: string) => `${VIDEOS_PATH}${slug}/`;
@@ -23,6 +24,10 @@ export interface WatchVideo {
   slug: string;
   /** The VideoObject name: the article's title, or the demo's name. */
   title: string;
+  /** The watch page's title tag before the site suffix (Matthijs, 2027-01-01):
+      "<article's seoTitle> (video)" when the article has one and that fits in 60
+      characters, else "<title> (video)". */
+  tagTitle: string;
   /** The VideoObject description: the article's meta description, or the demo's. */
   description: string;
   poster: string;
@@ -36,35 +41,38 @@ export interface WatchVideo {
   from: { kind: "blog" | "guides"; id: string; path: string; title: string } | { kind: "demo"; path: "/"; title: string };
 }
 
+const tag = (title: string, seoTitle?: string) =>
+  seoTitle && `${seoTitle} (video)`.length <= TITLE_MAX ? `${seoTitle} (video)` : `${title} (video)`;
+
 /** Every video, newest uploadDate first. Draft posts are left out. */
 export async function getVideos(): Promise<WatchVideo[]> {
   const out: WatchVideo[] = [];
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.video)) {
     const v = p.data.video!;
-    out.push({ slug: p.id, title: p.data.title, description: p.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: p.id, title: p.data.title, tagTitle: tag(p.data.title, p.data.seoTitle), description: p.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.video)) {
     const v = g.data.video!;
-    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, description: g.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, tagTitle: tag(g.data.title, g.data.seoTitle), description: g.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.short)) {
     const s = p.data.short!;
-    out.push({ slug: postShortSlug(p.id), title: s.title, description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: postShortSlug(p.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.short)) {
     const s = g.data.short!;
-    out.push({ slug: guideShortSlug(g.id), title: s.title, description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: guideShortSlug(g.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
   // The demo only when its files are in public/, as on Home.
-  if (hasDemo()) out.push({ slug: DEMO_SLUG, title: demoVideo.name, description: demoVideo.description, poster: DEMO.poster, mp4: DEMO.mp4,
+  if (hasDemo()) out.push({ slug: DEMO_SLUG, title: demoVideo.name, tagTitle: tag(demoVideo.name), description: demoVideo.description, poster: DEMO.poster, mp4: DEMO.mp4,
     duration: demoVideo.duration, uploadDate: demoVideo.uploadDate, youtube: DEMO.youtube,
     from: { kind: "demo", path: "/", title: "ReceiptWhere home page" } });
   const slugs = out.map((v) => v.slug);

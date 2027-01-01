@@ -17,9 +17,9 @@ const videos = await getVideos();
       <ol class="post-list">
         {videos.map((v) => (
           <li class="post-item">
-            {/* Decorative: the title is the link next to it. */}
+            {/* The video's poster, named by its title (Matthijs, 2027-01-01). */}
             {/* A vertical short's poster is shown cropped to 16:9 like the others. */}
-            <img class="post-thumb" src={v.poster} alt="" width={v.short ? "1080" : "1920"} height={v.short ? "1920" : "1080"} loading="lazy" decoding="async" />
+            <img class="post-thumb" src={v.poster} alt={`Video: ${v.title}`} width={v.short ? "1080" : "1920"} height={v.short ? "1920" : "1080"} loading="lazy" decoding="async" />
             <p class="post-meta">
               <span>Video, {clock(v.duration)}</span>
               <span aria-hidden="true">·</span>
