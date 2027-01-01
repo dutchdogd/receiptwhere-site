@@ -1,11 +1,11 @@
 ---
 import { Picture } from "astro:assets";
-import { formatDate, readingMinutes, tagSlug, type Post } from "../lib/blog";
+import { coverAlt, formatDate, readingMinutes, tagSlug, type Post } from "../lib/blog";
 import { proseOnly } from "../lib/video";
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
-// The list thumbnail repeats the post's cover next to its linked title, so it is
-// decorative here (alt=""); the post page carries the cover with its description.
+// The list thumbnail is the post's cover, with the same alt text as on the post page
+// (Matthijs, 2027-01-01). Astro's <Picture> drops an empty alt, so never pass alt="".
 ---
 {posts.length === 0 ? (
   <p class="lead">No posts yet.</p>
@@ -14,12 +14,12 @@ const { posts } = Astro.props;
     {posts.map((p) => (
       <li class="post-item">
         {p.data.cover && (
-          <Picture class="post-thumb" src={p.data.cover} alt="" widths={[400, 760, 1140]} width={760} height={428}
+          <Picture class="post-thumb" src={p.data.cover} alt={coverAlt(p)} widths={[400, 760, 1140]} width={760} height={428}
             fit="cover" position="center" sizes="(max-width: 800px) 100vw, 760px"
             formats={["webp"]} fallbackFormat="jpg" loading="lazy" />
         )}
         {!p.data.cover && p.data.coverCard && (
-          <img class="post-thumb" src={`/blog/${p.id}/og.png`} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+          <img class="post-thumb" src={`/blog/${p.id}/og.png`} alt={coverAlt(p)} width="1200" height="630" loading="lazy" decoding="async" />
         )}
         <p class="post-meta">
           <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>

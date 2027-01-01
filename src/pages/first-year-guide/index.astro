@@ -3,6 +3,7 @@
 // src/content/course/ (index.md and each module's title and summary).
 import { render } from "astro:content";
 import Course from "../../layouts/Course.astro";
+import { pageTitle } from "../../lib/title";
 import CourseSignup from "../../components/CourseSignup.astro";
 import { getGuide, getModules, COURSE_BASE } from "../../lib/course";
 import { organization, founder, FOUNDER_ID, PROGRAM_ID, SITE } from "../../lib/site";
@@ -28,7 +29,7 @@ const jsonLd = {
   syllabusSections: modules.map((m) => ({ "@type": "Syllabus", name: m.data.title, description: m.data.summary })),
 };
 ---
-<Course title={`${g.title}: a free course from ReceiptWhere`} description={g.tagline} path={`${COURSE_BASE}/`}
+<Course title={pageTitle(g.title, ": a free course from ReceiptWhere")} description={g.tagline} path={`${COURSE_BASE}/`}
   eyebrow="Free course" crumb={1} heading={g.title} lead={g.tagline} noindex={false} jsonLd={jsonLd}>
   <ul class="course-facts" slot="hero">
     <li>{g.modules} modules</li>

@@ -4,7 +4,8 @@ import type { GetStaticPaths } from "astro";
 import { Picture } from "astro:assets";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
+import { coverAlt, coverCrops, formatDate, getPosts, readingMinutes, tagSlug, type Post } from "../../lib/blog";
+import { pageTitle } from "../../lib/title";
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
 import { postFaqPage, postHowTo } from "../../lib/post-faq";
 import { getGuides, guidePath } from "../../lib/guides";
@@ -77,7 +78,7 @@ const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [posting, ...extra] }
   : { "@context": "https://schema.org", ...posting };
 ---
-<Base title={`${d.title}: ReceiptWhere`} description={d.description} path={`/blog/${post.id}/`} current="blog"
+<Base title={pageTitle(d.title)} description={d.description} path={`/blog/${post.id}/`} current="blog"
   ogImage={ogImage} ogImageAlt={d.cover ? d.coverAlt : undefined} ogType="article" published={d.date} modified={d.updated} tags={d.tags} noindex={d.draft}
   jsonLd={jsonLd} breadcrumb={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog/" }, { name: d.title, path: `/blog/${post.id}/` }]}>
   <article class="post">
@@ -100,18 +101,18 @@ const jsonLd = extra.length
     {d.cover && !d.coverInBody && (
       <figure class="post-cover">
         <div class="post-col">
-          <Picture src={d.cover} alt={d.coverAlt ?? ""} widths={[480, 720, 1080, 1440]}
+          <Picture src={d.cover} alt={coverAlt(post)} widths={[480, 720, 1080, 1440]}
             sizes="(max-width: 760px) 100vw, 720px" formats={["webp"]} fallbackFormat="jpg"
             loading="eager" fetchpriority="high" />
         </div>
       </figure>
     )}
-    {/* The generated cover (Chat, 2026-12-20): it repeats the title shown above, so it
-        is decorative here (alt=""). */}
+    {/* The generated cover (Chat, 2026-12-20). Its alt names it (Matthijs, 2027-01-01:
+        covers are meaningful images, never alt=""). */}
     {!d.cover && d.coverCard && (
       <figure class="post-cover">
         <div class="post-col">
-          <img src={`/blog/${post.id}/og.png`} alt="" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
+          <img src={`/blog/${post.id}/og.png`} alt={coverAlt(post)} width="1200" height="630" loading="eager" fetchpriority="high" decoding="async" />
         </div>
       </figure>
     )}

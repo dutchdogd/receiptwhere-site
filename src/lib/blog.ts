@@ -59,6 +59,13 @@ export function pageUrl(n: number): string {
   return n <= 1 ? "/blog/" : `/blog/page/${n}/`;
 }
 
+/** The alt text of a post's cover wherever it is shown (Matthijs, 2027-01-01: covers
+    are meaningful images, never alt=""): a photo cover's coverAlt, else the
+    generated cover card named by the post's title. */
+export function coverAlt(post: Post): string {
+  return post.data.coverAlt ?? `Cover: ${post.data.title}`;
+}
+
 /** Google asks for large images at least 1200 px wide; 675 px tall keeps the 16:9
     crop and the 1200x630 social card at full size. */
 export const COVER_MIN_WIDTH = 1200;
