@@ -500,6 +500,9 @@ def main() -> int:
     text = body.decode("utf-8")
     check("Allow: /" in text and "Sitemap: https://receiptwhere.com/sitemap.xml" in text,
           "/robots.txt allows all and points to the sitemap")
+    # The video sitemap's line right after it (Chat's approval relayed by Matthijs, 2027-01-01).
+    check("Sitemap: https://receiptwhere.com/sitemap.xml\nSitemap: https://receiptwhere.com/sitemap-videos.xml\n" in text,
+          "/robots.txt points to the video sitemap, right after the sitemap line")
     groups = robots_groups(text)
     missing = [a for a in ROBOTS_AGENTS if groups.get(a.lower()) != ["allow: /"]]
     check(not missing, f"/robots.txt has an Allow: / group, and nothing else, for each of the {len(ROBOTS_AGENTS)} named crawlers"
