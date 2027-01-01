@@ -30,7 +30,7 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [organization, foun
 const uploaded = new Date(v.uploadDate);
 const transcript = from.kind === "demo" ? demoTranscript() : [];
 ---
-<Base title={pageTitle(`${v.title} (video)`)} description={v.description} path={path}
+<Base title={pageTitle(v.tagTitle)} description={v.description} path={path}
   jsonLd={jsonLd} breadcrumb={[{ name: "Home", path: "/" }, { name: "Videos", path: VIDEOS_PATH }, { name: v.title, path }]}>
   <article class="watch">
     <header class="post-hero">

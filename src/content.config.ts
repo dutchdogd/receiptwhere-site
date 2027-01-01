@@ -62,8 +62,10 @@ const guides = defineCollection({
   schema: z
     .object({
       title: z.string().min(1).max(110),
-      // Optional title tag and og:title, used as written with no site suffix, at most
-      // 60 characters (Matthijs, 2026-12-30). Without it: "<title>: ReceiptWhere".
+      // Optional title tag and og:title in place of the title, at most 60 characters
+      // (Matthijs, 2026-12-30); the H1 stays the title. The site suffix is added only
+      // when it fits in 60 (src/lib/title.ts, 2027-01-01). The guide video's watch page
+      // uses "<seoTitle> (video)" when that fits in 60.
       seoTitle: z.string().min(1).max(60).optional(),
       // Optional text of the standard line in each post back to the guide: "This
       // article is part of <linkText>." (Matthijs, 2026-12-30). Without it: the title.
@@ -95,6 +97,11 @@ const blog = defineCollection({
     z
       .object({
         title: z.string().min(1).max(110),
+        // Optional title tag and og:title in place of the title, at most 60 characters
+        // (Matthijs, 2027-01-01); the H1, lists and structured data keep the title. The
+        // site suffix is added only when it fits in 60 (src/lib/title.ts). The video's
+        // watch page uses "<seoTitle> (video)" when that fits in 60.
+        seoTitle: z.string().min(1).max(60).optional(),
         description: z.string().min(1).max(200),
         date: z.coerce.date(),
         updated: z.coerce.date().optional(),
