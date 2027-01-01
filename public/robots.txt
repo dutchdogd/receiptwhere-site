@@ -66,3 +66,4 @@ User-agent: Diffbot
 Allow: /
 
 Sitemap: https://receiptwhere.com/sitemap.xml
+Sitemap: https://receiptwhere.com/sitemap-videos.xml
