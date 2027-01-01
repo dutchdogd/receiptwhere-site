@@ -4,16 +4,21 @@
 // third-party player), the caption, an optional plain "Also on YouTube" link, and the
 // transcript verbatim in a collapsed <details>. The files and the caption come from the
 // entry's `video` front matter; the transcript from
-// src/content/<collection>/<slug>.transcript.txt. tools/check_jsonld.py checks the
-// player against the page's VideoObject.
+// src/content/<collection>/<slug>.transcript.txt.
+// The VideoObject is on the video's watch page only (Matthijs, 2027-01-01, after Search
+// Console's "Video isn't on a watch page"): on a post or guide the player links to it
+// with a visible "Watch page" link. tools/check_jsonld.py checks both.
 // short: a guide's vertical short instead (Matthijs, 2026-12-27), on its watch page only:
 // the `short` front matter and <slug>.short.transcript.txt, in a 9:16 player.
+// onWatch: set by the watch page itself (no "Watch page" link there). Its default slot
+// (the description) goes right under the player, before the transcript.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getEntry } from "astro:content";
+import { guideVideoSlug, watchPath } from "../lib/videos";
 
-interface Props { collection: "guides" | "blog"; slug: string; short?: boolean }
-const { collection, slug, short = false } = Astro.props;
+interface Props { collection: "guides" | "blog"; slug: string; short?: boolean; onWatch?: boolean }
+const { collection, slug, short = false, onWatch = false } = Astro.props;
 const entry = await getEntry(collection, slug);
 type Player = { mp4: string; poster: string; caption: string; youtube?: string };
 const data = entry?.data as { video?: Player; short?: Player } | undefined;
@@ -21,6 +26,7 @@ const video = short ? data?.short : data?.video;
 if (!video) throw new Error(`<ArticleVideo collection="${collection}" slug="${slug}"${short ? " short" : ""}>: no ${short ? "short" : "video"} front matter`);
 const transcript = readFileSync(join(process.cwd(), "src/content", collection, `${slug}${short ? ".short" : ""}.transcript.txt`), "utf8")
   .replace(/\r\n/g, "\n").trim().split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const watch = onWatch || short ? undefined : watchPath(collection === "guides" ? guideVideoSlug(slug) : slug);
 ---
 <figure class:list={["article-video", { "article-video-vertical": short }]}>
   <video class="article-video-player" controls preload="none" playsinline poster={video.poster} width={short ? "1080" : "1920"} height={short ? "1920" : "1080"}>
@@ -30,7 +36,14 @@ const transcript = readFileSync(join(process.cwd(), "src/content", collection, `
   <figcaption>{video.caption}</figcaption>
 </figure>
 {/* The YouTube copy (Chat, 2026-12-21): a plain link only, nothing embedded or loaded. */}
-{video.youtube && <p class="article-video-alt"><a href={video.youtube} rel="noopener">Also on YouTube</a></p>}
+{(watch || video.youtube) && (
+  <p class="article-video-alt">
+    {watch && <a href={watch}>Watch page</a>}
+    {watch && video.youtube && <span aria-hidden="true"> · </span>}
+    {video.youtube && <a href={video.youtube} rel="noopener">Also on YouTube</a>}
+  </p>
+)}
+<slot />
 <details class="article-transcript">
   <summary>Video transcript</summary>
   {transcript.map((p) => <p>{p}</p>)}

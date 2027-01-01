@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Base from "../layouts/Base.astro";
 import GetOnPlay from "../components/GetOnPlay.astro";
-import { organization, founder, mobileApplication, demoVideo, DEMO, ORG_ID, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../lib/site";
+import { organization, founder, mobileApplication, DEMO, ORG_ID, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../lib/site";
+import { DEMO_SLUG, watchPath } from "../lib/videos";
 import { getGuide, COURSE_BASE } from "../lib/course";
 import { parseFaq, faqJsonLd } from "../lib/faq";
 
@@ -28,8 +29,9 @@ const { "@context": _faqContext, ...homeFaq } = faqJsonLd([{ id: "home", title: 
 // The free course block: title and tagline from the course's own index.md.
 const course = (await getGuide()).data;
 
-// The demo section and its VideoObject appear only when all three media files are in
-// public/ (Chat, 2026-12-15): without them the page has no player at all, not a broken one.
+// The demo section appears only when all three media files are in public/ (Chat,
+// 2026-12-15): without them the page has no player at all, not a broken one. Its
+// VideoObject is on the watch page /videos/receiptwhere-demo/ only (Matthijs, 2027-01-01).
 const hasDemo = [DEMO.mp4, DEMO.captions, DEMO.poster].every((p) => existsSync(join(process.cwd(), "public", p)));
 
 const jsonLd = {
@@ -39,7 +41,6 @@ const jsonLd = {
     founder,
     { "@type": "WebSite", "@id": `${SITE}/#website`, name: "ReceiptWhere", url: `${SITE}/`, publisher: { "@id": ORG_ID }, inLanguage: "en-US" },
     mobileApplication,
-    ...(hasDemo ? [demoVideo] : []),
     homeFaq,
   ],
 };
@@ -124,7 +125,8 @@ const who = [
         <track kind="captions" srclang="en" label="English" src={DEMO.captions} default>
         <p>Your browser can't play this video. <a href={DEMO.mp4}>Download the demo (MP4)</a>.</p>
       </video>
-      {DEMO.youtube && <p class="demo-link"><a href={DEMO.youtube} rel="noopener">Watch on YouTube</a></p>}
+      {/* The VideoObject is on the watch page only (Matthijs, 2027-01-01): linked here. */}
+      <p class="demo-link"><a href={watchPath(DEMO_SLUG)}>Watch page</a>{DEMO.youtube && <><span aria-hidden="true"> · </span><a href={DEMO.youtube} rel="noopener">Watch on YouTube</a></>}</p>
     </div>
   </section>}
 

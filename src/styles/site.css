@@ -457,6 +457,17 @@ a:hover, a:focus-visible { color: var(--link-hover); }
 /* A video's watch page (/videos/<slug>/): the line back to its article, and All videos. */
 .watch .prose .watch-from { margin-top: 1.6em; }
 .watch .prose .watch-all { margin-top: 0.6em; font-size: 15px; }
+/* The video first (Matthijs, 2027-01-01): a compact heading, the player right under it
+   and sized to fit the first screen (a short's width follows the viewport height). */
+.watch-hero { padding: 24px var(--gutter) 20px; }
+.watch-hero .post-col { gap: 8px; }
+.watch-hero h1 { font-size: clamp(22px, 3vw, 32px); line-height: 1.2; }
+.watch .post-body { padding-top: 16px; }
+.watch .prose > .article-video:first-child { margin-top: 0; }
+.watch .article-video:not(.article-video-vertical) { max-width: min(100%, calc((100svh - 300px) * 16 / 9)); margin-left: auto; margin-right: auto; }
+.watch .article-video-vertical { max-width: min(360px, calc((100svh - 260px) * 9 / 16)); min-width: 200px; }
+.watch .prose .watch-desc { font-size: 18px; color: var(--body); }
+.watch .prose .post-meta { margin-top: 0.4em; }
 .prose h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.25; margin-top: 1.8em; }
 .prose h3 { font-size: 21px; line-height: 1.3; margin-top: 1.5em; }
 .prose ul, .prose ol { padding-left: 1.4em; }

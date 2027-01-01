@@ -1,14 +1,17 @@
 // The /videos/ section (Matthijs, 2026-12-24): one watch page per video, generated from
 // the `video` front matter of posts and guides plus the Home demo, so a new video gets
-// its page with no extra step. Each video has one VideoObject (src/lib/video.ts), the
-// same node on its watch page and on the article or Home: @id, url and mainEntityOfPage
-// are the watch page. Self-hosted players only: no embedUrl, nothing from another origin.
+// its page with no extra step. Each video has one VideoObject (src/lib/video.ts), on its
+// watch page only (Matthijs, 2027-01-01; articles and Home link to the watch page):
+// @id, url and mainEntityOfPage are the watch page. /sitemap-videos.xml lists every
+// watch page with the same values. Self-hosted players only: no embedUrl, nothing from
+// another origin.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getPosts } from "./blog";
 import { getGuides, guidePath } from "./guides";
 import { DEMO, demoVideo } from "./site";
 import { TITLE_MAX } from "./title";
+import { videoObject } from "./video";
 
 export const VIDEOS_PATH = "/videos/";
 export const watchPath = (slug: string) => `${VIDEOS_PATH}${slug}/`;
@@ -80,6 +83,20 @@ export async function getVideos(): Promise<WatchVideo[]> {
   const dup = slugs.find((s, i) => slugs.indexOf(s) !== i);
   if (dup) throw new Error(`/videos/: two videos with the slug "${dup}"`);
   return out.sort((a, b) => b.uploadDate.localeCompare(a.uploadDate) || a.slug.localeCompare(b.slug));
+}
+
+/** A watch page's one VideoObject: the demo's node, or one built from the video's front
+    matter. The watch page's JSON-LD and the video sitemap both use it, so they match. */
+export const watchVideoObject = (v: WatchVideo) =>
+  v.from.kind === "demo"
+    ? demoVideo
+    : videoObject(v.slug, v.title, v.description, { mp4: v.mp4, poster: v.poster, duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube ?? undefined })!;
+
+/** "PT1M38S" -> 98. */
+export function seconds(iso: string): number {
+  const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);
+  if (!m) throw new Error(`not an ISO 8601 duration: ${iso}`);
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
 }
 
 /** The demo's three files are in public/ (the same test as Home's). */

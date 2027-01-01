@@ -12,7 +12,7 @@ import { formatDate, readingMinutes } from "../../lib/blog";
 import { pageTitle } from "../../lib/title";
 import { getGuides, checkGuideLinks, checkPostGuides, guidePath, GUIDES_PATH, type Guide } from "../../lib/guides";
 import { organization, founder, FOUNDER_NAME, SITE } from "../../lib/site";
-import { videoObject, proseOnly } from "../../lib/video";
+import { proseOnly } from "../../lib/video";
 import { postFaqPage } from "../../lib/post-faq";
 
 export const getStaticPaths = (async () =>
@@ -29,8 +29,8 @@ const url = `${SITE}${path}`;
 const words = proseOnly(guide.body);
 const minutes = readingMinutes(words);
 const ogImage = `${path}og.png`;
-// The guide's video (Chat, 2026-12-20): a VideoObject the Article points to.
-const video = videoObject(`${guide.id}-guide`, d.title, d.description, d.video); // watch page /videos/<id>-guide/
+// The guide's video: its VideoObject is on the watch page /videos/<id>-guide/ only
+// (Matthijs, 2027-01-01); the guide shows the player with a "Watch page" link.
 const article = {
   "@type": "Article",
   "@id": `${url}#article`,
@@ -46,10 +46,9 @@ const article = {
   image: { "@type": "ImageObject", url: `${SITE}${ogImage}`, width: 1200, height: 630 },
   wordCount: words.split(/\s+/).filter(Boolean).length,
   inLanguage: "en-US",
-  ...(video ? { video: { "@id": video["@id"] } } : {}),
 };
 const faqPage = postFaqPage(guide.body, url);
-const extra = [faqPage, video].filter(Boolean);
+const extra = [faqPage].filter(Boolean);
 const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [article, ...extra] }
   : { "@context": "https://schema.org", ...article };
