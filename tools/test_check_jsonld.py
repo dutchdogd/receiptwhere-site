@@ -296,104 +296,87 @@ class Breadcrumbs(unittest.TestCase):
 
 
 class GuideVideo(unittest.TestCase):
-    """A guide's video: player attributes and a matching VideoObject the Article points to (Chat, 2026-12-20)."""
+    """A guide's video (Chat, 2026-12-20; Matthijs, 2027-01-01): the player's attributes,
+    no VideoObject on the guide, and a visible "Watch page" link to its watch page."""
     MP4, POSTER = "/guides/g/video.mp4", "/guides/g/poster.jpg"
+    CLASS, TYPE, WATCH_PATH = "post guide", "Article", "/videos/g-guide/"
 
-    def html(self, video_attrs='controls preload="none" playsinline', **vo):
-        v = {"@type": "VideoObject", "@id": "u#video", "name": "A guide", "description": "The meta text.",
-             "thumbnailUrl": cj.SITE + self.POSTER, "contentUrl": cj.SITE + self.MP4,
-             "uploadDate": "2026-12-21T00:49:00Z", "duration": "PT3M42S", **vo}
-        art = {"@type": "Article", "@id": "u#article", "video": {"@id": "u#video"}}
-        return (page({"@graph": [art, v]})
+    def html(self, video_attrs='controls preload="none" playsinline', link=None, ld=None):
+        art = {"@type": self.TYPE, "@id": "u#article"}
+        watch_link = f'<p><a href="{self.WATCH_PATH}">Watch page</a></p>' if link is None else link
+        return (page({"@graph": [art] + (ld or [])})
                 + '<meta name="description" content="The meta text.">'
-                + f'<article class="post guide"><h1>A guide</h1><video {video_attrs} poster="{self.POSTER}">'
-                + f'<source src="{self.MP4}" type="video/mp4"></video></article>')
+                + f'<article class="{self.CLASS}"><h1>A guide</h1><video {video_attrs} poster="{self.POSTER}">'
+                + f'<source src="{self.MP4}" type="video/mp4"></video>{watch_link}</article>')
 
-    def test_matching_passes(self):
-        self.assertEqual(cj.video_problems(self.html(), cj.blocks(self.html())), [])
+    def problems(self, h):
+        return cj.video_problems(h, cj.blocks(h)) + cj.video_placement_problems(h, cj.blocks(h))
+
+    def test_player_with_watch_link_passes(self):
+        self.assertEqual(self.problems(self.html()), [])
 
     def test_autoplay_fails(self):
-        h = self.html('controls preload="none" playsinline autoplay')
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+        self.assertTrue(self.problems(self.html('controls preload="none" playsinline autoplay')))
 
     def test_preload_metadata_fails(self):
-        h = self.html('controls preload="metadata" playsinline')
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+        self.assertTrue(self.problems(self.html('controls preload="metadata" playsinline')))
 
-    def test_wrong_content_url_fails(self):
-        h = self.html(contentUrl=cj.SITE + "/other.mp4")
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+    def test_missing_watch_link_fails(self):
+        self.assertTrue(any("Watch page" in p for p in self.problems(self.html(link=""))))
 
-    def test_bad_duration_fails(self):
-        h = self.html(duration="3:42")
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+    def test_videoobject_on_the_article_fails(self):
+        vo = {"@type": "VideoObject", **watch("g-guide"), "uploadDate": "2026-12-21T00:49:00Z"}
+        self.assertTrue(any("not its watch page" in p for p in self.problems(self.html(ld=[vo]))))
 
-    def test_article_not_pointing_fails(self):
-        h = self.html().replace('"video": {"@id": "u#video"}', '"video": {"@id": "u#other"}')
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
-
-    def test_player_without_videoobject_fails(self):
-        h = ('<meta name="description" content="x"><article class="post"><h1>A</h1>'
-             f'<video controls preload="none" playsinline src="{self.MP4}"></video></article>')
-        self.assertTrue(cj.video_problems(h, []))
+    def test_page_problems_runs_video_checks(self):
+        h = self.html('controls preload="none" playsinline autoplay', link="")
+        got = cj.page_problems(h, None, False, False)
+        self.assertTrue(any("autoplay" in p for p in got) and any("Watch page" in p for p in got), got)
 
 
 class PostVideo(GuideVideo):
-    """A blog post's video (Chat, 2026-12-21): the same checks, with a BlogPosting
-    pointing to the VideoObject; runs every GuideVideo test on a post page too."""
+    """A blog post's video: the same checks on a post page (runs every GuideVideo test)."""
     MP4, POSTER = "/blog/p/video.mp4", "/blog/p/poster.jpg"
-
-    def html(self, video_attrs='controls preload="none" playsinline', **vo):
-        return (super().html(video_attrs, **vo)
-                .replace('"@type": "Article"', '"@type": "BlogPosting"')
-                .replace('<article class="post guide">', '<article class="post">'))
-
-    def test_page_problems_runs_video_checks_on_a_post(self):
-        h = self.html('controls preload="none" playsinline autoplay')
-        self.assertTrue(any("autoplay" in p for p in cj.page_problems(h, None, False, False)))
-
-    def test_blogposting_not_pointing_fails(self):
-        h = self.html().replace('"video": {"@id": "u#video"}', '"video": {"@id": "u#other"}')
-        self.assertTrue(cj.video_problems(h, cj.blocks(h)))
+    CLASS, TYPE, WATCH_PATH = "post", "BlogPosting", "/videos/p/"
 
 
-class GuideVideoYouTube(GuideVideo):
-    """The YouTube copy: sameAs the watch URL and one plain "Also on YouTube" link to it (Chat, 2026-12-21)."""
+class HomeDemo(unittest.TestCase):
+    """Home's demo (Matthijs, 2027-01-01): no VideoObject, a "Watch page" link."""
+
+    def test_home_needs_watch_link_and_no_videoobject(self):
+        player = '<video controls preload="none" playsinline src="/media/d.mp4"></video>'
+        self.assertEqual(cj.watch_link_problems(player + '<a href="/videos/receiptwhere-demo/">Watch page</a>'), [])
+        self.assertEqual(len(cj.watch_link_problems(player)), 1)
+        vo = {"@type": "VideoObject", **watch("receiptwhere-demo")}
+        self.assertEqual(len(cj.video_placement_problems(player, {"@graph": [vo]})), 1)
+
+
+class GuideVideoYouTube(unittest.TestCase):
+    """The YouTube copy on a post or guide (Chat, 2026-12-21): one plain "Also on YouTube"
+    link to the watch URL; nothing loaded from YouTube. No VideoObject there."""
     YT = "https://www.youtube.com/watch?v=_-I-DXx3csw"
     LINK = f'<p><a href="{YT}" rel="noopener">Also on YouTube</a></p>'
 
-    def html(self, video_attrs='controls preload="none" playsinline', link=None, **vo):
-        vo.setdefault("sameAs", self.YT)
-        return super().html(video_attrs, **vo) + (self.LINK if link is None else link)
+    def problems(self, link):
+        return cj.youtube_problems('<article class="post"><video></video>' + link + "</article>", None)
 
-    def problems(self, h):
-        return cj.video_problems(h, cj.blocks(h))
+    def test_plain_link_passes(self):
+        self.assertEqual(self.problems(self.LINK), [])
+        self.assertEqual(self.problems(""), [])
 
-    def test_link_without_same_as_fails(self):
-        h = GuideVideo.html(self) + self.LINK
-        self.assertTrue(self.problems(h))
-
-    def test_same_as_without_link_fails(self):
-        self.assertTrue(self.problems(self.html(link="")))
-
-    def test_link_to_other_url_fails(self):
-        self.assertTrue(self.problems(self.html(link=self.LINK.replace("_-I-DXx3csw", "tRn5J1InUUw"))))
-
-    def test_short_link_same_as_fails(self):
-        h = self.html(sameAs="https://youtu.be/_-I-DXx3csw",
-                      link='<a href="https://youtu.be/_-I-DXx3csw" rel="noopener">Also on YouTube</a>')
-        self.assertTrue(self.problems(h))
+    def test_short_link_fails(self):
+        self.assertTrue(self.problems('<a href="https://youtu.be/_-I-DXx3csw" rel="noopener">Also on YouTube</a>'))
 
     def test_link_needs_noopener_and_no_target(self):
-        self.assertTrue(self.problems(self.html(link=f'<a href="{self.YT}">Also on YouTube</a>')))
-        self.assertTrue(self.problems(self.html(link=f'<a href="{self.YT}" rel="noopener" target="_blank">Also on YouTube</a>')))
+        self.assertTrue(self.problems(f'<a href="{self.YT}">Also on YouTube</a>'))
+        self.assertTrue(self.problems(f'<a href="{self.YT}" rel="noopener" target="_blank">Also on YouTube</a>'))
 
-    def test_embed_url_fails(self):
-        self.assertTrue(self.problems(self.html(embedUrl="https://www.youtube.com/embed/_-I-DXx3csw")))
+    def test_two_links_fail(self):
+        self.assertTrue(self.problems(self.LINK + self.LINK))
 
     def test_youtube_iframe_or_thumbnail_fails(self):
-        self.assertTrue(self.problems(self.html() + '<iframe src="https://www.youtube-nocookie.com/embed/x"></iframe>'))
-        self.assertTrue(self.problems(self.html() + '<img src="https://i.ytimg.com/vi/x/hq.jpg">'))
+        self.assertTrue(self.problems(self.LINK + '<iframe src="https://www.youtube-nocookie.com/embed/x"></iframe>'))
+        self.assertTrue(self.problems(self.LINK + '<img src="https://i.ytimg.com/vi/x/hq.jpg">'))
 
 
 class UploadDate(unittest.TestCase):
@@ -414,7 +397,7 @@ class UploadDate(unittest.TestCase):
     def test_any_page_through_page_problems(self):
         # Home's demo video is not in a post: page_problems still checks it.
         got = cj.page_problems(page(self.vo("2026-12-15")), None, False, False)
-        self.assertEqual(got, [f"VideoObject {cj.SITE}/videos/v/#video uploadDate '2026-12-15' is not a datetime with a timezone"])
+        self.assertIn(f"VideoObject {cj.SITE}/videos/v/#video uploadDate '2026-12-15' is not a datetime with a timezone", got)
 
 
 class VideoEmbed(unittest.TestCase):
@@ -440,7 +423,8 @@ class VideoEmbed(unittest.TestCase):
         # The case Search Console found: Home's demo, not in a post.
         got = cj.page_problems(page(self.vo(embedUrl="https://www.youtube.com/embed/tRn5J1InUUw",
                                             sameAs=["https://youtu.be/tRn5J1InUUw"])), None, False, False)
-        self.assertEqual(len(got), 2, got)
+        # embedUrl, sameAs, and (since 2027-01-01) a VideoObject off its watch page.
+        self.assertEqual(len(got), 3, got)
 
 
 def watch(slug):

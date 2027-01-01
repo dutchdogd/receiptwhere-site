@@ -11,9 +11,8 @@ import ArticleVideo from "../../components/ArticleVideo.astro";
 import { formatDate } from "../../lib/blog";
 // "(video)" stays when the suffix is dropped: it keeps the title apart from the article's.
 import { pageTitle } from "../../lib/title";
-import { DEMO, demoVideo, founder, organization } from "../../lib/site";
-import { videoObject } from "../../lib/video";
-import { getVideos, clock, demoTranscript, watchPath, VIDEOS_PATH, type WatchVideo } from "../../lib/videos";
+import { DEMO, founder, organization } from "../../lib/site";
+import { getVideos, clock, demoTranscript, watchPath, watchVideoObject, VIDEOS_PATH, type WatchVideo } from "../../lib/videos";
 
 export const getStaticPaths = (async () =>
   (await getVideos()).map((v) => ({ params: { slug: v.slug }, props: { v } }))) satisfies GetStaticPaths;
@@ -21,9 +20,9 @@ export const getStaticPaths = (async () =>
 const { v } = Astro.props as { v: WatchVideo };
 const path = watchPath(v.slug);
 const from = v.from;
-const node = from.kind === "demo"
-  ? demoVideo
-  : videoObject(v.slug, v.title, v.description, { mp4: v.mp4, poster: v.poster, duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube ?? undefined });
+// The only page with this VideoObject (Matthijs, 2027-01-01); /sitemap-videos.xml lists
+// the same values.
+const node = watchVideoObject(v);
 // The Organization the VideoObject's publisher refers to, and the founder it refers to,
 // defined here as on the articles.
 const jsonLd = { "@context": "https://schema.org", "@graph": [organization, founder, node] };
@@ -32,22 +31,27 @@ const transcript = from.kind === "demo" ? demoTranscript() : [];
 ---
 <Base title={pageTitle(v.tagTitle)} description={v.description} path={path}
   jsonLd={jsonLd} breadcrumb={[{ name: "Home", path: "/" }, { name: "Videos", path: VIDEOS_PATH }, { name: v.title, path }]}>
+  {/* The video is the page's main, first-screen content (Matthijs, 2027-01-01): a short
+      heading, then the player; the description and date follow under it. */}
   <article class="watch">
-    <header class="post-hero">
+    <header class="post-hero watch-hero">
       <div class="post-col">
         <p class="eyebrow eyebrow-amber"><a href={VIDEOS_PATH}>Videos</a></p>
         <h1>{v.title}</h1>
-        <p class="post-lede">{v.description}</p>
-        <p class="post-meta post-meta-light">
-          <span>Video, {clock(v.duration)}</span>
-          <span aria-hidden="true">·</span>
-          <time datetime={v.uploadDate}>{formatDate(uploaded)}</time>
-        </p>
       </div>
     </header>
     <div class="post-body">
       <div class="post-col prose">
-        {from.kind !== "demo" && <ArticleVideo collection={from.kind} slug={from.id} short={v.short} />}
+        {from.kind !== "demo" && (
+          <ArticleVideo collection={from.kind} slug={from.id} short={v.short} onWatch>
+            <p class="watch-desc">{v.description}</p>
+            <p class="post-meta">
+              <span>Video, {clock(v.duration)}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={v.uploadDate}>{formatDate(uploaded)}</time>
+            </p>
+          </ArticleVideo>
+        )}
         {from.kind === "demo" && (
           <>
             <figure class="article-video">
@@ -59,6 +63,12 @@ const transcript = from.kind === "demo" ? demoTranscript() : [];
               <figcaption>Watch: ReceiptWhere in under a minute</figcaption>
             </figure>
             {DEMO.youtube && <p class="article-video-alt"><a href={DEMO.youtube} rel="noopener">Also on YouTube</a></p>}
+            <p class="watch-desc">{v.description}</p>
+            <p class="post-meta">
+              <span>Video, {clock(v.duration)}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={v.uploadDate}>{formatDate(uploaded)}</time>
+            </p>
             <details class="article-transcript">
               <summary>Video transcript</summary>
               {transcript.map((p) => <p>{p}</p>)}

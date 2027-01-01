@@ -11,7 +11,11 @@ For every page in dist/:
 - every VideoObject's uploadDate is a datetime with a timezone (Chat, 2026-12-22);
 - no VideoObject has an embedUrl, and a sameAs is one YouTube watch URL (2026-12-24);
 - every VideoObject belongs to a built watch page /videos/<slug>/ (@id, url,
-  mainEntityOfPage; Matthijs, 2026-12-24); a watch page has exactly that one video.
+  mainEntityOfPage; Matthijs, 2026-12-24); a watch page has exactly that one video;
+- VideoObject only on the watch pages (Matthijs, 2027-01-01, after Search Console's
+  "Video isn't on a watch page"): required there, absent from posts, guides, Home and
+  every other page; a player elsewhere has a visible "Watch page" link to its built
+  watch page (watch_link_problems).
 Home also: the Organization's founder is {"@id": FOUNDER_ID}, its sameAs is exactly
 ORG_SAME_AS, and the founder Person works for the Organization with the LinkedIn sameAs.
 /courses/: the program node and one ItemList of the live courses (program_problems);
@@ -102,6 +106,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
     out += upload_date_problems(data)
     out += video_embed_problems(data)
     out += video_watch_problems(data)
+    out += video_placement_problems(html, data)
     if indexable_listed:
         mods = count_key(data, "dateModified")
         if len(mods) != 1:
@@ -119,6 +124,7 @@ def page_problems(html: str, lastmod: str | None, indexable_listed: bool, is_hom
                 or person.get("sameAs") != [FOUNDER_LINKEDIN] or person.get("jobTitle") != "Founder":
             out.append("the founder Person is missing or incomplete (Person, jobTitle Founder, worksFor, LinkedIn sameAs)")
         out += home_faq_problems(html, data)
+        out += watch_link_problems(html)
     elif ARTICLE.search(html):
         if any(n.get("@type") == "FAQPage" for n in nodes(data)):
             out += post_faq_problems(html, data)
@@ -182,34 +188,74 @@ def video_watch_problems(data) -> list[str]:
     return out
 
 
+def video_placement_problems(html: str, data) -> list[str]:
+    """VideoObject only on a watch page (Matthijs, 2027-01-01): exactly one there, none
+    on any other page (posts, guides, Home: Search Console's "Video isn't on a watch
+    page")."""
+    videos = [n for n in nodes(data) if n.get("@type") == "VideoObject"]
+    if WATCH.search(html):
+        return [] if len(videos) == 1 else [f"a watch page with {len(videos)} VideoObject nodes (want 1)"]
+    return [f"VideoObject {v.get('@id')} on a page that is not its watch page" for v in videos]
+
+
+WATCH_LINK = re.compile(r'<a href="(/videos/[a-z0-9-]+/)">Watch page</a>')
+
+
+def watch_link_problems(html: str) -> list[str]:
+    """A player outside the watch pages (post, guide, Home; Matthijs, 2027-01-01): one
+    visible "Watch page" link per <video>, to a /videos/<slug>/ page. main() checks that
+    the page is built (watch_link_targets)."""
+    players = len(re.findall(r"<video\b", html))
+    links = WATCH_LINK.findall(html)
+    if players != len(links):
+        return [f'{players} <video> players but {len(links)} "Watch page" links']
+    return []
+
+
+def player_problems(attrs: str, inner: str) -> tuple[list[str], dict, str]:
+    """One player: controls, playsinline, preload="none", no autoplay, muted or loop; a
+    same-origin MP4. Returns (problems, attributes, source)."""
+    out = []
+    a = {m.group(1).lower(): m.group(2) for m in re.finditer(r'([\w-]+)(?:="([^"]*)")?', attrs)}
+    src = a.get("src") or (re.search(r'<source\b[^>]*src="([^"]+)"', inner) or [None, ""])[1]
+    for need in ("controls", "playsinline"):
+        if need not in a:
+            out.append(f"<video> has no {need}")
+    if a.get("preload") != "none":
+        out.append(f'<video> preload is {a.get("preload")!r}, not "none"')
+    out += [f"<video> has {bad}" for bad in ("autoplay", "muted", "loop") if bad in a]
+    if not re.fullmatch(r"/[a-z0-9/._-]+\.mp4", src or ""):
+        out.append(f"<video> source {src!r} is not a same-origin .mp4 path")
+    return out, a, src
+
+
 def video_problems(html: str, data) -> list[str]:
-    """A video in a post or guide (Chat, 2026-12-20): one VideoObject per <video>, and
-    each player: controls, playsinline, preload="none", no autoplay, muted or loop; a
-    same-origin MP4. Its VideoObject: name the <h1>, description the meta description,
-    contentUrl the player's MP4 and thumbnailUrl its poster (absolute) and an ISO 8601
-    duration; the Article or BlogPosting points to it by @id. Files are checked in dist/
-    by main() (video_files); uploadDate on every page by upload_date_problems."""
+    """A video in a post, guide or watch page (Chat, 2026-12-20; Matthijs, 2026-12-24 and
+    2027-01-01). Every player: player_problems. On a post or guide: no VideoObject
+    (video_placement_problems), a "Watch page" link per player (watch_link_problems),
+    and a plain "Also on YouTube" link if any. On a watch page: one player and its one
+    VideoObject, the page's main entity: name the <h1>, description the meta
+    description, contentUrl the player's MP4 and thumbnailUrl its poster (absolute), an
+    ISO 8601 duration, url the canonical URL. Files are checked in dist/ by main()
+    (video_files); uploadDate on every page by upload_date_problems."""
     players = re.findall(r"<video\b([^>]*)>(.*?)</video>", html, re.S)
     videos = [n for n in nodes(data) if n.get("@type") == "VideoObject"]
     if not players and not videos:
         return []
-    if len(players) != len(videos):
-        return [f"{len(players)} <video> players but {len(videos)} VideoObject nodes"]
     out = []
+    if not WATCH.search(html):
+        for attrs, inner in players:
+            out += player_problems(attrs, inner)[0]
+        out += watch_link_problems(html)
+        out += youtube_problems(html, None)
+        return out
+    if len(players) != 1 or len(videos) != 1:
+        return [f"a watch page with {len(players)} <video> players and {len(videos)} VideoObject nodes (want 1 and 1)"]
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
     desc = re.search(r'<meta name="description" content="([^"]*)"', html)
-    articles = [n for n in nodes(data) if n.get("@type") in ("Article", "BlogPosting")]
     for (attrs, inner), v in zip(players, videos):
-        a = {m.group(1).lower(): m.group(2) for m in re.finditer(r'([\w-]+)(?:="([^"]*)")?', attrs)}
-        src = a.get("src") or (re.search(r'<source\b[^>]*src="([^"]+)"', inner) or [None, ""])[1]
-        for need in ("controls", "playsinline"):
-            if need not in a:
-                out.append(f"<video> has no {need}")
-        if a.get("preload") != "none":
-            out.append(f'<video> preload is {a.get("preload")!r}, not "none"')
-        out += [f"<video> has {bad}" for bad in ("autoplay", "muted", "loop") if bad in a]
-        if not re.fullmatch(r"/[a-z0-9/._-]+\.mp4", src or ""):
-            out.append(f"<video> source {src!r} is not a same-origin .mp4 path")
+        problems, a, src = player_problems(attrs, inner)
+        out += problems
         if v.get("contentUrl") != SITE + (src or ""):
             out.append(f"VideoObject contentUrl {v.get('contentUrl')!r} is not the player's {SITE + (src or '')!r}")
         if v.get("thumbnailUrl") != SITE + (a.get("poster") or ""):
@@ -220,15 +266,9 @@ def video_problems(html: str, data) -> list[str]:
             out.append("VideoObject description is not the page's meta description")
         if not ISO_DURATION.fullmatch(str(v.get("duration", ""))):
             out.append(f"VideoObject duration {v.get('duration')!r} is not ISO 8601 (PT…)")
-        if WATCH.search(html):
-            # A watch page: its one video is the page's main entity.
-            canonical = CANONICAL.search(html)
-            if len(videos) != 1:
-                out.append(f"a watch page with {len(videos)} VideoObject nodes (want 1)")
-            if not canonical or v.get("url") != canonical.group(1):
-                out.append(f"VideoObject url {v.get('url')!r} is not the watch page's canonical URL")
-        elif not any(x.get("video") == {"@id": v.get("@id")} for x in articles):
-            out.append(f"no Article points to the VideoObject ({v.get('@id')})")
+        canonical = CANONICAL.search(html)
+        if not canonical or v.get("url") != canonical.group(1):
+            out.append(f"VideoObject url {v.get('url')!r} is not the watch page's canonical URL")
         out += youtube_problems(html, v)
     return out
 
@@ -237,18 +277,31 @@ YOUTUBE_WATCH = re.compile(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11
 YOUTUBE_LINK = re.compile(r'<a\b([^>]*)>\s*Also on YouTube\s*</a>')
 
 
-def youtube_problems(html: str, v: dict) -> list[str]:
-    """The YouTube copy of a post or guide video (Chat, 2026-12-21): the VideoObject's
-    sameAs is the watch URL, and the page has a plain "Also on YouTube" link to that
-    same URL (rel="noopener", no target). contentUrl stays our MP4 (video_problems); no
-    embedUrl, and nothing on the page loads from YouTube (no iframe, script or image)."""
+def youtube_problems(html: str, v: dict | None) -> list[str]:
+    """The YouTube copy of a video (Chat, 2026-12-21): a plain "Also on YouTube" link to
+    the watch URL (rel="noopener", no target); on a watch page the VideoObject's sameAs
+    is that same URL. contentUrl stays our MP4 (video_problems); no embedUrl, and nothing
+    on the page loads from YouTube (no iframe, script or image). v is None on a post or
+    guide (no VideoObject there since 2027-01-01): the link alone is checked."""
     out = []
-    same = v.get("sameAs")
     links = YOUTUBE_LINK.findall(html)
-    if "embedUrl" in v:
-        out.append(f"VideoObject has an embedUrl ({v['embedUrl']!r}); the player is self-hosted")
     if re.search(r'<(?:iframe|script|img|source|link)\b[^>]*(?:src|href)="[^"]*(?:youtube\.com|youtu\.be|ytimg\.com|youtube-nocookie\.com)', html):
         out.append("the page loads something from YouTube")
+    if v is None:
+        if len(links) > 1:
+            out.append(f'{len(links)} "Also on YouTube" links, not at most 1')
+        for attrs in links:
+            href = re.search(r'href="([^"]*)"', attrs)
+            if not href or not YOUTUBE_WATCH.fullmatch(unescape(href.group(1))):
+                out.append('"Also on YouTube" does not link to one YouTube watch URL')
+            if not re.search(r'rel="noopener"', attrs):
+                out.append('"Also on YouTube" has no rel="noopener"')
+            if "target=" in attrs:
+                out.append('"Also on YouTube" has a target; it opens normally')
+        return out
+    same = v.get("sameAs")
+    if "embedUrl" in v:
+        out.append(f"VideoObject has an embedUrl ({v['embedUrl']!r}); the player is self-hosted")
     if same is None:
         if links:
             out.append('an "Also on YouTube" link but no VideoObject sameAs')
@@ -524,6 +577,10 @@ def main() -> int:
                         problems.append(f"the watch page {v['url']} is not built")
         except json.JSONDecodeError:
             pass  # reported by page_problems
+        # Each "Watch page" link goes to a built watch page (Matthijs, 2027-01-01).
+        for target in WATCH_LINK.findall(html):
+            if not (DIST / target.lstrip("/") / "index.html").is_file():
+                problems.append(f'the "Watch page" link {target} is not a built page')
         if LISTING.match(path) and path in listed:
             problems += listing_lastmod_problems(path, html, listed[path], dates)
             listings += 1

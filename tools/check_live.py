@@ -507,6 +507,29 @@ def main() -> int:
     body, headers = fetch(base + "/sitemap.xml")
     check(body.startswith(b"<?xml") and b"<urlset" in body and b"https://receiptwhere.com/</loc>" in body,
           f"/sitemap.xml served ({headers.get('Content-Type')}), canonical apex URLs")
+    # The video sitemap and the sitemap index (Matthijs, 2027-01-01): watch pages only,
+    # each answering 200 and indexable (no noindex meta; on receiptwhere.com no
+    # X-Robots-Tag noindex either, which previews carry on purpose).
+    body, headers = fetch(base + "/sitemap-index.xml")
+    check(body.startswith(b"<?xml") and b"<sitemapindex" in body and b"/sitemap.xml</loc>" in body
+          and b"/sitemap-videos.xml</loc>" in body, f"/sitemap-index.xml lists both sitemaps ({headers.get('Content-Type')})")
+    body, headers = fetch(base + "/sitemap-videos.xml")
+    vlocs = re.findall(r"<loc>https://receiptwhere\.com(/[^<]*)</loc>", body.decode("utf-8"))
+    check(body.startswith(b"<?xml") and vlocs and all(re.fullmatch(r"/videos/[a-z0-9-]+/", p) for p in vlocs)
+          and body.count(b"<video:video>") == len(vlocs),
+          f"/sitemap-videos.xml lists {len(vlocs)} watch pages only, one <video:video> each")
+    on_pages_dev = urllib.parse.urlsplit(base).netloc.endswith(".pages.dev")
+    bad = []
+    for p in vlocs:
+        try:
+            page, h = fetch(base + p)
+        except urllib.error.HTTPError as e:
+            bad.append(f"{p} {e.code}")
+            continue
+        if re.search(rb'<meta name="robots" content="[^"]*noindex', page, re.I) \
+                or (not on_pages_dev and "noindex" in (h.get("X-Robots-Tag") or "").lower()):
+            bad.append(f"{p} noindex")
+    check(not bad, f"every watch page in /sitemap-videos.xml answers 200 and is indexable" + (f": {', '.join(bad)}" if bad else ""))
     _, headers = fetch(base + "/site.webmanifest")
     check("manifest+json" in (headers.get("Content-Type") or "") or "json" in (headers.get("Content-Type") or ""),
           f"/site.webmanifest served ({headers.get('Content-Type')})")

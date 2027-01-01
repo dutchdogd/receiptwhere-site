@@ -1,14 +1,17 @@
 // The /videos/ section (Matthijs, 2026-12-24): one watch page per video, generated from
 // the `video` front matter of posts and guides plus the Home demo, so a new video gets
-// its page with no extra step. Each video has one VideoObject (src/lib/video.ts), the
-// same node on its watch page and on the article or Home: @id, url and mainEntityOfPage
-// are the watch page. Self-hosted players only: no embedUrl, nothing from another origin.
+// its page with no extra step. Each video has one VideoObject (src/lib/video.ts), on its
+// watch page only (Matthijs, 2027-01-01; articles and Home link to the watch page):
+// @id, url and mainEntityOfPage are the watch page. /sitemap-videos.xml lists every
+// watch page with the same values. Self-hosted players only: no embedUrl, nothing from
+// another origin.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getPosts } from "./blog";
 import { getGuides, guidePath } from "./guides";
 import { DEMO, demoVideo } from "./site";
 import { TITLE_MAX } from "./title";
+import { videoObject } from "./video";
 
 export const VIDEOS_PATH = "/videos/";
 export const watchPath = (slug: string) => `${VIDEOS_PATH}${slug}/`;
@@ -25,8 +28,9 @@ export interface WatchVideo {
   /** The VideoObject name: the article's title, or the demo's name. */
   title: string;
   /** The watch page's title tag before the site suffix (Matthijs, 2027-01-01):
-      "<article's seoTitle> (video)" when the article has one and that fits in 60
-      characters, else "<title> (video)". */
+      the video's own seoTitle as written if it has one; else "<article's seoTitle>
+      (video)" when the article has one and that fits in 60 characters; else
+      "<title> (video)". */
   tagTitle: string;
   /** The VideoObject description: the article's meta description, or the demo's. */
   description: string;
@@ -41,33 +45,33 @@ export interface WatchVideo {
   from: { kind: "blog" | "guides"; id: string; path: string; title: string } | { kind: "demo"; path: "/"; title: string };
 }
 
-const tag = (title: string, seoTitle?: string) =>
-  seoTitle && `${seoTitle} (video)`.length <= TITLE_MAX ? `${seoTitle} (video)` : `${title} (video)`;
+const tag = (title: string, seoTitle?: string, own?: string) =>
+  own ?? (seoTitle && `${seoTitle} (video)`.length <= TITLE_MAX ? `${seoTitle} (video)` : `${title} (video)`);
 
 /** Every video, newest uploadDate first. Draft posts are left out. */
 export async function getVideos(): Promise<WatchVideo[]> {
   const out: WatchVideo[] = [];
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.video)) {
     const v = p.data.video!;
-    out.push({ slug: p.id, title: p.data.title, tagTitle: tag(p.data.title, p.data.seoTitle), description: p.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: p.id, title: p.data.title, tagTitle: tag(p.data.title, p.data.seoTitle, v.seoTitle), description: p.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.video)) {
     const v = g.data.video!;
-    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, tagTitle: tag(g.data.title, g.data.seoTitle), description: g.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, tagTitle: tag(g.data.title, g.data.seoTitle, v.seoTitle), description: g.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.short)) {
     const s = p.data.short!;
-    out.push({ slug: postShortSlug(p.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: postShortSlug(p.id), title: s.title, tagTitle: tag(s.title, undefined, s.seoTitle), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.short)) {
     const s = g.data.short!;
-    out.push({ slug: guideShortSlug(g.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: guideShortSlug(g.id), title: s.title, tagTitle: tag(s.title, undefined, s.seoTitle), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
@@ -79,6 +83,20 @@ export async function getVideos(): Promise<WatchVideo[]> {
   const dup = slugs.find((s, i) => slugs.indexOf(s) !== i);
   if (dup) throw new Error(`/videos/: two videos with the slug "${dup}"`);
   return out.sort((a, b) => b.uploadDate.localeCompare(a.uploadDate) || a.slug.localeCompare(b.slug));
+}
+
+/** A watch page's one VideoObject: the demo's node, or one built from the video's front
+    matter. The watch page's JSON-LD and the video sitemap both use it, so they match. */
+export const watchVideoObject = (v: WatchVideo) =>
+  v.from.kind === "demo"
+    ? demoVideo
+    : videoObject(v.slug, v.title, v.description, { mp4: v.mp4, poster: v.poster, duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube ?? undefined })!;
+
+/** "PT1M38S" -> 98. */
+export function seconds(iso: string): number {
+  const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);
+  if (!m) throw new Error(`not an ISO 8601 duration: ${iso}`);
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
 }
 
 /** The demo's three files are in public/ (the same test as Home's). */

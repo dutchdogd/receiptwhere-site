@@ -9,7 +9,7 @@ import { pageTitle } from "../../lib/title";
 import { organization, founder, FOUNDER_NAME, SITE, PROGRAM_NAME, PROGRAM_PATH } from "../../lib/site";
 import { postFaqPage, postHowTo } from "../../lib/post-faq";
 import { getGuides, guidePath } from "../../lib/guides";
-import { videoObject, proseOnly } from "../../lib/video";
+import { proseOnly } from "../../lib/video";
 
 // The BlogPosting author (Chat, 2026-12-13 and 18): the founder is the site-wide Person
 // node (@id #founder, url /about/); another author is a plain Person with no url until
@@ -45,8 +45,9 @@ const ogImage = crops?.og ?? `/blog/${post.id}/og.png`;
 const image = crops
   ? crops.schema.map((c) => ({ "@type": "ImageObject", url: new URL(c.src, SITE).href, width: c.width, height: c.height }))
   : { "@type": "ImageObject", url: `${url}og.png`, width: 1200, height: 630 };
-// A video in the post (Chat, 2026-12-21): a VideoObject the BlogPosting points to.
-const video = videoObject(post.id, d.title, d.description, d.video); // watch page /videos/<slug>/
+// A video in the post: its VideoObject is on the watch page /videos/<slug>/ only
+// (Matthijs, 2027-01-01, after Search Console's "Video isn't on a watch page"); the
+// post shows the player with a "Watch page" link (src/components/ArticleVideo.astro).
 const posting = {
   "@type": "BlogPosting",
   "@id": `${url}#post`,
@@ -65,7 +66,6 @@ const posting = {
   wordCount: words.split(/\s+/).filter(Boolean).length,
   inLanguage: "en-US",
   isPartOf: { "@type": "Blog", name: "ReceiptWhere blog", url: `${SITE}/blog/` },
-  ...(video ? { video: { "@id": video["@id"] } } : {}),
 };
 // A "## Common questions" section in the post (Chat, 2026-12-19): its FAQPage, built
 // from the same Markdown the page shows. Only that section; posts without one get none.
@@ -73,7 +73,7 @@ const faqPage = postFaqPage(post.body, url);
 // howTo: true (Chat, 2026-12-19): a HowTo from the post's "## Step N: …" sections.
 const howTo = d.howTo ? postHowTo(post.body, url, d.title) : undefined;
 if (d.howTo && !howTo) throw new Error(`${post.id}: howTo: true but no "## Step N:" sections`);
-const extra = [faqPage, howTo, video].filter(Boolean);
+const extra = [faqPage, howTo].filter(Boolean);
 const jsonLd = extra.length
   ? { "@context": "https://schema.org", "@graph": [posting, ...extra] }
   : { "@context": "https://schema.org", ...posting };

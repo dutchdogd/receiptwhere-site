@@ -39,6 +39,10 @@ const articleVideo = (dir: "guides" | "blog") => {
       // The YouTube copy (Chat, 2026-12-21): the watch URL. The VideoObject's sameAs and
       // a plain "Also on YouTube" link; nothing is embedded or loaded from YouTube.
       youtube: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/).optional(),
+      // Optional title tag and og:title of the video's watch page, as written, at most 60
+      // characters (Matthijs, 2027-01-01); the watch page's heading and the VideoObject
+      // name keep the title. Site suffix only when it fits in 60 (src/lib/title.ts).
+      seoTitle: z.string().min(1).max(60).optional(),
     })
     .strict()
     .optional();

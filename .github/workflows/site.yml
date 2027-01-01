@@ -106,6 +106,9 @@ jobs:
       - name: Images have an alt attribute; no title over 60 characters keeps a site suffix
         run: python tools/check_img_alt.py
 
+      - name: Video sitemap (watch pages only, matching each VideoObject; watch pages indexable, player first)
+        run: python tools/check_video_sitemap.py
+
       - name: Course edge layer (sign-up, verify, gating, progress, certificate, delete; both courses)
         run: node --test course-edge/router.test.mjs course-edge/course2.test.mjs
 
