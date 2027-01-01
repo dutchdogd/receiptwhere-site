@@ -25,8 +25,9 @@ export interface WatchVideo {
   /** The VideoObject name: the article's title, or the demo's name. */
   title: string;
   /** The watch page's title tag before the site suffix (Matthijs, 2027-01-01):
-      "<article's seoTitle> (video)" when the article has one and that fits in 60
-      characters, else "<title> (video)". */
+      the video's own seoTitle as written if it has one; else "<article's seoTitle>
+      (video)" when the article has one and that fits in 60 characters; else
+      "<title> (video)". */
   tagTitle: string;
   /** The VideoObject description: the article's meta description, or the demo's. */
   description: string;
@@ -41,33 +42,33 @@ export interface WatchVideo {
   from: { kind: "blog" | "guides"; id: string; path: string; title: string } | { kind: "demo"; path: "/"; title: string };
 }
 
-const tag = (title: string, seoTitle?: string) =>
-  seoTitle && `${seoTitle} (video)`.length <= TITLE_MAX ? `${seoTitle} (video)` : `${title} (video)`;
+const tag = (title: string, seoTitle?: string, own?: string) =>
+  own ?? (seoTitle && `${seoTitle} (video)`.length <= TITLE_MAX ? `${seoTitle} (video)` : `${title} (video)`);
 
 /** Every video, newest uploadDate first. Draft posts are left out. */
 export async function getVideos(): Promise<WatchVideo[]> {
   const out: WatchVideo[] = [];
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.video)) {
     const v = p.data.video!;
-    out.push({ slug: p.id, title: p.data.title, tagTitle: tag(p.data.title, p.data.seoTitle), description: p.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: p.id, title: p.data.title, tagTitle: tag(p.data.title, p.data.seoTitle, v.seoTitle), description: p.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.video)) {
     const v = g.data.video!;
-    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, tagTitle: tag(g.data.title, g.data.seoTitle), description: g.data.description, poster: v.poster, mp4: v.mp4,
+    out.push({ slug: guideVideoSlug(g.id), title: g.data.title, tagTitle: tag(g.data.title, g.data.seoTitle, v.seoTitle), description: g.data.description, poster: v.poster, mp4: v.mp4,
       duration: v.duration, uploadDate: v.uploadDate, youtube: v.youtube,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
   for (const p of (await getPosts()).filter((p) => !p.data.draft && p.data.short)) {
     const s = p.data.short!;
-    out.push({ slug: postShortSlug(p.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: postShortSlug(p.id), title: s.title, tagTitle: tag(s.title, undefined, s.seoTitle), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "blog", id: p.id, path: `/blog/${p.id}/`, title: p.data.title } });
   }
   for (const g of (await getGuides()).filter((g) => g.data.short)) {
     const s = g.data.short!;
-    out.push({ slug: guideShortSlug(g.id), title: s.title, tagTitle: tag(s.title), description: s.description, poster: s.poster, mp4: s.mp4,
+    out.push({ slug: guideShortSlug(g.id), title: s.title, tagTitle: tag(s.title, undefined, s.seoTitle), description: s.description, poster: s.poster, mp4: s.mp4,
       duration: s.duration, uploadDate: s.uploadDate, youtube: s.youtube, short: true,
       from: { kind: "guides", id: g.id, path: guidePath(g.id), title: g.data.title } });
   }
