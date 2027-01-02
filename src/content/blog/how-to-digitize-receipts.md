@@ -104,6 +104,8 @@ If your receipts were captured, checked and sorted all year, that package takes 
 
 Yes. Since 1997 the IRS has had guidance (Revenue Procedure 97-22) on keeping records in electronic storage systems, including scanned images of paper documents. The key requirements are that the electronic copy is a complete and accurate reproduction of the original, is legible, and can be retrieved and reproduced when needed. In practice: keep a clear image of the whole receipt, keep it organized and searchable, and make sure you can produce it when asked.
 
+**Read next:** [One habit for 2027: snap every receipt the day you get it](/blog/new-year-receipt-habit/)
+
 ## Common questions
 
 **Can I throw away paper receipts after scanning them?**
